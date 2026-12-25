@@ -57,6 +57,13 @@
       "min_date": "1950-01-01",
       "max_date": "2026-10-01",
       "data_tier": "public"
+    },
+    "eia_wpsr": {
+      "rows": 15526,
+      "cols": 8,
+      "min_date": "1982-08-20",
+      "max_date": "2026-12-18",
+      "data_tier": "public"
     }
   }
 }

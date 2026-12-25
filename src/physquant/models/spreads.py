@@ -35,6 +35,7 @@ def seasonal_5y_zscore(
     window_years: int = 5,
     min_years: int = 3,
     band_weeks: int = 1,
+    min_obs: int = 1,
 ) -> pd.DataFrame:
     """Strictly causal (expanding/rolling past-only!) 5-year seasonal storage Z-score.
 
@@ -67,7 +68,8 @@ def seasonal_5y_zscore(
         wdist = np.minimum(np.abs(woys - w), 52 - np.abs(woys - w))
         mask = (yrs >= lo_yr) & (yrs < yr) & (wdist <= band_weeks) & np.isfinite(vals)
         ref = vals[mask]
-        if ref.size >= min_years and np.isfinite(vals[i]):
+        distinct_yrs = np.unique(yrs[mask]).size
+        if distinct_yrs >= min_years and ref.size >= min_obs and np.isfinite(vals[i]):
             mu = float(np.mean(ref))
             sd = float(np.std(ref, ddof=1)) if ref.size > 1 else np.nan
             mean_5y[i] = mu
