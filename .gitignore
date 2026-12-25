@@ -1,0 +1,56 @@
+# === STRICT LICENSE & SECRET FIREWALL (NEVER REMOVE) ===
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# Institutional / Licensed Data (WRDS, Datastream/LSEG, RavenPack, OptionMetrics, Bloomberg, Platts, S&P, Argus)
+data/raw/institutional/
+data/lake/institutional/
+data/institutional/
+**/*wrds*
+**/*bloomberg*
+**/*bbg*
+**/*datastream*
+**/*lseg*
+**/*refinitiv*
+**/*ravenpack*
+**/*optionmetrics*
+**/*platts*
+**/*argus*
+**/*woodmac*
+**/*kpler*
+**/*vortexa*
+**/*compustat*
+**/*crsp*
+# Keep adapter Python source files and docs tracked!
+!src/physquant/adapters/*.py
+!tests/test_adapters*.py
+!docs/**/*
+
+# Downloaded Raw Public Archives & Local Lake (reproducible via SHA-256 manifest)
+data/raw/public/
+data/lake/public/
+data/lake/*.duckdb
+data/lake/*.duckdb.wal
+data/lake/*.parquet
+
+# Python / IDE / Build Artifacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.log
+slurm-*.out
+slurm-*.err
+.DS_Store
+Thumbs.db

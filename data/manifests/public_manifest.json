@@ -1,0 +1,946 @@
+{
+  "schema_version": "1.0",
+  "data_tier": "public",
+  "redistributable": true,
+  "generated_at_utc": "2026-12-25T07:35:39.363720+00:00",
+  "summary": {
+    "total_entries": 104,
+    "ok": 103,
+    "failed": 0,
+    "failed_keys": [],
+    "eia_wpsr_enabled": false
+  },
+  "entries": {
+    "eia_ngs_history": {
+      "url": "https://ir.eia.gov/ngs/ngshistory.xls",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\eia\\ngshistory.xls",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 825856,
+      "sha256": "989a65c9ee02ce7be5592ec6efb16111cb5a3603f41dbf523f96262e570650bc",
+      "timestamp_utc": "2026-12-25T07:35:20.347920+00:00"
+    },
+    "world_bank_pink_sheet": {
+      "url": "https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Historical-Data-Monthly.xlsx",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\world_bank\\CMO-Historical-Data-Monthly.xlsx",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 588632,
+      "sha256": "d7a0549513bec7dc4e3d86973f9ff723082cfd045b2c4a3283b6a4088ecc4e14",
+      "timestamp_utc": "2026-12-25T07:35:21.037686+00:00"
+    },
+    "cftc_disagg_2006_2016": {
+      "url": "https://www.cftc.gov/files/dea/history/fut_disagg_txt_hist_2006_2016.zip",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\cftc\\fut_disagg_txt_hist_2006_2016.zip",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 12240715,
+      "sha256": "68c593209136ab7cfda2ec17ac5ed0bffb4b19a49f52c01308b4cedb315514c8",
+      "timestamp_utc": "2026-12-25T07:35:22.290634+00:00"
+    },
+    "cftc_disagg_2017": {
+      "url": "https://www.cftc.gov/files/dea/history/fut_disagg_txt_2017.zip",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\cftc\\fut_disagg_txt_2017.zip",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 1805242,
+      "sha256": "6fc467b989df527a4fbea4ba07185e8951f35cb72563f156488904a37c100e43",
+      "timestamp_utc": "2026-12-25T07:35:22.398257+00:00"
+    },
+    "cftc_disagg_2018": {
+      "url": "https://www.cftc.gov/files/dea/history/fut_disagg_txt_2018.zip",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\cftc\\fut_disagg_txt_2018.zip",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 1961740,
+      "sha256": "df4bf7d72e8984d6ea04087f793c9f2bf3503ea8c2149f4b01eedeef4fbe40a8",
+      "timestamp_utc": "2026-12-25T07:35:22.540512+00:00"
+    },
+    "cftc_disagg_2019": {
+      "url": "https://www.cftc.gov/files/dea/history/fut_disagg_txt_2019.zip",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\cftc\\fut_disagg_txt_2019.zip",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 1981332,
+      "sha256": "942a438bcc6f66e65aaf594a1a1fdb8c1505fe4a0feece77a1fd97270317e753",
+      "timestamp_utc": "2026-12-25T07:35:22.658630+00:00"
+    },
+    "cftc_disagg_2020": {
+      "url": "https://www.cftc.gov/files/dea/history/fut_disagg_txt_2020.zip",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\cftc\\fut_disagg_txt_2020.zip",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 1930322,
+      "sha256": "0aa03c0fd6360f56b6897b6eaff30e8dba774c826bf93cac61598312e19bd1cd",
+      "timestamp_utc": "2026-12-25T07:35:22.780576+00:00"
+    },
+    "cftc_disagg_2021": {
+      "url": "https://www.cftc.gov/files/dea/history/fut_disagg_txt_2021.zip",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\cftc\\fut_disagg_txt_2021.zip",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 1943806,
+      "sha256": "12d5d49a8963367fd3439050e3e20e6a5338757dfa083432795c5556827ff8ae",
+      "timestamp_utc": "2026-12-25T07:35:22.912879+00:00"
+    },
+    "cftc_disagg_2022": {
+      "url": "https://www.cftc.gov/files/dea/history/fut_disagg_txt_2022.zip",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\cftc\\fut_disagg_txt_2022.zip",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 2049193,
+      "sha256": "74205d75d4d7b75a9f4159ef2e6abed53eeb4771a74e5a4bf78bc0451410ab7f",
+      "timestamp_utc": "2026-12-25T07:35:23.183971+00:00"
+    },
+    "cftc_disagg_2023": {
+      "url": "https://www.cftc.gov/files/dea/history/fut_disagg_txt_2023.zip",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\cftc\\fut_disagg_txt_2023.zip",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 2202972,
+      "sha256": "9fe75dba0256819d476bb0d01f9e8e5ac6ec2c4390f609a7e3259e85796b79ce",
+      "timestamp_utc": "2026-12-25T07:35:23.323278+00:00"
+    },
+    "cftc_disagg_2024": {
+      "url": "https://www.cftc.gov/files/dea/history/fut_disagg_txt_2024.zip",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\cftc\\fut_disagg_txt_2024.zip",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 2381296,
+      "sha256": "5e40f60993120d26c116ab347beaf93702f5da60c7bdccbbee43cb3d0a91d01a",
+      "timestamp_utc": "2026-12-25T07:35:23.532359+00:00"
+    },
+    "cftc_disagg_2025": {
+      "url": "https://www.cftc.gov/files/dea/history/fut_disagg_txt_2025.zip",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\cftc\\fut_disagg_txt_2025.zip",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 2420076,
+      "sha256": "17ac2fef1b53303d01e486bbf5768a4e062308a3c34a2970871f3eab89829cbc",
+      "timestamp_utc": "2026-12-25T07:35:23.666890+00:00"
+    },
+    "cftc_disagg_2026": {
+      "url": "https://www.cftc.gov/files/dea/history/fut_disagg_txt_2026.zip",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\cftc\\fut_disagg_txt_2026.zip",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 2508875,
+      "sha256": "81637a43500bef68b12117314d748a464e218afc4f7e1bcb4b7115bb52084aec",
+      "timestamp_utc": "2026-12-25T07:35:23.822111+00:00"
+    },
+    "noaa_hdd_2000": {
+      "url": "https://ftp.cpc.ncep.noaa.gov/htdocs/degree_days/weighted/daily_data/2000/Population.Heating.txt",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\noaa\\Population.Heating.2000.txt",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 12461,
+      "sha256": "a15d6e8ccf18f6c561106c2ca788b5f545d0dd2379d91429bf34ac834f92157d",
+      "timestamp_utc": "2026-12-25T07:35:24.532204+00:00"
+    },
+    "noaa_cdd_2000": {
+      "url": "https://ftp.cpc.ncep.noaa.gov/htdocs/degree_days/weighted/daily_data/2000/Population.Cooling.txt",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\noaa\\Population.Cooling.2000.txt",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 11293,
+      "sha256": "15606ff0b0c27d099a37bd4ad1b21055c50a55bfacf537cb603bfb5e054628bd",
+      "timestamp_utc": "2026-12-25T07:35:24.615297+00:00"
+    },
+    "noaa_hdd_2001": {
+      "url": "https://ftp.cpc.ncep.noaa.gov/htdocs/degree_days/weighted/daily_data/2001/Population.Heating.txt",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\noaa\\Population.Heating.2001.txt",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 12387,
+      "sha256": "7c3803544c413f9d3d0c4bd00f6a0ff0b5fd8ba3f90f8b3a993e36b15d299fc2",
+      "timestamp_utc": "2026-12-25T07:35:24.701914+00:00"
+    },
+    "noaa_cdd_2001": {
+      "url": "https://ftp.cpc.ncep.noaa.gov/htdocs/degree_days/weighted/daily_data/2001/Population.Cooling.txt",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\noaa\\Population.Cooling.2001.txt",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 11263,
+      "sha256": "f46cc43725855cad951d371d26e86c1c29552eff6929af7cac5147b35c612cc6",
+      "timestamp_utc": "2026-12-25T07:35:24.800199+00:00"
+    },
+    "noaa_hdd_2002": {
+      "url": "https://ftp.cpc.ncep.noaa.gov/htdocs/degree_days/weighted/daily_data/2002/Population.Heating.txt",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\noaa\\Population.Heating.2002.txt",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 12497,
+      "sha256": "6688ae8799ce9ad028941ec9b82268fcc065cd1a53ab7d8a0ca2abfd4227e50b",
+      "timestamp_utc": "2026-12-25T07:35:24.882471+00:00"
+    },
+    "noaa_cdd_2002": {
+      "url": "https://ftp.cpc.ncep.noaa.gov/htdocs/degree_days/weighted/daily_data/2002/Population.Cooling.txt",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\noaa\\Population.Cooling.2002.txt",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 11388,
+      "sha256": "0d87a9e710546da9fd6121584bf13f3b3a9c93e2cf83545598d0b53960329956",
+      "timestamp_utc": "2026-12-25T07:35:24.977343+00:00"
+    },
+    "noaa_hdd_2003": {
+      "url": "https://ftp.cpc.ncep.noaa.gov/htdocs/degree_days/weighted/daily_data/2003/Population.Heating.txt",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\noaa\\Population.Heating.2003.txt",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 12441,
+      "sha256": "6e66b31cc2074f8798c789766dbe6ae8244e69cffefd78270e6ef5fb787cebc0",
+      "timestamp_utc": "2026-12-25T07:35:25.065922+00:00"
+    },
+    "noaa_cdd_2003": {
+      "url": "https://ftp.cpc.ncep.noaa.gov/htdocs/degree_days/weighted/daily_data/2003/Population.Cooling.txt",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\noaa\\Population.Cooling.2003.txt",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 11263,
+      "sha256": "66dace2930717aceb64b8f5b7e2388339a0ac1dba1eacfaf049a4376c0721dab",
+      "timestamp_utc": "2026-12-25T07:35:25.179212+00:00"
+    },
+    "noaa_hdd_2004": {
+      "url": "https://ftp.cpc.ncep.noaa.gov/htdocs/degree_days/weighted/daily_data/2004/Population.Heating.txt",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\noaa\\Population.Heating.2004.txt",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 12422,
+      "sha256": "d2c1093dc490ee045a35bae86d36ec990c492a6c98926b86ee9376dcbc5c8fd2",
+      "timestamp_utc": "2026-12-25T07:35:25.264015+00:00"
+    },
+    "noaa_cdd_2004": {
+      "url": "https://ftp.cpc.ncep.noaa.gov/htdocs/degree_days/weighted/daily_data/2004/Population.Cooling.txt",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\noaa\\Population.Cooling.2004.txt",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 11198,
+      "sha256": "a82643732e461281e4b0e841cc1facc6d563e1b5e59ad37dfb0fff26b6f18c02",
+      "timestamp_utc": "2026-12-25T07:35:25.350603+00:00"
+    },
+    "noaa_hdd_2005": {
+      "url": "https://ftp.cpc.ncep.noaa.gov/htdocs/degree_days/weighted/daily_data/2005/Population.Heating.txt",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\noaa\\Population.Heating.2005.txt",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 12443,
+      "sha256": "646b884926bfb3f35992fbd82b64191b26233ca00e92dc3be295e163aa094b3a",
+      "timestamp_utc": "2026-12-25T07:35:25.489346+00:00"
+    },
+    "noaa_cdd_2005": {
+      "url": "https://ftp.cpc.ncep.noaa.gov/htdocs/degree_days/weighted/daily_data/2005/Population.Cooling.txt",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\noaa\\Population.Cooling.2005.txt",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 11365,
+      "sha256": "6262cfb8b573948efbdfd354e3a74a81bd811da24fbcd839adaccc219eb058be",
+      "timestamp_utc": "2026-12-25T07:35:25.592441+00:00"
+    },
+    "noaa_hdd_2006": {
+      "url": "https://ftp.cpc.ncep.noaa.gov/htdocs/degree_days/weighted/daily_data/2006/Population.Heating.txt",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\noaa\\Population.Heating.2006.txt",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 12429,
+      "sha256": "a8ef21dc71a6a56ecb95d5593e0f90490f32f4fa92a7781dca68d713f85d30a6",
+      "timestamp_utc": "2026-12-25T07:35:25.680651+00:00"
+    },
+    "noaa_cdd_2006": {
+      "url": "https://ftp.cpc.ncep.noaa.gov/htdocs/degree_days/weighted/daily_data/2006/Population.Cooling.txt",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\noaa\\Population.Cooling.2006.txt",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 11278,
+      "sha256": "a260892276cbfce8bb4adfe4cde7c7a9c77c09184f6a5a76deb7af96d3b84b75",
+      "timestamp_utc": "2026-12-25T07:35:25.760314+00:00"
+    },
+    "noaa_hdd_2007": {
+      "url": "https://ftp.cpc.ncep.noaa.gov/htdocs/degree_days/weighted/daily_data/2007/Population.Heating.txt",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\noaa\\Population.Heating.2007.txt",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 12322,
+      "sha256": "60c654effc7ce07e31a5b6428ff59ca49e9c1a096f917207904a51ff3abd5c79",
+      "timestamp_utc": "2026-12-25T07:35:25.847327+00:00"
+    },
+    "noaa_cdd_2007": {
+      "url": "https://ftp.cpc.ncep.noaa.gov/htdocs/degree_days/weighted/daily_data/2007/Population.Cooling.txt",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\noaa\\Population.Cooling.2007.txt",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 11319,
+      "sha256": "e5572c7bf163d9926eee16fcc853842062cc16c9d07952b29db643ba0718e478",
+      "timestamp_utc": "2026-12-25T07:35:25.932854+00:00"
+    },
+    "noaa_hdd_2008": {
+      "url": "https://ftp.cpc.ncep.noaa.gov/htdocs/degree_days/weighted/daily_data/2008/Population.Heating.txt",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\noaa\\Population.Heating.2008.txt",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 12496,
+      "sha256": "34a2143c88ac6ad8f6022bd938621a79570e41edbf2365e84da2774231fd07b4",
+      "timestamp_utc": "2026-12-25T07:35:26.037902+00:00"
+    },
+    "noaa_cdd_2008": {
+      "url": "https://ftp.cpc.ncep.noaa.gov/htdocs/degree_days/weighted/daily_data/2008/Population.Cooling.txt",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\noaa\\Population.Cooling.2008.txt",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 11243,
+      "sha256": "2153e9be2f683512622d80417eb5a3c90a3c71907b881abeafafef02de93db9a",
+      "timestamp_utc": "2026-12-25T07:35:26.125279+00:00"
+    },
+    "noaa_hdd_2009": {
+      "url": "https://ftp.cpc.ncep.noaa.gov/htdocs/degree_days/weighted/daily_data/2009/Population.Heating.txt",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\noaa\\Population.Heating.2009.txt",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 12485,
+      "sha256": "ba5e3e05d610cadff1d2a113260e22716ded978c5c30ec88ae988588ad5427d5",
+      "timestamp_utc": "2026-12-25T07:35:26.200242+00:00"
+    },
+    "noaa_cdd_2009": {
+      "url": "https://ftp.cpc.ncep.noaa.gov/htdocs/degree_days/weighted/daily_data/2009/Population.Cooling.txt",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\noaa\\Population.Cooling.2009.txt",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 11163,
+      "sha256": "4c87353db08f268c6455fa3e1649be538c596cc8f3763255a3a2724159869cd3",
+      "timestamp_utc": "2026-12-25T07:35:26.292101+00:00"
+    },
+    "noaa_hdd_2010": {
+      "url": "https://ftp.cpc.ncep.noaa.gov/htdocs/degree_days/weighted/daily_data/2010/Population.Heating.txt",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\noaa\\Population.Heating.2010.txt",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 12426,
+      "sha256": "1a87e0fbb328730f24fa8d4b9b0bb35ef2cb4c4bb760b09dbb3947e4fd7f11e7",
+      "timestamp_utc": "2026-12-25T07:35:26.508742+00:00"
+    },
+    "noaa_cdd_2010": {
+      "url": "https://ftp.cpc.ncep.noaa.gov/htdocs/degree_days/weighted/daily_data/2010/Population.Cooling.txt",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\noaa\\Population.Cooling.2010.txt",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 11387,
+      "sha256": "20612a4c9c8394a7e8bcf6832c617adeaa74f48278ca72c0efd633fd5a90a277",
+      "timestamp_utc": "2026-12-25T07:35:26.598821+00:00"
+    },
+    "noaa_hdd_2011": {
+      "url": "https://ftp.cpc.ncep.noaa.gov/htdocs/degree_days/weighted/daily_data/2011/Population.Heating.txt",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\noaa\\Population.Heating.2011.txt",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 12464,
+      "sha256": "df64bf6a272acc13ba42dab07d93d6ae9ed011b55261236cc70d3ea6bb77b7a9",
+      "timestamp_utc": "2026-12-25T07:35:26.688639+00:00"
+    },
+    "noaa_cdd_2011": {
+      "url": "https://ftp.cpc.ncep.noaa.gov/htdocs/degree_days/weighted/daily_data/2011/Population.Cooling.txt",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\noaa\\Population.Cooling.2011.txt",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 11343,
+      "sha256": "fe3a95867bf9ce37783120cc31331fd197ef972da38c25e923d2a9b8e8ea08ee",
+      "timestamp_utc": "2026-12-25T07:35:26.772651+00:00"
+    },
+    "noaa_hdd_2012": {
+      "url": "https://ftp.cpc.ncep.noaa.gov/htdocs/degree_days/weighted/daily_data/2012/Population.Heating.txt",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\noaa\\Population.Heating.2012.txt",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 12348,
+      "sha256": "e879213d2b93303bffd6f777fc7530e1425e1d60801276fac7fd55da302b82d1",
+      "timestamp_utc": "2026-12-25T07:35:26.959044+00:00"
+    },
+    "noaa_cdd_2012": {
+      "url": "https://ftp.cpc.ncep.noaa.gov/htdocs/degree_days/weighted/daily_data/2012/Population.Cooling.txt",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\noaa\\Population.Cooling.2012.txt",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 11371,
+      "sha256": "a3d198dc2f50b04bb96b7dc709ea2435695abd82a6c87d596b00937209e3f227",
+      "timestamp_utc": "2026-12-25T07:35:27.048605+00:00"
+    },
+    "noaa_hdd_2013": {
+      "url": "https://ftp.cpc.ncep.noaa.gov/htdocs/degree_days/weighted/daily_data/2013/Population.Heating.txt",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\noaa\\Population.Heating.2013.txt",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 12463,
+      "sha256": "b1bdb40bee528350a7e5eeb9c7b715d62292b83c64657919e279b15813ae71fa",
+      "timestamp_utc": "2026-12-25T07:35:27.136826+00:00"
+    },
+    "noaa_cdd_2013": {
+      "url": "https://ftp.cpc.ncep.noaa.gov/htdocs/degree_days/weighted/daily_data/2013/Population.Cooling.txt",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\noaa\\Population.Cooling.2013.txt",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 11285,
+      "sha256": "ef5416718d33e3834359d13b1bc7b0abc64ec826efcd61efe4f5ae91f35301b3",
+      "timestamp_utc": "2026-12-25T07:35:27.308250+00:00"
+    },
+    "noaa_hdd_2014": {
+      "url": "https://ftp.cpc.ncep.noaa.gov/htdocs/degree_days/weighted/daily_data/2014/Population.Heating.txt",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\noaa\\Population.Heating.2014.txt",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 12448,
+      "sha256": "aada9765fdad56a556da1b857fb5d0237b2599ed5500b1a09a5715ce12bb8b6c",
+      "timestamp_utc": "2026-12-25T07:35:27.396303+00:00"
+    },
+    "noaa_cdd_2014": {
+      "url": "https://ftp.cpc.ncep.noaa.gov/htdocs/degree_days/weighted/daily_data/2014/Population.Cooling.txt",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\noaa\\Population.Cooling.2014.txt",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 11200,
+      "sha256": "71608b007f623c335bafa65ca98cdf654dc1baca4eda30cc9538048ad477ed72",
+      "timestamp_utc": "2026-12-25T07:35:27.483916+00:00"
+    },
+    "noaa_hdd_2015": {
+      "url": "https://ftp.cpc.ncep.noaa.gov/htdocs/degree_days/weighted/daily_data/2015/Population.Heating.txt",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\noaa\\Population.Heating.2015.txt",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 12289,
+      "sha256": "a74307adfb3373ed31a8a76647f2330f563dce4344ebdc119463cb1b7837a3a9",
+      "timestamp_utc": "2026-12-25T07:35:27.565294+00:00"
+    },
+    "noaa_cdd_2015": {
+      "url": "https://ftp.cpc.ncep.noaa.gov/htdocs/degree_days/weighted/daily_data/2015/Population.Cooling.txt",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\noaa\\Population.Cooling.2015.txt",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 11306,
+      "sha256": "8eb28ebcca0c56ef516a8429fabccb890ac37e163dc6eaba1fa3c05ebc352bc9",
+      "timestamp_utc": "2026-12-25T07:35:27.647186+00:00"
+    },
+    "noaa_hdd_2016": {
+      "url": "https://ftp.cpc.ncep.noaa.gov/htdocs/degree_days/weighted/daily_data/2016/Population.Heating.txt",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\noaa\\Population.Heating.2016.txt",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 12292,
+      "sha256": "3a649aa8bc9f3acbaea02dda2012b6c69bd8ff255068852884c8d308bd63b2cd",
+      "timestamp_utc": "2026-12-25T07:35:27.799615+00:00"
+    },
+    "noaa_cdd_2016": {
+      "url": "https://ftp.cpc.ncep.noaa.gov/htdocs/degree_days/weighted/daily_data/2016/Population.Cooling.txt",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\noaa\\Population.Cooling.2016.txt",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 11456,
+      "sha256": "a2dcfbbe4c502423eec381032a88807a0874578214f13a2f6d09d769e894899e",
+      "timestamp_utc": "2026-12-25T07:35:27.886909+00:00"
+    },
+    "noaa_hdd_2017": {
+      "url": "https://ftp.cpc.ncep.noaa.gov/htdocs/degree_days/weighted/daily_data/2017/Population.Heating.txt",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\noaa\\Population.Heating.2017.txt",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 12283,
+      "sha256": "18d2de3ab968891cf1f1f267eefb282b5d22fc72dcc702ce1b618dcd9a320e12",
+      "timestamp_utc": "2026-12-25T07:35:27.974647+00:00"
+    },
+    "noaa_cdd_2017": {
+      "url": "https://ftp.cpc.ncep.noaa.gov/htdocs/degree_days/weighted/daily_data/2017/Population.Cooling.txt",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\noaa\\Population.Cooling.2017.txt",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 11289,
+      "sha256": "c928d73177695b5f1819c8ed64d69dcc3dadaa5d109033dc7826e28fc5b4cd96",
+      "timestamp_utc": "2026-12-25T07:35:28.084707+00:00"
+    },
+    "noaa_hdd_2018": {
+      "url": "https://ftp.cpc.ncep.noaa.gov/htdocs/degree_days/weighted/daily_data/2018/Population.Heating.txt",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\noaa\\Population.Heating.2018.txt",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 12464,
+      "sha256": "1d12fadb0750e08ef7247264371221f8aaa59e4c36fbfbbbe97fe980b5d1f765",
+      "timestamp_utc": "2026-12-25T07:35:28.173540+00:00"
+    },
+    "noaa_cdd_2018": {
+      "url": "https://ftp.cpc.ncep.noaa.gov/htdocs/degree_days/weighted/daily_data/2018/Population.Cooling.txt",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\noaa\\Population.Cooling.2018.txt",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 11450,
+      "sha256": "7be9e021b9965cfe8924911267de78447b0138e7db989fb8fcdb20cddacb2185",
+      "timestamp_utc": "2026-12-25T07:35:28.255507+00:00"
+    },
+    "noaa_hdd_2019": {
+      "url": "https://ftp.cpc.ncep.noaa.gov/htdocs/degree_days/weighted/daily_data/2019/Population.Heating.txt",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\noaa\\Population.Heating.2019.txt",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 12450,
+      "sha256": "8918a07d638d12e8fe04933649453d2f936224655a03db7232da16bc8f081f10",
+      "timestamp_utc": "2026-12-25T07:35:28.338533+00:00"
+    },
+    "noaa_cdd_2019": {
+      "url": "https://ftp.cpc.ncep.noaa.gov/htdocs/degree_days/weighted/daily_data/2019/Population.Cooling.txt",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\noaa\\Population.Cooling.2019.txt",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 11362,
+      "sha256": "8bf9b4df521765489d67e6da7718e9e42143a6c7d099a7ce91003387fa8ac8a6",
+      "timestamp_utc": "2026-12-25T07:35:28.416207+00:00"
+    },
+    "noaa_hdd_2020": {
+      "url": "https://ftp.cpc.ncep.noaa.gov/htdocs/degree_days/weighted/daily_data/2020/Population.Heating.txt",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\noaa\\Population.Heating.2020.txt",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 12439,
+      "sha256": "64eb6d49f3b29bb4ff6b43c598c2db36881cb2ad129510e5f92d7eaf209b0ca9",
+      "timestamp_utc": "2026-12-25T07:35:28.518005+00:00"
+    },
+    "noaa_cdd_2020": {
+      "url": "https://ftp.cpc.ncep.noaa.gov/htdocs/degree_days/weighted/daily_data/2020/Population.Cooling.txt",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\noaa\\Population.Cooling.2020.txt",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 11369,
+      "sha256": "ad648b452c277122d1d5d968488a7d8bd0e1180a123a2fd697b1eed1a189414c",
+      "timestamp_utc": "2026-12-25T07:35:28.598390+00:00"
+    },
+    "noaa_hdd_2021": {
+      "url": "https://ftp.cpc.ncep.noaa.gov/htdocs/degree_days/weighted/daily_data/2021/Population.Heating.txt",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\noaa\\Population.Heating.2021.txt",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 12372,
+      "sha256": "252a803fc0910c0f27bc0cf7406580a1d552caab1f399c42f5cc897947380869",
+      "timestamp_utc": "2026-12-25T07:35:28.693169+00:00"
+    },
+    "noaa_cdd_2021": {
+      "url": "https://ftp.cpc.ncep.noaa.gov/htdocs/degree_days/weighted/daily_data/2021/Population.Cooling.txt",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\noaa\\Population.Cooling.2021.txt",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 11326,
+      "sha256": "37ffe463cf6ea294e677169f2287d3473cf223f30c1851d5c3578ea2f7a591ff",
+      "timestamp_utc": "2026-12-25T07:35:28.781866+00:00"
+    },
+    "noaa_hdd_2022": {
+      "url": "https://ftp.cpc.ncep.noaa.gov/htdocs/degree_days/weighted/daily_data/2022/Population.Heating.txt",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\noaa\\Population.Heating.2022.txt",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 12444,
+      "sha256": "ff9c25a77d4647a597bf57f45b98e5436c944cb10a093717569d5a102fd7e6a6",
+      "timestamp_utc": "2026-12-25T07:35:28.884790+00:00"
+    },
+    "noaa_cdd_2022": {
+      "url": "https://ftp.cpc.ncep.noaa.gov/htdocs/degree_days/weighted/daily_data/2022/Population.Cooling.txt",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\noaa\\Population.Cooling.2022.txt",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 11324,
+      "sha256": "14b5c43e2d0f0a7d040c7ffec4f32fbefc20a8f36060fa474fc99d749dd79de8",
+      "timestamp_utc": "2026-12-25T07:35:29.050393+00:00"
+    },
+    "noaa_hdd_2023": {
+      "url": "https://ftp.cpc.ncep.noaa.gov/htdocs/degree_days/weighted/daily_data/2023/Population.Heating.txt",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\noaa\\Population.Heating.2023.txt",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 12397,
+      "sha256": "0a7f4fc2685bcd9c76672ae70c35c9cd552990883888f13f89af5b2ab9ec5aa2",
+      "timestamp_utc": "2026-12-25T07:35:29.165071+00:00"
+    },
+    "noaa_cdd_2023": {
+      "url": "https://ftp.cpc.ncep.noaa.gov/htdocs/degree_days/weighted/daily_data/2023/Population.Cooling.txt",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\noaa\\Population.Cooling.2023.txt",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 11215,
+      "sha256": "9fd3095e9493cf57a0db24973de08a46b2a94064d885dd44517f41f36d7eba37",
+      "timestamp_utc": "2026-12-25T07:35:29.250048+00:00"
+    },
+    "noaa_hdd_2024": {
+      "url": "https://ftp.cpc.ncep.noaa.gov/htdocs/degree_days/weighted/daily_data/2024/Population.Heating.txt",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\noaa\\Population.Heating.2024.txt",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 12366,
+      "sha256": "3056d3a439e31526c491be8f6b0e554085deb91ec317a69fa11639e6f5fa59e0",
+      "timestamp_utc": "2026-12-25T07:35:29.337782+00:00"
+    },
+    "noaa_cdd_2024": {
+      "url": "https://ftp.cpc.ncep.noaa.gov/htdocs/degree_days/weighted/daily_data/2024/Population.Cooling.txt",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\noaa\\Population.Cooling.2024.txt",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 11347,
+      "sha256": "ecd38f6152b9e53c268c5966df1914cf7fc4bccdfec446bf9eef60e036c4fdb6",
+      "timestamp_utc": "2026-12-25T07:35:29.429775+00:00"
+    },
+    "noaa_hdd_2025": {
+      "url": "https://ftp.cpc.ncep.noaa.gov/htdocs/degree_days/weighted/daily_data/2025/Population.Heating.txt",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\noaa\\Population.Heating.2025.txt",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 12370,
+      "sha256": "b01d593f92818d29618229b299d925f906c8c2784befbee057915b250179ec8d",
+      "timestamp_utc": "2026-12-25T07:35:29.515436+00:00"
+    },
+    "noaa_cdd_2025": {
+      "url": "https://ftp.cpc.ncep.noaa.gov/htdocs/degree_days/weighted/daily_data/2025/Population.Cooling.txt",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\noaa\\Population.Cooling.2025.txt",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 11298,
+      "sha256": "ed19d9c3260ab4aff166946c6e5b49d456569a2f7bf66708e27b1151ef751f9b",
+      "timestamp_utc": "2026-12-25T07:35:29.605084+00:00"
+    },
+    "noaa_hdd_2026": {
+      "url": "https://ftp.cpc.ncep.noaa.gov/htdocs/degree_days/weighted/daily_data/2026/Population.Heating.txt",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\noaa\\Population.Heating.2026.txt",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 11912,
+      "sha256": "52690f63e4a7a462e95d6851296de6428d53b13c5c9aa95f8e8553bf5f9396b9",
+      "timestamp_utc": "2026-12-25T07:35:29.848368+00:00"
+    },
+    "noaa_cdd_2026": {
+      "url": "https://ftp.cpc.ncep.noaa.gov/htdocs/degree_days/weighted/daily_data/2026/Population.Cooling.txt",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\noaa\\Population.Cooling.2026.txt",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 11113,
+      "sha256": "8d2acaa001f3bf8c0d303ee1caceba732b9abe1d2e92e75a6988b95c88718598",
+      "timestamp_utc": "2026-12-25T07:35:29.938873+00:00"
+    },
+    "noaa_ao_daily": {
+      "url": "https://ftp.cpc.ncep.noaa.gov/cwlinks/norm.daily.ao.cdas.z1000.19500101_current.csv",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\noaa\\teleconnections\\ao_daily.csv",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 829069,
+      "sha256": "f534f1a780ff299ce6ad7c615606eb4f40876e4bc04f7c6852f2252334f2ce7d",
+      "timestamp_utc": "2026-12-25T07:35:30.164388+00:00"
+    },
+    "noaa_nao_daily": {
+      "url": "https://ftp.cpc.ncep.noaa.gov/cwlinks/norm.daily.nao.cdas.z500.19500101_current.csv",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\noaa\\teleconnections\\nao_daily.csv",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 830889,
+      "sha256": "3c114edb1e8723475903b414b826ee6bdf098c97b295fbc07ba48285d41c3f81",
+      "timestamp_utc": "2026-12-25T07:35:30.310849+00:00"
+    },
+    "noaa_pna_daily": {
+      "url": "https://ftp.cpc.ncep.noaa.gov/cwlinks/norm.daily.pna.cdas.z500.19500101_current.csv",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\noaa\\teleconnections\\pna_daily.csv",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 830710,
+      "sha256": "615192a9256b25e6125c3f8d38d9143704b896518f16fc6ae873b404056ec55c",
+      "timestamp_utc": "2026-12-25T07:35:30.450942+00:00"
+    },
+    "noaa_oni_monthly": {
+      "url": "https://www.cpc.ncep.noaa.gov/data/indices/oni.ascii.txt",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\noaa\\teleconnections\\oni_monthly.txt",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 23075,
+      "sha256": "437ecb9a1775e8954a4cb88abbf52d6f436077b0e3799c637228d364768c14e8",
+      "timestamp_utc": "2026-12-25T07:35:31.382700+00:00"
+    },
+    "noaa_mjo_omi_daily": {
+      "url": "https://psl.noaa.gov/mjo/mjoindex/omi.1x.txt",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\noaa\\teleconnections\\mjo_omi_daily.txt",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 452893,
+      "sha256": "52b5d504eb5933b638ace34fde813fc4be5194f1a05156a0879e536eb13d1b49",
+      "timestamp_utc": "2026-12-25T07:35:32.566199+00:00"
+    },
+    "fred_DCOILWTICO": {
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DCOILWTICO",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\fred\\DCOILWTICO.csv",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 176725,
+      "sha256": "152a62af12aa75148c6c4adcaa907f7d1d67ce0cbcd8fa6998cfd009624aaa86",
+      "timestamp_utc": "2026-12-25T07:35:33.400635+00:00"
+    },
+    "fred_DCOILBRENTEU": {
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DCOILBRENTEU",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\fred\\DCOILBRENTEU.csv",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 170960,
+      "sha256": "a56b706ca276adbeb2203cbe712d4d02fb69c78c33bb1300b2194c6b4091ca39",
+      "timestamp_utc": "2026-12-25T07:35:33.621548+00:00"
+    },
+    "fred_DHHNGSP": {
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DHHNGSP",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\fred\\DHHNGSP.csv",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 116937,
+      "sha256": "5960a2a3fcd1c5e12437cd25f56688d12017c52af4f0f8617cb4c6f32f17c4fe",
+      "timestamp_utc": "2026-12-25T07:35:33.685161+00:00"
+    },
+    "fred_DGASNYH": {
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGASNYH",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\fred\\DGASNYH.csv",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 173034,
+      "sha256": "ae2ef20fe97851068c1905599a2893303f43ffa60a878a6bc0280af57dbe2cc7",
+      "timestamp_utc": "2026-12-25T07:35:33.735339+00:00"
+    },
+    "fred_DDFUELNYH": {
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DDFUELNYH",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\fred\\DDFUELNYH.csv",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 90049,
+      "sha256": "12f741318a39b758f9645e98b5a4ed6a3443d362a9e27677b4a262146129f217",
+      "timestamp_utc": "2026-12-25T07:35:33.788178+00:00"
+    },
+    "fred_DPROPANEMBTX": {
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DPROPANEMBTX",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\fred\\DPROPANEMBTX.csv",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 148798,
+      "sha256": "cc44d263dfee11640e85cef38fbdb19c13fb04e745789cd6501b84ebd021a299",
+      "timestamp_utc": "2026-12-25T07:35:33.844627+00:00"
+    },
+    "fred_PNGASEUUSDM": {
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=PNGASEUUSDM",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\fred\\PNGASEUUSDM.csv",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 11879,
+      "sha256": "803a3e1a11c4f191bebc7c4e3fa5ec99d4a47c110d109a6a7226338c98b10ddc",
+      "timestamp_utc": "2026-12-25T07:35:33.893008+00:00"
+    },
+    "fred_PNGASJPUSDM": {
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=PNGASJPUSDM",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\fred\\PNGASJPUSDM.csv",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 11901,
+      "sha256": "9501a3cc07627a2668862f196bb272b6ab2c804a002e31706215cfc2b25f9f53",
+      "timestamp_utc": "2026-12-25T07:35:34.161236+00:00"
+    },
+    "fred_PCOALAUUSDM": {
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=PCOALAUUSDM",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\fred\\PCOALAUUSDM.csv",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 11885,
+      "sha256": "e2e1fa6dc040c803ec8c007752fbbf78277157c6b97a13691904400c96a19ce9",
+      "timestamp_utc": "2026-12-25T07:35:34.207412+00:00"
+    },
+    "fred_PCOPPUSDM": {
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=PCOPPUSDM",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\fred\\PCOPPUSDM.csv",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 12196,
+      "sha256": "62d758236b5d118e1d9d04305cbb88d6ee43f15ac0f0fd98c8d386f1b6ea3e1b",
+      "timestamp_utc": "2026-12-25T07:35:34.261086+00:00"
+    },
+    "fred_PALUMUSDM": {
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=PALUMUSDM",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\fred\\PALUMUSDM.csv",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 12178,
+      "sha256": "67897f3c1ded1c5c36b354052d42f5ce6c3fea800984373ebf034ed828a29ba9",
+      "timestamp_utc": "2026-12-25T07:35:34.313390+00:00"
+    },
+    "fred_DFII10": {
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DFII10",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\fred\\DFII10.csv",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 100015,
+      "sha256": "ec90b5ce0bb32fc0babede7501712f8e1fc156e6c8afc4f2cb6c2210585dac63",
+      "timestamp_utc": "2026-12-25T07:35:34.367021+00:00"
+    },
+    "fred_DTWEXBGS": {
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DTWEXBGS",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\fred\\DTWEXBGS.csv",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 105613,
+      "sha256": "7a5aa441f86f1a35ccc8b8a653655fdf7e0de1880ddcd63da9501012a1e42d86",
+      "timestamp_utc": "2026-12-25T07:35:34.417208+00:00"
+    },
+    "fred_DGS2": {
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS2",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\fred\\DGS2.csv",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 210008,
+      "sha256": "6728ceac71db92ede79d8d12d5506700f80840b6e34bc5d53901dd4edce3b7bf",
+      "timestamp_utc": "2026-12-25T07:35:34.481485+00:00"
+    },
+    "fred_DGS10": {
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS10",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\fred\\DGS10.csv",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 269835,
+      "sha256": "d9484ed287ccb69d4bbf7ea75ec59a8bbe8e2523ac850f29fda58ffcaffd89e4",
+      "timestamp_utc": "2026-12-25T07:35:34.539089+00:00"
+    },
+    "fred_EFFR": {
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=EFFR",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\fred\\EFFR.csv",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 109506,
+      "sha256": "724dc9b51529e17d5894d320bb50489de0befea401e0e34a710f7c3093f65d90",
+      "timestamp_utc": "2026-12-25T07:35:34.931147+00:00"
+    },
+    "fred_VIXCLS": {
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=VIXCLS",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\fred\\VIXCLS.csv",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 162445,
+      "sha256": "cf6bc2f85bd2bf7c72de47be5fd9f2a4086eebcb7ce49256d1fcb4707de0dd21",
+      "timestamp_utc": "2026-12-25T07:35:35.040626+00:00"
+    },
+    "yahoo_CL_F": {
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/CL=F?period1=946684800&period2=1798270535&interval=1d&events=div%2Csplit",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\yahoo\\CL_F.json",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 698404,
+      "sha256": "789a506375b84b2450eec90ed55d8309700389ceb394205b90ae2ea8cc89b77e",
+      "timestamp_utc": "2026-12-25T07:35:35.896848+00:00"
+    },
+    "yahoo_BZ_F": {
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/BZ=F?period1=946684800&period2=1798270535&interval=1d&events=div%2Csplit",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\yahoo\\BZ_F.json",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 508665,
+      "sha256": "7a79e45969e6778a6c9c5995660834dfa6cb41cec7c4d8ec226b1bb550bdf5dc",
+      "timestamp_utc": "2026-12-25T07:35:36.033758+00:00"
+    },
+    "yahoo_NG_F": {
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/NG=F?period1=946684800&period2=1798270535&interval=1d&events=div%2Csplit",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\yahoo\\NG_F.json",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 718885,
+      "sha256": "69ce9b9c39d4e6a7be01ed301c6414935984624cbdd80785bc2fa0488d081c0f",
+      "timestamp_utc": "2026-12-25T07:35:36.213563+00:00"
+    },
+    "yahoo_RB_F": {
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/RB=F?period1=946684800&period2=1798270535&interval=1d&events=div%2Csplit",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\yahoo\\RB_F.json",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 725476,
+      "sha256": "66503339906d44a7e175f1d9d55c0583bc9753368d0fda6e62b2402677a7b4cc",
+      "timestamp_utc": "2026-12-25T07:35:36.433333+00:00"
+    },
+    "yahoo_HO_F": {
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/HO=F?period1=946684800&period2=1798270535&interval=1d&events=div%2Csplit",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\yahoo\\HO_F.json",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 730363,
+      "sha256": "c9e8d76cc6eed7f911506e0a374b916c4db6f93188a931c20b74657328d24d0b",
+      "timestamp_utc": "2026-12-25T07:35:36.624655+00:00"
+    },
+    "yahoo_HG_F": {
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/HG=F?period1=946684800&period2=1798270535&interval=1d&events=div%2Csplit",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\yahoo\\HG_F.json",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 711084,
+      "sha256": "f3c159204454ea5c5592fca7fc0a3c3003a333bcb3a9c23a9762ad6b118aa5bc",
+      "timestamp_utc": "2026-12-25T07:35:36.772770+00:00"
+    },
+    "yahoo_GC_F": {
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/GC=F?period1=946684800&period2=1798270535&interval=1d&events=div%2Csplit",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\yahoo\\GC_F.json",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 609518,
+      "sha256": "f7778e65a27837be6d797a9e4977c0604b5da45b4098a728d98c7c78ac0ffab9",
+      "timestamp_utc": "2026-12-25T07:35:37.041689+00:00"
+    },
+    "yahoo_SI_F": {
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/SI=F?period1=946684800&period2=1798270535&interval=1d&events=div%2Csplit",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\yahoo\\SI_F.json",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 695891,
+      "sha256": "63ba2a26f884616e2a71bdeca4664626b67b6ded6db4ae0ddd2b91268454def4",
+      "timestamp_utc": "2026-12-25T07:35:37.881891+00:00"
+    },
+    "yahoo_PL_F": {
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/PL=F?period1=946684800&period2=1798270535&interval=1d&events=div%2Csplit",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\yahoo\\PL_F.json",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 555268,
+      "sha256": "ce25c133af2dd37d8d1ee034b6504b650e88466705da2189125fd15373431297",
+      "timestamp_utc": "2026-12-25T07:35:38.039866+00:00"
+    },
+    "yahoo_PA_F": {
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/PA=F?period1=946684800&period2=1798270535&interval=1d&events=div%2Csplit",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\yahoo\\PA_F.json",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 550830,
+      "sha256": "fbca703bde1fabf991b0c907059fe407d5ec3b2d71184b117aa9727f912307f9",
+      "timestamp_utc": "2026-12-25T07:35:38.185955+00:00"
+    },
+    "yahoo_ZC_F": {
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/ZC=F?period1=946684800&period2=1798270535&interval=1d&events=div%2Csplit",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\yahoo\\ZC_F.json",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 329706,
+      "sha256": "e3a8089de4c84a10714023c46eaaa34f496d550b7e94230367febdb264918a28",
+      "timestamp_utc": "2026-12-25T07:35:38.685264+00:00"
+    },
+    "yahoo_ZW_F": {
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/ZW=F?period1=946684800&period2=1798270535&interval=1d&events=div%2Csplit",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\yahoo\\ZW_F.json",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 325440,
+      "sha256": "845a246c3ca2e3c28db2efeac239b3aaf4396b477a32462b9b702cfdf389f79a",
+      "timestamp_utc": "2026-12-25T07:35:38.973094+00:00"
+    },
+    "yahoo_ZS_F": {
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/ZS=F?period1=946684800&period2=1798270535&interval=1d&events=div%2Csplit",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\yahoo\\ZS_F.json",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 340077,
+      "sha256": "eee888750fa74bce5515c1eff6f0f840923bcc40d795d1909a3d7d48f5e08b7f",
+      "timestamp_utc": "2026-12-25T07:35:39.178467+00:00"
+    },
+    "yahoo_SB_F": {
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/SB=F?period1=946684800&period2=1798270535&interval=1d&events=div%2Csplit",
+      "path": "C:\\quant\\phys-quant-engine\\data\\raw\\public\\yahoo\\SB_F.json",
+      "status": "downloaded",
+      "http_status": 200,
+      "bytes": 717207,
+      "sha256": "6619ea3373b777158db637f9df88db23f6a237e38a8e0d88c09500c5d92a1371",
+      "timestamp_utc": "2026-12-25T07:35:39.363720+00:00"
+    },
+    "eia_wpsr_status": {
+      "status": "skipped_no_api_key",
+      "note": "Set EIA_API_KEY in .env (free key at https://www.eia.gov/opendata/register.php) to ingest weekly WPSR crude, Cushing, RBOB, ULSD, and refinery utilization."
+    }
+  }
+}
