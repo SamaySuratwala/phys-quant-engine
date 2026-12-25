@@ -29,6 +29,8 @@ from physquant.adapters.institutional import (
 )
 from physquant.clock import (
     cftc_cot_release_utc,
+    eia_grid_daily_release_utc,
+    eia_ng_monthly_release_utc,
     eia_ngs_release_utc,
     eia_wpsr_release_utc,
     first_tradable_date,
@@ -157,6 +159,50 @@ def parse_eia_wpsr(wpsr_dir: Path) -> pd.DataFrame:
         return pd.DataFrame()
     df = pd.concat(frames, ignore_index=True).sort_values(["series_id", "period"])
     return _stamp_public(df, "period", eia_wpsr_release_utc)
+
+
+def parse_eia_lng_exports(lng_dir: Path) -> pd.DataFrame:
+    if not lng_dir.exists():
+        return pd.DataFrame()
+    frames: list[pd.DataFrame] = []
+    for f in sorted(lng_dir.glob("*.json")):
+        payload = json.loads(f.read_text(encoding="utf-8"))
+        rows = payload.get("response", {}).get("data", [])
+        if not rows:
+            continue
+        sub = pd.DataFrame(rows)
+        sub["export_type"] = f.stem
+        sub["month_date"] = pd.to_datetime(sub["period"].astype(str) + "-01", errors="coerce")
+        sub["value_mmcf"] = pd.to_numeric(sub["value"], errors="coerce")
+        sub["bcfd"] = sub["value_mmcf"] / 1000.0 / sub["month_date"].dt.days_in_month
+        frames.append(sub[["export_type", "month_date", "series", "value_mmcf", "bcfd"]].dropna())
+    if not frames:
+        return pd.DataFrame()
+    df = pd.concat(frames, ignore_index=True).drop_duplicates(["export_type", "month_date"], keep="last")
+    df = df.sort_values(["export_type", "month_date"]).reset_index(drop=True)
+    return _stamp_public(df, "month_date", eia_ng_monthly_release_utc)
+
+
+def parse_eia_grid_daily(grid_dir: Path) -> pd.DataFrame:
+    if not grid_dir.exists():
+        return pd.DataFrame()
+    frames: list[pd.DataFrame] = []
+    for f in sorted(grid_dir.glob("*_daily_fuel.json")):
+        payload = json.loads(f.read_text(encoding="utf-8"))
+        rows = payload.get("data", [])
+        if not rows:
+            continue
+        sub = pd.DataFrame(rows)
+        sub["iso"] = payload.get("iso", f.stem.split("_")[0])
+        sub["obs_date"] = pd.to_datetime(sub["period"], errors="coerce")
+        sub["fueltype"] = sub["fueltype"].astype(str)
+        sub["generation_mwh"] = pd.to_numeric(sub["value"], errors="coerce")
+        frames.append(sub[["iso", "obs_date", "fueltype", "generation_mwh"]].dropna())
+    if not frames:
+        return pd.DataFrame()
+    df = pd.concat(frames, ignore_index=True).drop_duplicates(["iso", "obs_date", "fueltype"], keep="last")
+    df = df.sort_values(["iso", "obs_date", "fueltype"]).reset_index(drop=True)
+    return _stamp_public(df, "obs_date", eia_grid_daily_release_utc)
 
 
 def parse_cftc_disagg(cftc_dir: Path) -> pd.DataFrame:
@@ -417,6 +463,14 @@ def build_duckdb_lake(
     wpsr = parse_eia_wpsr(raw / "eia_wpsr")
     if not wpsr.empty:
         tables["eia_wpsr"] = wpsr
+
+    lng = parse_eia_lng_exports(raw / "eia_lng")
+    if not lng.empty:
+        tables["eia_lng_exports"] = lng
+
+    grid = parse_eia_grid_daily(raw / "eia_grid")
+    if not grid.empty:
+        tables["eia_grid_daily"] = grid
 
     if tier == "public":
         for name, df in tables.items():

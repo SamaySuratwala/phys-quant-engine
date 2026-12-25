@@ -15,6 +15,9 @@ def test_public_lake_pit_invariants_and_negative_oil_guard() -> None:
         tables = {r[0] for r in con.execute("SHOW TABLES").fetchall()}
         expected = {
             "eia_ngs",
+            "eia_wpsr",
+            "eia_lng_exports",
+            "eia_grid_daily",
             "cftc_disagg",
             "noaa_degree_days",
             "world_bank_monthly",

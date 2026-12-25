@@ -15,11 +15,16 @@ Design rules (zero-defect honesty):
 
 from __future__ import annotations
 
+import logging
 import math
 
 import cvxpy as cp
 import numpy as np
 import pandas as pd
+from scipy.cluster.hierarchy import leaves_list, linkage
+from scipy.spatial.distance import squareform
+
+logger = logging.getLogger(__name__)
 
 
 def safe_daily_pct_returns(close: pd.DataFrame) -> pd.DataFrame:
@@ -93,8 +98,15 @@ def optimize_cvar95_weights(
     max_weight: float = 0.40,
     prev_weights: np.ndarray | None = None,
     turnover_penalty: float = 0.0005,
+    return_aversion: float = 0.0,
 ) -> np.ndarray:
-    """Long-only Rockafellar-Uryasev CVaR-95 LP across strategy sleeves (Clarabel solver)."""
+    """Long-only Rockafellar-Uryasev (Mean-)CVaR-95 LP across strategy sleeves (Clarabel solver).
+
+    When ``return_aversion == 0.0``, solves pure Min-CVaR-95 (can starve expected return on
+    low-vol sleeves). When ``return_aversion > 0.0``, minimizes
+    ``CVaR_alpha(-R w) - return_aversion * (mu_shrunk @ w) + turnover_penalty * ||w - w_prev||_1``
+    using strictly trailing James-Stein-shrunk daily mean returns (toward cross-sleeve mean).
+    """
     R = np.asarray(returns_window, dtype=float)
     T, N = R.shape
     if T < 30 or N == 1:
@@ -106,6 +118,11 @@ def optimize_cvar95_weights(
 
     loss = -(R @ w)
     obj = eta + (1.0 / ((1.0 - alpha) * T)) * cp.sum(u)
+    if return_aversion > 0.0:
+        # Shrink sample mean 50% toward grand mean to prevent mean-estimation overfitting
+        mu_raw = np.mean(R, axis=0)
+        mu_shrunk = 0.5 * mu_raw + 0.5 * float(np.mean(mu_raw))
+        obj -= return_aversion * (mu_shrunk @ w)
     if prev_weights is not None and turnover_penalty > 0.0:
         obj += turnover_penalty * cp.norm1(w - prev_weights)
 
@@ -117,16 +134,104 @@ def optimize_cvar95_weights(
         u >= loss - eta,
     ]
     prob = cp.Problem(cp.Minimize(obj), constraints)
-    try:
-        prob.solve(solver=cp.CLARABEL)
-        if w.value is not None and np.all(np.isfinite(w.value)):
-            wv = np.clip(w.value, 0.0, max_weight)
-            s = float(np.sum(wv))
-            if s > 1e-9:
-                return wv / s
-    except Exception:
-        pass
+    last_err: Exception | None = None
+    for solver, kw in (
+        (cp.CLARABEL, {}),
+        (cp.SCS, {"max_iters": 4000}),
+    ):
+        try:
+            prob.solve(solver=solver, **kw)
+            if w.value is not None and np.all(np.isfinite(w.value)) and prob.status in (
+                cp.OPTIMAL,
+                cp.OPTIMAL_INACCURATE,
+            ):
+                wv = np.clip(w.value, 0.0, max_weight)
+                s = float(np.sum(wv))
+                if s > 1e-9:
+                    if solver != cp.CLARABEL:
+                        logger.warning("CVaR-95 fell back to SCS (status=%s)", prob.status)
+                    return wv / s
+        except Exception as exc:
+            last_err = exc
+            logger.warning("CVaR-95 solver %s failed: %s", solver, exc)
+    logger.warning(
+        "CVaR-95 all solvers failed (status=%s, last_err=%s); falling back to equal weight.",
+        prob.status,
+        last_err,
+    )
     return np.full(N, 1.0 / N, dtype=float)
+
+
+def optimize_inv_vol_weights(returns_window: np.ndarray, *, max_weight: float = 0.45) -> np.ndarray:
+    """Strictly causal inverse-volatility weights with max-weight cap."""
+    R = np.asarray(returns_window, dtype=float)
+    T, N = R.shape
+    if T < 20 or N == 1:
+        return np.full(N, 1.0 / N, dtype=float)
+    vols = np.std(R, axis=0, ddof=1)
+    inv = np.zeros(N, dtype=float)
+    np.divide(1.0, vols, out=inv, where=vols > 1e-10)
+    if float(inv.sum()) <= 1e-12:
+        return np.full(N, 1.0 / N, dtype=float)
+    w = inv / float(inv.sum())
+    for _ in range(5):
+        over = w > max_weight
+        if not np.any(over):
+            break
+        excess = float(np.sum(w[over] - max_weight))
+        w[over] = max_weight
+        under = ~over
+        if np.any(under) and float(w[under].sum()) > 1e-12:
+            w[under] += excess * (w[under] / float(w[under].sum()))
+    return w / float(np.sum(w))
+
+
+def _cluster_var(cov: np.ndarray, idx: list[int]) -> float:
+    sub = cov[np.ix_(idx, idx)]
+    diag = np.diag(sub)
+    ivp = np.zeros(len(idx), dtype=float)
+    np.divide(1.0, diag, out=ivp, where=diag > 1e-14)
+    s = float(ivp.sum())
+    if s <= 1e-14:
+        ivp = np.full(len(idx), 1.0 / len(idx))
+    else:
+        ivp /= s
+    return float(ivp @ sub @ ivp)
+
+
+def optimize_hrp_weights(returns_window: np.ndarray) -> np.ndarray:
+    """Lopez de Prado (2016) Hierarchical Risk Parity (single-linkage correlation tree)."""
+    R = np.asarray(returns_window, dtype=float)
+    T, N = R.shape
+    if T < 30 or N <= 2:
+        return optimize_inv_vol_weights(R)
+    cov = np.cov(R, rowvar=False, ddof=1)
+    std = np.sqrt(np.maximum(np.diag(cov), 1e-16))
+    corr = cov / np.outer(std, std)
+    corr = np.clip(corr, -1.0, 1.0)
+    np.fill_diagonal(corr, 1.0)
+    dist = np.sqrt(np.clip(0.5 * (1.0 - corr), 0.0, 1.0))
+    np.fill_diagonal(dist, 0.0)
+    link = linkage(squareform(dist, checks=False), method="single")
+    order = leaves_list(link).tolist()
+
+    w = np.ones(N, dtype=float)
+    clusters: list[list[int]] = [order]
+    while clusters:
+        nxt: list[list[int]] = []
+        for cl in clusters:
+            if len(cl) <= 1:
+                continue
+            mid = len(cl) // 2
+            left, right = cl[:mid], cl[mid:]
+            vl = _cluster_var(cov, left)
+            vr = _cluster_var(cov, right)
+            alpha = 1.0 - vl / max(vl + vr, 1e-16)
+            w[left] *= alpha
+            w[right] *= 1.0 - alpha
+            nxt.extend([left, right])
+        clusters = nxt
+    return w / float(np.sum(w))
 
 
 def performance_summary(

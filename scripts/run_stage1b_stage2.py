@@ -642,11 +642,11 @@ def run_stage2_natgas_nowcast(con: duckdb.DuckDBPyConnection, fig_dir: Path) -> 
                 va="bottom",
                 fontsize=7.6,
             )
-    ax2.set_ylim(55, 108)
+    ax2.set_ylim(55, 116)
     ax2.set_xticks(x, groups)
     ax2.set_ylabel("Realized OOS Coverage (%)")
     ax2.set_title("Heteroscedasticity Proof: Global vs Mondrian Season-Stratified Conformal 90% PIs")
-    ax2.legend(loc="lower right", fontsize=8.0)
+    ax2.legend(loc="upper center", ncol=3, fontsize=7.6)
 
     fig.tight_layout()
     fig.savefig(fig_dir / "fig_05_natgas_storage_nowcast_conformal.png")

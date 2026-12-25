@@ -67,6 +67,20 @@ EIA_WPSR_SERIES: dict[str, tuple[str, str]] = {
     "WPULEUS3": ("petroleum/pnp/wiup", "US Refinery Operable Utilization (%)"),
     "WCRFPUS2": ("petroleum/sum/sndw", "US Crude Field Production (kbpd)"),
     "WCRNTUS2": ("petroleum/sum/sndw", "US Crude Net Imports (kbpd)"),
+    # Physical US Export Balances (weekly, Mbbl/d)
+    "WCREXUS2": ("petroleum/move/wkly", "US Crude Oil Exports (kbpd)"),
+    "WDIEXUS2": ("petroleum/move/wkly", "US Distillate Fuel Oil Exports (kbpd)"),
+    "W_EPM0F_EEX_NUS-Z00_MBBLD": ("petroleum/move/wkly", "US Finished Motor Gasoline Exports (kbpd)"),
+    "W_EPLLPZ_EEX_NUS-Z00_MBBLD": ("petroleum/move/wkly", "US Propane/Propylene Exports (kbpd)"),
+    "WTTEXUS2": ("petroleum/move/wkly", "US Total Crude + Products Exports (kbpd)"),
+}
+
+# EIA-930 daily balancing-authority fuel-type generation (ISO -> local timezone facet to avoid dupes)
+EIA_GRID_ISOS: dict[str, str] = {
+    "ERCO": "Central",
+    "PJM": "Eastern",
+    "MISO": "Central",
+    "CISO": "Pacific",
 }
 
 WORLD_BANK_PINK_URL = (
@@ -237,6 +251,137 @@ def ingest_eia_wpsr_api(
     return results
 
 
+def ingest_eia_lng_exports_api(
+    session: requests.Session,
+    out_dir: Path,
+    *,
+    api_key: str,
+    force: bool = False,
+) -> dict[str, dict[str, Any]]:
+    """Fetch EIA monthly US LNG exports (MMcf) & total natural gas exports via API v2."""
+    results: dict[str, dict[str, Any]] = {}
+    out_dir.mkdir(parents=True, exist_ok=True)
+    targets = [
+        ("lng_total_nus", "ENG", "NUS-Z00", "US Total LNG Exports (MMcf)"),
+        ("pipeline_total_nus", "ENP", "NUS-Z00", "US Pipeline Natural Gas Exports (MMcf)"),
+    ]
+    for key, proc, duoarea, desc in targets:
+        dest = out_dir / f"{key}.json"
+        if dest.exists() and dest.stat().st_size > 0 and not force:
+            results[f"eia_ng_{key}"] = {
+                "status": "cached",
+                "path": str(dest),
+                "description": desc,
+                "bytes": dest.stat().st_size,
+                "sha256": sha256_file(dest),
+            }
+            continue
+        url = "https://api.eia.gov/v2/natural-gas/move/expc/data/"
+        params = {
+            "api_key": api_key,
+            "frequency": "monthly",
+            "data[0]": "value",
+            "facets[process][]": proc,
+            "facets[duoarea][]": duoarea,
+            "start": "2010-01",
+            "sort[0][column]": "period",
+            "sort[0][direction]": "asc",
+            "length": 5000,
+        }
+        try:
+            resp = session.get(url, params=params, timeout=45)
+            if resp.status_code == 200:
+                dest.write_bytes(resp.content)
+                results[f"eia_ng_{key}"] = {
+                    "status": "downloaded",
+                    "http_status": 200,
+                    "path": str(dest),
+                    "description": desc,
+                    "bytes": dest.stat().st_size,
+                    "sha256": sha256_file(dest),
+                    "timestamp_utc": datetime.now(UTC).isoformat(),
+                }
+            else:
+                results[f"eia_ng_{key}"] = {
+                    "status": "failed",
+                    "http_status": resp.status_code,
+                    "error": resp.text[:200],
+                }
+        except Exception as exc:
+            results[f"eia_ng_{key}"] = {"status": "failed", "error": str(exc)}
+    return results
+
+
+def ingest_eia_grid_daily_api(
+    session: requests.Session,
+    out_dir: Path,
+    *,
+    api_key: str,
+    start_date: str = "2019-01-01",
+    force: bool = False,
+) -> dict[str, dict[str, Any]]:
+    """Fetch paginated EIA-930 daily fuel-type generation (MWh) across major US ISOs."""
+    results: dict[str, dict[str, Any]] = {}
+    out_dir.mkdir(parents=True, exist_ok=True)
+    url = "https://api.eia.gov/v2/electricity/rto/daily-fuel-type-data/data/"
+    for iso, tz in EIA_GRID_ISOS.items():
+        dest = out_dir / f"{iso}_daily_fuel.json"
+        if dest.exists() and dest.stat().st_size > 0 and not force:
+            results[f"eia_grid_{iso}"] = {
+                "status": "cached",
+                "path": str(dest),
+                "bytes": dest.stat().st_size,
+                "sha256": sha256_file(dest),
+            }
+            continue
+        all_rows: list[dict[str, Any]] = []
+        offset = 0
+        failed_msg = ""
+        try:
+            while True:
+                params = {
+                    "api_key": api_key,
+                    "frequency": "daily",
+                    "data[0]": "value",
+                    "facets[respondent][]": iso,
+                    "facets[timezone][]": tz,
+                    "start": start_date,
+                    "sort[0][column]": "period",
+                    "sort[0][direction]": "asc",
+                    "offset": offset,
+                    "length": 5000,
+                }
+                resp = session.get(url, params=params, timeout=60)
+                if resp.status_code != 200:
+                    failed_msg = f"HTTP {resp.status_code}: {resp.text[:160]}"
+                    break
+                payload = resp.json().get("response", {})
+                rows = payload.get("data", [])
+                if not rows:
+                    break
+                all_rows.extend(rows)
+                total = int(payload.get("total", len(all_rows)))
+                offset += len(rows)
+                if offset >= total or len(rows) < 5000:
+                    break
+            if failed_msg and not all_rows:
+                results[f"eia_grid_{iso}"] = {"status": "failed", "error": failed_msg}
+            else:
+                dest.write_text(json.dumps({"iso": iso, "timezone": tz, "data": all_rows}), encoding="utf-8")
+                results[f"eia_grid_{iso}"] = {
+                    "status": "downloaded",
+                    "http_status": 200,
+                    "path": str(dest),
+                    "rows": len(all_rows),
+                    "bytes": dest.stat().st_size,
+                    "sha256": sha256_file(dest),
+                    "timestamp_utc": datetime.now(UTC).isoformat(),
+                }
+        except Exception as exc:
+            results[f"eia_grid_{iso}"] = {"status": "failed", "error": str(exc)}
+    return results
+
+
 def ingest_all_public(
     *,
     paths: Paths | None = None,
@@ -326,10 +471,12 @@ def ingest_all_public(
             session, url, yf_dir / f"{safe}.json", force=force, timeout=30
         )
 
-    # 8. Optional EIA Open Data API v2 (WPSR Crude, Cushing, RBOB, ULSD, Refinery Utilization)
+    # 8. Optional EIA Open Data API v2 (WPSR + Exports, Monthly LNG Exports, EIA-930 Daily Grid)
     eia_key = get_eia_api_key()
     if eia_key:
         entries.update(ingest_eia_wpsr_api(session, raw / "eia_wpsr", api_key=eia_key, force=force))
+        entries.update(ingest_eia_lng_exports_api(session, raw / "eia_lng", api_key=eia_key, force=force))
+        entries.update(ingest_eia_grid_daily_api(session, raw / "eia_grid", api_key=eia_key, force=force))
     else:
         entries["eia_wpsr_status"] = {
             "status": "skipped_no_api_key",

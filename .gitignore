@@ -9,6 +9,9 @@
 data/raw/institutional/
 data/lake/institutional/
 data/institutional/
+outputs/institutional/
+outputs/figures/inst_*.png
+src/physquant/institutional/
 **/*wrds*
 **/*bloomberg*
 **/*bbg*

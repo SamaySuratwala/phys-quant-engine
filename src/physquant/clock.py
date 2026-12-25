@@ -194,3 +194,22 @@ def monthly_macro_release_utc(month_date: date, lag_business_days: int = 3) -> d
 def futures_eod_release_utc(trade_date: date) -> datetime:
     """Exchange daily settlement known at 14:30 ET on trade_date."""
     return _et_to_utc(trade_date, NYMEX_SETTLEMENT_ET)
+
+
+def eia_grid_daily_release_utc(obs_date: date) -> datetime:
+    """EIA-930 daily balancing-authority fuel-type generation: available next day 12:00 ET."""
+    return _et_to_utc(obs_date + timedelta(days=1), time(12, 0))
+
+
+def eia_ng_monthly_release_utc(month_date: date) -> datetime:
+    """EIA Natural Gas Monthly (LNG & pipeline exports): conservative ~60-day lag.
+
+    Released on roughly the last business day of ``month + 2`` (e.g., Sep 2026 published
+    late Nov 2026), preventing lookahead on monthly trade-balance features.
+    """
+    yr = month_date.year
+    mo = month_date.month + 2
+    while mo > 12:
+        mo -= 12
+        yr += 1
+    return _et_to_utc(_last_weekday_of_month(yr, mo, 4), time(12, 0))

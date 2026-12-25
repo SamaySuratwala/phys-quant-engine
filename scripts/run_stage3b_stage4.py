@@ -247,7 +247,8 @@ def run_stage3b_refinery_crack(
     )
     l1, lb1 = ax2.get_legend_handles_labels()
     l2, lb2 = ax2b.get_legend_handles_labels()
-    ax2.legend(l1 + l2, lb1 + lb2, loc="upper left", fontsize=8.0)
+    ax2.set_ylim(0, max(r["extrinsic_m"] for r in curve_rows) * 1.24)
+    ax2.legend(l1 + l2, lb1 + lb2, loc="upper right", fontsize=7.8)
 
     fig.tight_layout()
     fig.savefig(fig_dir / "fig_08_refinery_crack_swing.png")
