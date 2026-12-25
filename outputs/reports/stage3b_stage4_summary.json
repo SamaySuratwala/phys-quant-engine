@@ -1,0 +1,491 @@
+{
+  "compute_tier": "local",
+  "stage_3b_gas_storage": {
+    "calibrated_emp_vol_excl_uri": 1.0,
+    "forward_curve_min_max": [
+      2.5273115079365076,
+      3.119789967756369
+    ],
+    "salt_cavern": {
+      "name": "Gulf Coast Salt Cavern (1 Bcf)",
+      "intrinsic_value": 334319.2677568894,
+      "total_value_oos": 710249.3435186219,
+      "total_value_se": 7917.283105265105,
+      "extrinsic_value": 375930.07576173247,
+      "extrinsic_share": 0.5292930985326226,
+      "mean_final_inventory": 0.0,
+      "n_train_paths": 10000,
+      "n_eval_paths": 10000,
+      "n_steps": 252,
+      "n_grid": 21
+    },
+    "depleted_reservoir": {
+      "name": "Appalachia Depleted Reservoir (1 Bcf)",
+      "intrinsic_value": 110263.26358127891,
+      "total_value_oos": 185461.27359830798,
+      "total_value_se": 2282.6132358409996,
+      "extrinsic_value": 75198.01001702907,
+      "extrinsic_share": 0.405464755838467,
+      "mean_final_inventory": 0.0,
+      "n_train_paths": 10000,
+      "n_eval_paths": 10000,
+      "n_steps": 252,
+      "n_grid": 21
+    },
+    "vol_sweep_salt": [
+      {
+        "sigma": 0.25,
+        "intrinsic": 334319.2677568894,
+        "total": 369774.9057546504,
+        "extrinsic": 35455.63799776102
+      },
+      {
+        "sigma": 0.45,
+        "intrinsic": 334319.2677568894,
+        "total": 438020.0720748993,
+        "extrinsic": 103700.80431800988
+      },
+      {
+        "sigma": 0.65,
+        "intrinsic": 334319.2677568894,
+        "total": 527036.558013062,
+        "extrinsic": 192717.2902561726
+      },
+      {
+        "sigma": 0.85,
+        "intrinsic": 334319.2677568894,
+        "total": 629734.3375962737,
+        "extrinsic": 295415.06983938435
+      },
+      {
+        "sigma": 1.05,
+        "intrinsic": 334319.2677568894,
+        "total": 741880.2134185228,
+        "extrinsic": 407560.94566163345
+      }
+    ],
+    "vol_sweep_depleted": [
+      {
+        "sigma": 0.25,
+        "intrinsic": 110263.26358127891,
+        "total": 114207.10242322228,
+        "extrinsic": 3943.838841943376
+      },
+      {
+        "sigma": 0.45,
+        "intrinsic": 110263.26358127891,
+        "total": 126247.31845101487,
+        "extrinsic": 15984.054869735963
+      },
+      {
+        "sigma": 0.65,
+        "intrinsic": 110263.26358127891,
+        "total": 143629.33321722806,
+        "extrinsic": 33366.069635949156
+      },
+      {
+        "sigma": 0.85,
+        "intrinsic": 110263.26358127891,
+        "total": 165264.2431505165,
+        "extrinsic": 55000.97956923759
+      },
+      {
+        "sigma": 1.05,
+        "intrinsic": 110263.26358127891,
+        "total": 188994.74391997306,
+        "extrinsic": 78731.48033869415
+      }
+    ]
+  },
+  "stage_3b_refinery_crack": {
+    "calibrated_median_crack_2018_2026": 22.323999999999995,
+    "calibrated_ann_crack_vol_usd": 38.745299359016556,
+    "base_valuation": {
+      "name": "100 kbpd Gulf Coast 3:2:1 Refinery",
+      "intrinsic_usd": 194915555.56696978,
+      "total_oos_usd": 239459064.98692393,
+      "total_oos_se_usd": 2662659.597389102,
+      "extrinsic_usd": 44543509.41995415,
+      "extrinsic_share": 0.18601721936225937,
+      "mean_utilization": 0.802282390438247,
+      "mean_switches_per_yr": 7.529760956175299,
+      "n_paths": 10000,
+      "n_steps": 252
+    },
+    "greeks_crn": {
+      "base_total_usd": 240021142.29958475,
+      "base_intrinsic_usd": 194915555.56696978,
+      "base_extrinsic_usd": 45105586.732614964,
+      "delta_usd_per_1bbl_crack": 19701272.552159324,
+      "gamma_usd_per_1bbl2": 435050.8235655725,
+      "vega_usd_per_1usd_vol": 2452812.9724052846
+    },
+    "crack_level_sweep": [
+      {
+        "crack_level_usd_bbl": 4.0,
+        "intrinsic_m": -62.54144010411594,
+        "total_oos_m": -9.49684899590862,
+        "extrinsic_m": 53.04459110820732,
+        "mean_util": 0.24518247011952193
+      },
+      {
+        "crack_level_usd_bbl": 10.0,
+        "intrinsic_m": -62.54144010411594,
+        "total_oos_m": 40.912469732324176,
+        "extrinsic_m": 103.45390983644012,
+        "mean_util": 0.4364001992031871
+      },
+      {
+        "crack_level_usd_bbl": 16.0,
+        "intrinsic_m": 37.23486406246956,
+        "total_oos_m": 121.37405038803256,
+        "extrinsic_m": 84.13918632556299,
+        "mean_util": 0.6458361553784859
+      },
+      {
+        "crack_level_usd_bbl": 22.0,
+        "intrinsic_m": 186.37432031234786,
+        "total_oos_m": 228.32602525666178,
+        "extrinsic_m": 41.95170494431391,
+        "mean_util": 0.8010261952191238
+      },
+      {
+        "crack_level_usd_bbl": 28.0,
+        "intrinsic_m": 335.5137765622262,
+        "total_oos_m": 354.6692557557534,
+        "extrinsic_m": 19.155479193527164,
+        "mean_util": 0.9004193227091633
+      },
+      {
+        "crack_level_usd_bbl": 36.0,
+        "intrinsic_m": 534.3663848953971,
+        "total_oos_m": 540.2053826923377,
+        "extrinsic_m": 5.838997796940625,
+        "mean_util": 0.9670717131474104
+      }
+    ]
+  },
+  "stage_4_systematic": {
+    "caveat": "Yahoo continuous front-month includes expiry roll jumps; replace with LSEG/Datastream active-contract rolls once approved.",
+    "scorecard": {
+      "StorageDeficit_NG": {
+        "n_days": 4925,
+        "cagr_excess": -0.009008984687623678,
+        "ann_vol": 0.042718679271976166,
+        "sharpe_excess": -0.190520654849469,
+        "sortino_excess": -0.1894687341802378,
+        "max_dd": -0.22429480293338389,
+        "calmar": -0.04016582002704436,
+        "avg_daily_turnover": 0.0,
+        "cagr_total_w_rf": 0.006945093722697138,
+        "sharpe_total_w_rf": 0.18331193013933192
+      },
+      "StorageDeficit_CL": {
+        "n_days": 4925,
+        "cagr_excess": -0.032447426015627,
+        "ann_vol": 0.06508475893871078,
+        "sharpe_excess": -0.47415690262043836,
+        "sortino_excess": -0.5632904065736113,
+        "max_dd": -0.5197263074900488,
+        "calmar": -0.0624317559992829,
+        "avg_daily_turnover": 0.0,
+        "cagr_total_w_rf": -0.016870715583159446,
+        "sharpe_total_w_rf": -0.22866995736425208
+      },
+      "COT_Momentum": {
+        "n_days": 4925,
+        "cagr_excess": 0.006978638847537244,
+        "ann_vol": 0.04063313386469902,
+        "sharpe_excess": 0.191463959602102,
+        "sortino_excess": 0.25863599760064065,
+        "max_dd": -0.20536616325705714,
+        "calmar": 0.03398144434729528,
+        "avg_daily_turnover": 0.0,
+        "cagr_total_w_rf": 0.023188570277861587,
+        "sharpe_total_w_rf": 0.5842336707366379
+      },
+      "Crack_MeanRev": {
+        "n_days": 4925,
+        "cagr_excess": 0.03188162489717805,
+        "ann_vol": 0.06573664797465958,
+        "sharpe_excess": 0.510102008658899,
+        "sortino_excess": 0.6792492132689734,
+        "max_dd": -0.15099407680365118,
+        "calmar": 0.21114487119012024,
+        "avg_daily_turnover": 0.0,
+        "cagr_total_w_rf": 0.04849107382148077,
+        "sharpe_total_w_rf": 0.7529522656785413
+      },
+      "Weather_AO_NG": {
+        "n_days": 4925,
+        "cagr_excess": -0.006670345567683977,
+        "ann_vol": 0.044381192107055295,
+        "sharpe_excess": -0.12857416349298698,
+        "sortino_excess": -0.10260563893741938,
+        "max_dd": -0.19896948653496493,
+        "calmar": -0.033524464900862055,
+        "avg_daily_turnover": 0.0,
+        "cagr_total_w_rf": 0.009321390423966847,
+        "sharpe_total_w_rf": 0.23126649915585212
+      },
+      "Metals_Macro": {
+        "n_days": 4925,
+        "cagr_excess": 0.028748742968037755,
+        "ann_vol": 0.08076983283831594,
+        "sharpe_excess": 0.3913051263239642,
+        "sortino_excess": 0.5805135193258698,
+        "max_dd": -0.2578028815850949,
+        "calmar": 0.11151443611210546,
+        "avg_daily_turnover": 0.0,
+        "cagr_total_w_rf": 0.04530938519208538,
+        "sharpe_total_w_rf": 0.589096466774124
+      },
+      "Ensemble_EW": {
+        "n_days": 4925,
+        "cagr_excess": 0.004406405600388297,
+        "ann_vol": 0.02471888007902125,
+        "sharpe_excess": 0.1902214914373363,
+        "sortino_excess": 0.2730121248776744,
+        "max_dd": -0.10689188759616053,
+        "calmar": 0.041223012330325534,
+        "avg_daily_turnover": 0.0,
+        "cagr_total_w_rf": 0.02057535120761056,
+        "sharpe_total_w_rf": 0.8356163204998938
+      },
+      "Ensemble_CVaR95": {
+        "n_days": 4925,
+        "cagr_excess": -0.0016743478626978225,
+        "ann_vol": 0.02328639397710472,
+        "sharpe_excess": -0.06032113644551178,
+        "sortino_excess": -0.07568511968858203,
+        "max_dd": -0.11613574103340463,
+        "calmar": -0.014417162604716344,
+        "avg_daily_turnover": 0.0,
+        "cagr_total_w_rf": 0.014396820403784982,
+        "sharpe_total_w_rf": 0.6246188800179093
+      },
+      "Passive_6Cmdty": {
+        "n_days": 4925,
+        "cagr_excess": 0.06937214016736104,
+        "ann_vol": 0.2507473418183652,
+        "sharpe_excess": 0.3941190040744849,
+        "sortino_excess": 0.5252556543475752,
+        "max_dd": -0.6465202692978969,
+        "calmar": 0.10730079699233137,
+        "avg_daily_turnover": 0.0,
+        "cagr_total_w_rf": 0.08658522284049663,
+        "sharpe_total_w_rf": 0.45781598343805385
+      }
+    },
+    "validation": {
+      "n_configs_tested": 18,
+      "cscv_pbo": {
+        "pbo": 0.1349206349206349,
+        "n_splits": 252,
+        "median_logit": 1.0296194171811581,
+        "prob_oos_loss": 0.11904761904761904,
+        "degradation_slope": -0.9524984489818443,
+        "mean_is_sharpe": 0.6626155928495892,
+        "mean_oos_sharpe": 0.28749683435377754
+      },
+      "whites_reality_check": {
+        "t_obs": 0.01562523815580007,
+        "p_value": 0.11888111888111888,
+        "best_col_index": 17,
+        "best_mean_daily": 0.00022265042479185611,
+        "n_boot": 1000
+      },
+      "dsr_cvar95": {
+        "dsr": 0.0037996648334438815,
+        "sr_ann": -0.06032113644551178,
+        "sr0_ann": 0.5435690962188041,
+        "z_stat": -2.669371714582097,
+        "skew": -0.011016334209894986,
+        "kurtosis_pearson": 22.423665664915674,
+        "n_obs": 4925
+      },
+      "dsr_ew": {
+        "dsr": 0.05866646354580183,
+        "sr_ann": 0.1902214914373363,
+        "sr0_ann": 0.5435690962188041,
+        "z_stat": -1.5660670239124037,
+        "skew": 0.4728787830345493,
+        "kurtosis_pearson": 11.781859674497111,
+        "n_obs": 4925
+      }
+    },
+    "crisis_autopsies": {
+      "2008 GFC Crash": {
+        "Ensemble_EW": {
+          "cum_return_pct": 2.092685425268903,
+          "max_dd_pct": -1.1017117417669642,
+          "ann_vol_pct": 2.7018861031540524
+        },
+        "Ensemble_CVaR95": {
+          "cum_return_pct": -0.7934544359699425,
+          "max_dd_pct": -1.7196872843150746,
+          "ann_vol_pct": 2.6006881476618076
+        },
+        "Passive_6Cmdty": {
+          "cum_return_pct": -54.253987433620956,
+          "max_dd_pct": -63.16657282480711,
+          "ann_vol_pct": 44.7664234889212
+        },
+        "COT_Momentum": {
+          "cum_return_pct": 1.8466233191326786,
+          "max_dd_pct": -4.636939113952742,
+          "ann_vol_pct": 5.036508219927155
+        },
+        "Crack_MeanRev": {
+          "cum_return_pct": 10.837424778224115,
+          "max_dd_pct": -7.048244370565227,
+          "ann_vol_pct": 8.841008929252348
+        },
+        "Metals_Macro": {
+          "cum_return_pct": 7.945193990809241,
+          "max_dd_pct": -4.347499127390531,
+          "ann_vol_pct": 8.704079974382282
+        }
+      },
+      "2014-16 OPEC Shale Glut": {
+        "Ensemble_EW": {
+          "cum_return_pct": -0.8544947712487927,
+          "max_dd_pct": -5.564041828938471,
+          "ann_vol_pct": 3.4498021954540063
+        },
+        "Ensemble_CVaR95": {
+          "cum_return_pct": -1.419436719766931,
+          "max_dd_pct": -3.847417318853197,
+          "ann_vol_pct": 3.064756072713011
+        },
+        "Passive_6Cmdty": {
+          "cum_return_pct": -49.88715637246111,
+          "max_dd_pct": -54.87606251429218,
+          "ann_vol_pct": 23.139310942003952
+        },
+        "COT_Momentum": {
+          "cum_return_pct": -5.006675565617414,
+          "max_dd_pct": -5.819159430568965,
+          "ann_vol_pct": 4.0995109939804975
+        },
+        "Crack_MeanRev": {
+          "cum_return_pct": 7.237604968125155,
+          "max_dd_pct": -6.015509489319504,
+          "ann_vol_pct": 5.2799492685295695
+        },
+        "Metals_Macro": {
+          "cum_return_pct": 13.597028489038344,
+          "max_dd_pct": -4.538995600207773,
+          "ann_vol_pct": 8.347898512818231
+        }
+      },
+      "2020 COVID & -$37.63 WTI": {
+        "Ensemble_EW": {
+          "cum_return_pct": 4.421933164842762,
+          "max_dd_pct": -1.2435388719995832,
+          "ann_vol_pct": 4.376921405940724
+        },
+        "Ensemble_CVaR95": {
+          "cum_return_pct": 2.623564265787426,
+          "max_dd_pct": -1.9671839081333076,
+          "ann_vol_pct": 4.372626207125094
+        },
+        "Passive_6Cmdty": {
+          "cum_return_pct": -13.992587858465633,
+          "max_dd_pct": -52.265807926016535,
+          "ann_vol_pct": 62.06245554490783
+        },
+        "COT_Momentum": {
+          "cum_return_pct": 8.241232083959327,
+          "max_dd_pct": -1.035333717098852,
+          "ann_vol_pct": 5.667339230575249
+        },
+        "Crack_MeanRev": {
+          "cum_return_pct": 20.292512666834806,
+          "max_dd_pct": -5.669482458152919,
+          "ann_vol_pct": 17.771761537675005
+        },
+        "Metals_Macro": {
+          "cum_return_pct": 2.486723181994055,
+          "max_dd_pct": -4.963681828859167,
+          "ann_vol_pct": 8.828922270078735
+        }
+      },
+      "2021-22 Global Gas Shock": {
+        "Ensemble_EW": {
+          "cum_return_pct": -2.363433278053817,
+          "max_dd_pct": -2.849028770552786,
+          "ann_vol_pct": 2.424525984238931
+        },
+        "Ensemble_CVaR95": {
+          "cum_return_pct": -3.0198207232562613,
+          "max_dd_pct": -4.273627493873844,
+          "ann_vol_pct": 2.6785159894752737
+        },
+        "Passive_6Cmdty": {
+          "cum_return_pct": 34.757616185769734,
+          "max_dd_pct": -28.912133727634703,
+          "ann_vol_pct": 29.636857060185417
+        },
+        "COT_Momentum": {
+          "cum_return_pct": -2.141191119423902,
+          "max_dd_pct": -3.1116815853364677,
+          "ann_vol_pct": 2.7920923151620936
+        },
+        "Crack_MeanRev": {
+          "cum_return_pct": -0.5269196438123847,
+          "max_dd_pct": -12.32125036776769,
+          "ann_vol_pct": 7.455210068612239
+        },
+        "Metals_Macro": {
+          "cum_return_pct": -5.637434613456294,
+          "max_dd_pct": -12.398680143147821,
+          "ann_vol_pct": 8.404590229773573
+        }
+      },
+      "2025-26 Tight Refining & El Nino": {
+        "Ensemble_EW": {
+          "cum_return_pct": 2.5852474428823546,
+          "max_dd_pct": -2.8047237365712574,
+          "ann_vol_pct": 2.432353019477336
+        },
+        "Ensemble_CVaR95": {
+          "cum_return_pct": 2.302461584442139,
+          "max_dd_pct": -1.5212888656331636,
+          "ann_vol_pct": 1.9402999819950022
+        },
+        "Passive_6Cmdty": {
+          "cum_return_pct": 45.15067746772101,
+          "max_dd_pct": -18.43957414631111,
+          "ann_vol_pct": 26.57882362291789
+        },
+        "COT_Momentum": {
+          "cum_return_pct": 8.01480009649409,
+          "max_dd_pct": -3.183966734760113,
+          "ann_vol_pct": 4.035025828644696
+        },
+        "Crack_MeanRev": {
+          "cum_return_pct": 6.309691843646137,
+          "max_dd_pct": -5.403573050666455,
+          "ann_vol_pct": 8.107338700965888
+        },
+        "Metals_Macro": {
+          "cum_return_pct": -2.4561936440165466,
+          "max_dd_pct": -15.607024118534063,
+          "ann_vol_pct": 8.936342737720475
+        }
+      }
+    },
+    "latest_cvar_weights": {
+      "date": "2026-12-10",
+      "weights": {
+        "StorageDeficit_NG": 0.383,
+        "StorageDeficit_CL": 0.212,
+        "COT_Momentum": 0.146,
+        "Crack_MeanRev": 0.03,
+        "Weather_AO_NG": 0.229,
+        "Metals_Macro": 0.0
+      }
+    }
+  }
+}

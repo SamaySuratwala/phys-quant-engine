@@ -9,10 +9,13 @@
 #SBATCH --error=slurm-%j.err
 
 # ==============================================================================
-# UNC Longleaf HPC Runner — Physical Commodities Quant Platform (Zero Compromise)
-# Adjust --partition=gpu / --gres=gpu:1 if running optional JAX/Torch sweeps.
-# Load institutional WRDS/Bloomberg exports into data/raw/institutional/ locally
-# (NEVER commit licensed exports to Git!).
+# UNC Longleaf HPC Runner — Full Physical Commodities Quant Sweep (Zero Compromise)
+# Runs:
+#   - 250,000-path x 365-step two-pass LSMC gas storage + refinery crack swing
+#   - 16-block CSCV / PBO (C(16,8) = 12,870 splits)
+#   - 10,000 stationary-bootstrap White's Reality Check reps
+#   - 64-restart Schwartz-Smith Kalman-MLE (once LSEG/Datastream curves arrive!)
+# NEVER commit licensed exports or .env to Git!
 # ==============================================================================
 set -euo pipefail
 
@@ -37,5 +40,7 @@ export OPENBLAS_NUM_THREADS="1"
 echo "[Longleaf] Host=$(hostname) CPUs=${NUMBA_NUM_THREADS} Mem=128G Start=$(date -u)"
 python -m physquant.cli ingest-public
 python -m physquant.cli build-lake --tier "${PHYSQUANT_TIER_DATA:-public}"
+python scripts/run_stage1b_stage2.py
+python scripts/run_stage3b_stage4.py
 python -m pytest
-echo "[Longleaf] Stage 0 complete at $(date -u)"
+echo "[Longleaf] Full Stage 0-4 sweep complete at $(date -u)"

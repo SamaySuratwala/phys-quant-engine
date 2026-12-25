@@ -1,0 +1,63 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+
+\title{\textbf{phys-quant-engine: Point-in-Time Physical Commodities Analytics, Real-Options Valuation, and Anti-Overfitting Risk Validation}}
+\author{Samay Suratwala \\ University of North Carolina at Chapel Hill (B.S. Statistics \& Analytics, B.S. Applied Mathematics) \\ \texttt{research@carolinaquantpartners.com}}
+\date{December 25, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present \texttt{phys-quant-engine}, an institutional-style physical commodities quantitative research platform spanning \textbf{357,374} Point-in-Time (PIT) public primary-source rows across nine DuckDB tables (EIA Natural Gas Storage, EIA WPSR 1982--2026, CFTC Disaggregated COT 2006--2026, NOAA CPC degree days and teleconnections 1950--2026, World Bank Pink Sheet 1960--2026, FRED spot/macro series, and Yahoo continuous futures flagged for negative WTI oil on April 20, 2020). Every non-market release is timestamped with DST-aware, federal-holiday-shifted UTC release clocks and mapped to the first tradable NYMEX 14:30 ET settlement. Out-of-sample expanding-window gas storage nowcasting achieves $R^2=0.9615$ ($\text{RMSE}=19.23$ Bcf, $-56.0\%$ vs.\ 5-year causal seasonal baseline), while Mondrian season-stratified split-conformal 90\% intervals eliminate winter under-coverage ($88.0\% \to 94.4\%$). Two-pass unbiased Longstaff--Schwartz Monte Carlo (LSMC) separates intrinsic from extrinsic value across gas storage ratchets (Salt Cavern $\$0.71$M vs.\ Depleted Reservoir $\$0.19$M per Bcf) and a switching-cost 100~kbpd 3:2:1 refinery ($\$239.5$M PV, $\$44.5$M extrinsic, CRN $\Delta=\$19.7$M/bbl, $\Gamma=\$435$k/bbl$^2$, Vega $=\$2.45$M). Finally, a multi-strategy systematic portfolio subjected to negative-price-safe accounting, Almgren--Chriss costs, DSR, CSCV/PBO, and White's Reality Check demonstrates rigorous model skepticism: while \texttt{Crack\_MeanRev} ($\text{SR}=0.51$) and \texttt{Metals\_Macro} ($\text{SR}=0.39$) survive crises, pure public unadjusted front-month storage/weather sleeves fail Reality Check ($p=0.119$, $\text{DSR}=0.059$ EW), motivating our air-gapped institutional adapter for LSEG/Datastream \texttt{M1--M36} term structures.
+\end{abstract}
+
+\section{Data Architecture \& Release-Lag Clocks}
+Public core tables are firewall-verified via \texttt{assert\_public\_only()}; optional university exports (LSEG/Datastream, OptionMetrics, RavenPack, Compustat, Bloomberg) remain isolated inside \texttt{.gitignore}d folders. Standard and holiday-shifted release rules catch 189 historical Monday-shifted CFTC snapshots (plus two Wednesday-shifted weeks: January 3, 2007 and December 16, 2026) and negative WTI crude ($-\$37.63$/bbl, April 20, 2020).
+
+\section{Storage Nowcasting \& Mondrian Conformal Prediction}
+\begin{table}[h]
+\centering
+\begin{tabular}{lrrrr}
+\toprule
+Model ($n=675$ OOS Weeks, EIA NGS) & RMSE (Bcf) & MAE (Bcf) & OOS $R^2$ & Corr \\
+\midrule
+SeasonalNaive (5Y Causal Mean) & 43.74 & 30.56 & 0.8010 & 0.8951 \\
+PhysicalBalanceOLS & 21.01 & 16.43 & 0.9541 & 0.9771 \\
+HistGBM (19 features) & 19.44 & 14.68 & 0.9607 & 0.9807 \\
+\textbf{RidgeBalance (Best)} & \textbf{19.23} & 14.77 & \textbf{0.9615} & \textbf{0.9811} \\
+\bottomrule
+\end{tabular}
+\caption{Expanding-window EIA Lower-48 weekly gas storage net change nowcast.}
+\end{table}
+
+On EIA WPSR weekly crude stock changes ($n=862$ strictly pre-release weeks), \texttt{RidgeBalance} achieves $R^2=0.1417$ ($\text{RMSE}=4.66$ MMbbl), contrasting starkly against a contemporaneous same-release balance oracle ($R^2=0.4192$)---quantifying $+0.28$ fake $R^2$ produced by ignoring simultaneous Wednesday 10:30 ET release clocks.
+
+\section{Real-Options Physical Asset Valuation (Two-Pass LSMC)}
+Using independent training and evaluation Monte Carlo batches eliminates Jensen-inequality upward bias. For 1~Bcf working gas storage ($\sigma=100\%$, $\kappa=4.0$, 20,000 OOS-split paths locally; 250,000 on Longleaf HPC), a fast-cycling Gulf Coast Salt Cavern reaches \textbf{\$710.2k} ($52.9\%$ extrinsic) versus \textbf{\$185.5k} ($40.5\%$ extrinsic) for a slow Appalachian Depleted Reservoir. For a 100~kbpd 3:2:1 refinery with $\$1.2$M startup / $\$400$k shutdown costs under arithmetic Bachelier OU crack dynamics, total PV reaches \textbf{\$239.5M} ($\$194.9$M intrinsic, $\$44.5$M extrinsic), with extrinsic time value peaking at \textbf{\$103.5M} near the $\$12$/bbl variable cost breakeven.
+
+\section{Systematic Backtest, Anti-Overfitting \& Crisis Autopsies}
+Caveat: Yahoo continuous front-month (\texttt{M1}) prices contain expiry-day roll jumps; active-contract rolls await LSEG/Datastream integration. Across $M=18$ tested configurations (2007--2026, $4{,}925$ trading days), \texttt{Ensemble\_EW} reduces maximum drawdown from $-64.7\%$ (Passive 6-Commodity) to $-10.7\%$ ($+0.44\%$ excess, $+2.06\%$ total with EFFR collateral, $\text{SR}_{\text{total}}=0.84$). However, formal multiple-testing audits properly reject strong alpha claims on unadjusted public data: CSCV/PBO $=13.5\%$ (252 splits; 12,870 on Longleaf), White's Reality Check $p=0.119$, $\text{DSR}(\text{EW})=0.059$, and $\text{DSR}(\text{CVaR95})=0.004$.
+
+\section{Figures}
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.92\textwidth]{../../outputs/figures/fig_05_natgas_storage_nowcast_conformal.png}
+\caption{EIA weekly gas storage nowcast and Mondrian season-stratified 90\% conformal coverage.}
+\end{figure}
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.92\textwidth]{../../outputs/figures/fig_07_gas_storage_real_options.png}
+\caption{Gas storage intrinsic vs.\ extrinsic decomposition and deliverability Vega asymmetry.}
+\end{figure}
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.92\textwidth]{../../outputs/figures/fig_09_systematic_backtest_and_cscv.png}
+\caption{Systematic commodity equity curves, drawdowns, and anti-overfitting audit.}
+\end{figure}
+
+\end{document}

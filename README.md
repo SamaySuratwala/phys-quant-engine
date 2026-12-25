@@ -1,34 +1,35 @@
-# README — Physical Commodities Quant Platform (`phys-quant-engine`)
+# `phys-quant-engine` — Physical Commodities Quantitative Research Platform
 
-An institutional-grade, zero-compromise quantitative research, real-options valuation, and systematic risk platform built for **Physical Energy, Natural Gas, Power, and Metals Desks**.
+An institutional-style, zero-compromise quantitative research, real-options valuation, and systematic risk platform built for **Physical Oil, Natural Gas, Refining, Power & Metals Desks**.
 
-> **Design Rule — Public Core + Institutional Adapter Split:**
-> All code, tests, CI, and public datasets (`EIA`, `CFTC`, `NOAA CPC`, `World Bank Pink Sheet`, `FRED`, `Yahoo continuous futures`, optional `ERCOT/PJM/CAISO` via `gridstatus`) live in the **public tier**.
-> Optional exports from licensed university/desk terminals (**UNC WRDS Datastream/LSEG, RavenPack, OptionMetrics, Compustat, and Bloomberg Terminal forward curves `M1..M36`**) drop into `.gitignore`'d folders under `data/raw/institutional/` and are blocked from ever entering public exports by a runtime firewall (`assert_public_only`).
+> **Public Core + Air-Gapped Institutional Adapter Split:**
+> All code, tests, CI, figures, and public government/exchange feeds (`EIA NGS`, `EIA WPSR 1982–2026`, `CFTC Disaggregated COT 2006–2026`, `NOAA CPC HDD/CDD & AO/NAO/PNA/ENSO/MJO 1950–2026`, `World Bank Pink Sheet 1960–2026`, `FRED`, `Yahoo M1`) live in the `public` tier (**`357,374` PIT-stamped rows** in DuckDB).
+> Optional licensed exports (**LSEG/Datastream `M1–M36` curves, WRDS OptionMetrics, RavenPack, Compustat, TAQM, Gilje Shale, Bloomberg**) stay strictly inside `.gitignore`d folders and are blocked from public outputs by `assert_public_only()`.
 
-## Architecture (Beyond `CQP Innovation Moat v3`)
-- **Stage 0 (Built):** Point-in-Time (`PIT`) DuckDB data lake with DST-aware, federal-holiday-shifted release clocks (`EIA NGS Thu 10:30 ET`, `EIA WPSR Wed 10:30 ET`, `CFTC Fri 15:30 ET -> next NYMEX settlement`, `NOAA`, `World Bank Pink Sheet`), SHA-256 public download manifest, and 5 validated institutional adapters.
-- **Stage 1 (Next):** Futures term-structure modeling (Nelson–Siegel / PCA / **Schwartz–Smith 2-Factor & 3-Factor Seasonal Kalman-MLE**), empirical **Kaldor–Working Curve** (storage deficit vs basis/convenience yield), `3:2:1` crack, gas-diesel, Brent–WTI, Henry Hub `H/J` winter/summer widow-maker, metals carry vs real rates/USD, and nonstationary Kuramoto/phase coupling across physical curves.
-- **Stage 2:** Expanding-window **EIA Storage-Surprise & Balance Nowcasting** (physical degree-day balance + LightGBM/HistGBM + **Mondrian Winter/Summer Split-Conformal 90% Prediction Intervals**) + optional RavenPack news-shock layer.
-- **Stage 3:** **Real-Options Physical Asset Valuation** (Numba-accelerated **Longstaff–Schwartz LSMC** up to `250,000` paths × `365` steps on Longleaf/Colab) for:
-  1. Salt-cavern vs. depleted-reservoir **natural gas storage** (ratchet injection/withdrawal limits, fuel loss %, transport, deliverability curves, dynamic delta-hedging P&L).
-  2. Stylized **`3:2:1` refinery crack swing option**.
-- **Stage 4:** Multi-strategy systematic commodity engine (storage deficit, weather anomalies, CFTC managed-money crowding, term-structure carry, crack mean-reversion), Almgren–Chriss impact, T-bill collateral RF, stress-correlation CVaR QP, **`C(16,8)=12,870` CSCV/PBO, DSR, Romano–Wolf, White's Reality Check**, 5 historical crisis autopsies (`2008`, `2014–16`, `2020 -$37.63 WTI`, `2021–22 Gas`, `2022–26`), Streamlit forensic desk app, and LaTeX whitepaper.
-- **Curriculum (`docs/FIELD_MANUAL/`):** First-principles derivations, failure post-mortems, and desk-interview drills written alongside every stage.
-
-## Compute Tiers (Zero 6.36 GB Compromise)
-| Tier | Command / Env | LSMC Paths × Steps | Bootstrap Reps | CSCV Blocks | MLE Restarts |
-|---|---|---:|---:|---:|---:|
-| `local` | default | `20,000 × 252` | `1,000` | `10` | `8` |
-| `colab` | `scripts/colab_setup.py` | `150,000 × 365` | `5,000` | `16` | `40` |
-| `longleaf` | `sbatch scripts/run_longleaf.sbatch` | `250,000 × 365` | `10,000` | `16` | `64` |
+## Built & Verified Modules (`Stages 0–4` Complete)
+| Stage | Core Module(s) | Key Verified Result |
+|---|---|---|
+| **Stage 0** | `clock.py`, `ingest_public.py`, `build_lake.py`, `institutional.py` | `111/111` SHA-256 verified feeds, **`357,374` PIT rows**, holiday-shifted CFTC/EIA clocks, negative-oil guard (`2020-04-20` `-$37.63/bbl`) |
+| **Stage 1** | `curves.py`, `spreads.py`, `weather.py` | Numba **Woodbury $O(2^3)$ Schwartz–Smith (2000) Kalman-MLE**, Working curve (`ρ=-0.28, p=1.2e-13`), `3:2:1`/`5:3:2` cracks, Metals HAC OLS, AO blocking (`+3.64 HDD/day`) |
+| **Stage 2** | `nowcast.py`, `run_stage1b_stage2.py` | Expanding EIA Gas Storage nowcast: **`RidgeBalance RMSE = 19.23 Bcf, R² = 0.9615`** (`-56%` vs naive); **Mondrian 90% PI** fixes winter under-coverage (`88.0% → 94.4%`); WPSR pre-release `R²=0.142` vs oracle `0.419` |
+| **Stage 3** | `gas_storage.py`, `refinery_crack.py` | Two-pass unbiased LSMC: **Salt Cavern `\$0.71M` (`52.9%` extrinsic)** vs **Depleted Reservoir `\$0.19M`** per Bcf; **100 kbpd Refinery `\$239.5M` PV (`\$44.5M` extrinsic, CRN `Δ=\$19.7M/bbl`, `Vega=\$2.45M`)** |
+| **Stage 4** | `portfolio/engine.py`, `validation/stats.py`, `desk_dashboard.py` | Almgren–Chriss + `EFFR` + Clarabel CVaR-95 LP + 5 crisis autopsies + honest anti-overfitting gate (`PBO=13.5%`, `RC p=0.119`, `DSR(EW)=0.059`, `Crack_MeanRev SR=0.51`) |
+| **Curriculum** | `docs/FIELD_MANUAL/00..04*.md`, `docs/whitepaper/` | 5 first-principles teaching chapters + worked desk interview drills + LaTeX & vector PDF whitepaper |
 
 ## Quickstart
 ```bash
 python -m pip install -e ".[dev]"
-cp .env.example .env   # add free EIA_API_KEY from https://www.eia.gov/opendata/register.php
-physquant info
+cp .env.example .env          # add free EIA_API_KEY from https://www.eia.gov/opendata/register.php
 physquant ingest-public
 physquant build-lake --tier public
+python scripts/run_stage1b_stage2.py
+python scripts/run_stage3b_stage4.py
+python scripts/build_whitepaper_pdf.py
+streamlit run app/desk_dashboard.py
 pytest
 ```
+
+## Compute Tiers (Zero 6.36 GB Compromise)
+- **`local`:** `20k × 252` LSMC, `10`-block CSCV (`252` splits), `1,000` bootstrap reps, `8` MLE restarts.
+- **`colab` (`scripts/colab_setup.py`):** `150k × 365` LSMC, `16`-block CSCV (`12,870` splits), `5,000` bootstrap reps, `40` restarts.
+- **`longleaf` (`sbatch scripts/run_longleaf.sbatch`):** `250k × 365` LSMC, `16`-block CSCV (`12,870` splits), `10,000` bootstrap reps, `64` restarts (`128 GB` RAM).
