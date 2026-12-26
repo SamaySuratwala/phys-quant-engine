@@ -1,0 +1,98 @@
+{
+  "margrabe_6m_benchmark": {
+    "price_usd_mwh": 22.482711188224936,
+    "delta_power": 0.9526823607395425,
+    "delta_gas_mmbtu": -6.457233924242527,
+    "sigma_spread": 0.515771267133019
+  },
+  "ccgt_500mw_baseline": {
+    "bellman_pv_usd": 55762355.90131714,
+    "strip_pv_no_startup_usd": 55785862.08916398,
+    "intrinsic_pv_usd": 55698657.508233145,
+    "extrinsic_pv_usd": 63698.39308399707,
+    "extrinsic_share_pct": 0.1142318900527165,
+    "startup_cost_drag_usd": 23506.187846839428,
+    "mean_capacity_factor_pct": 98.94456621004566,
+    "delta_power_usd_per_mwh": 2850586.5725427517,
+    "gamma_power_usd_per_mwh2": 7974.237677626661,
+    "delta_gas_usd_per_mmbtu": -19773124.60578895,
+    "corr_vega_per_10pct_rho_usd": -41506.59410055727,
+    "carbon_cost_usd_mwh": 0.0
+  },
+  "carbon_sensitivity": [
+    {
+      "carbon_usd_tco2": 0.0,
+      "pv_musd": 55.81,
+      "cap_factor_pct": 99.0
+    },
+    {
+      "carbon_usd_tco2": 15.0,
+      "pv_musd": 40.65,
+      "cap_factor_pct": 91.9
+    },
+    {
+      "carbon_usd_tco2": 30.0,
+      "pv_musd": 27.7,
+      "cap_factor_pct": 74.5
+    },
+    {
+      "carbon_usd_tco2": 50.0,
+      "pv_musd": 14.81,
+      "cap_factor_pct": 51.8
+    },
+    {
+      "carbon_usd_tco2": 75.0,
+      "pv_musd": 5.16,
+      "cap_factor_pct": 25.7
+    }
+  ],
+  "heat_rate_sensitivity": [
+    {
+      "heat_rate": 6.5,
+      "pv_musd": 60.93,
+      "extrinsic_share_pct": 0.0
+    },
+    {
+      "heat_rate": 7.0,
+      "pv_musd": 55.81,
+      "extrinsic_share_pct": 0.1
+    },
+    {
+      "heat_rate": 8.0,
+      "pv_musd": 45.9,
+      "extrinsic_share_pct": 1.0
+    },
+    {
+      "heat_rate": 9.5,
+      "pv_musd": 33.04,
+      "extrinsic_share_pct": 5.4
+    },
+    {
+      "heat_rate": 11.0,
+      "pv_musd": 23.17,
+      "extrinsic_share_pct": 8.2
+    }
+  ],
+  "correlation_sensitivity": [
+    {
+      "rho": 0.2,
+      "pv_musd": 56.08
+    },
+    {
+      "rho": 0.4,
+      "pv_musd": 55.94
+    },
+    {
+      "rho": 0.62,
+      "pv_musd": 55.81
+    },
+    {
+      "rho": 0.8,
+      "pv_musd": 55.75
+    },
+    {
+      "rho": 0.92,
+      "pv_musd": 55.73
+    }
+  ]
+}

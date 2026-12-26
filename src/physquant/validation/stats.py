@@ -207,3 +207,80 @@ def whites_reality_check(
         "best_mean_daily": float(np.max(means)),
         "n_boot": int(n_boot),
     }
+
+
+def diebold_mariano_hac(
+    err_model: np.ndarray,
+    err_benchmark: np.ndarray,
+    *,
+    power: int = 2,
+    max_lag: int | None = None,
+) -> dict[str, float]:
+    """Diebold-Mariano (1995) test with Bartlett HAC variance and Harvey-Leybourne-Newbold correction.
+
+    Negative dm_stat means ``err_model`` has LOWER loss than ``err_benchmark`` (model wins).
+    """
+    e1 = np.asarray(err_model, dtype=float)
+    e2 = np.asarray(err_benchmark, dtype=float)
+    mask = np.isfinite(e1) & np.isfinite(e2)
+    e1, e2 = e1[mask], e2[mask]
+    n = e1.size
+    if n < 10:
+        return {"dm_stat": 0.0, "p_value": 1.0, "mean_loss_diff": 0.0, "n_obs": int(n)}
+
+    d = np.abs(e1) ** power - np.abs(e2) ** power
+    d_bar = float(np.mean(d))
+    dc = d - d_bar
+    lags = max_lag if max_lag is not None else max(1, int(round(n ** (1.0 / 3.0))))
+    gamma0 = float(np.dot(dc, dc) / n)
+    lrv = gamma0
+    for k in range(1, min(lags, n - 1) + 1):
+        w = 1.0 - k / (lags + 1.0)
+        gk = float(np.dot(dc[k:], dc[:-k]) / n)
+        lrv += 2.0 * w * gk
+    se = math.sqrt(max(lrv / n, 1e-18))
+    dm = d_bar / se
+    p_val = float(2.0 * (1.0 - norm.cdf(abs(dm))))
+    return {
+        "dm_stat": float(dm),
+        "p_value": p_val,
+        "mean_loss_diff": d_bar,
+        "n_obs": int(n),
+    }
+
+
+def hansen_spa_test(
+    excess_returns: np.ndarray,
+    *,
+    n_boot: int = 1_000,
+    avg_block_len: float = 10.0,
+    seed: int = 42,
+) -> dict[str, float]:
+    """Hansen (2005) Superior Predictive Ability (SPA) consistent p-value via studentized stationary bootstrap."""
+    R = np.asarray(excess_returns, dtype=float)
+    if R.ndim != 2:
+        raise ValueError("excess_returns must have shape (T, M)")
+    T, _ = R.shape
+    means = np.mean(R, axis=0)
+    stds = np.maximum(np.std(R, axis=0, ddof=1), 1e-12)
+    t_obs = float(max(0.0, np.max(math.sqrt(T) * means / stds)))
+
+    # Hansen consistent recentering threshold: keep models within -sqrt(2*log(log(T))) * std/sqrt(T)
+    thresh = -math.sqrt(2.0 * math.log(max(math.log(max(T, 3)), 1.0001))) * stds / math.sqrt(T)
+    mu_c = np.where(means >= thresh, means, 0.0)
+    recentered = R - mu_c[None, :]
+
+    rng = np.random.default_rng(seed)
+    t_boot = np.empty(n_boot, dtype=float)
+    for b in range(n_boot):
+        idx = stationary_bootstrap_indices(T, avg_block_len, rng)
+        bm = np.mean(recentered[idx], axis=0)
+        t_boot[b] = float(max(0.0, np.max(math.sqrt(T) * bm / stds)))
+
+    p_val = float((np.sum(t_boot >= t_obs) + 1) / (n_boot + 1))
+    return {
+        "t_spa": float(t_obs),
+        "p_value_consistent": p_val,
+        "best_col_index": int(np.argmax(means / stds)),
+        "n_boot": int(n_boot),
+    }

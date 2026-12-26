@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "Institutional Physical Commodities Quantitative Research, Real-Options Valuation, and Systematic Risk Platform"
 readme = "README.md"
 requires-python = ">=3.11"
-authors = [{ name = "Samay Suratwala", email = "research@carolinaquantpartners.com" }]
+authors = [{ name = "Samay Suratwala", email = "sdharm@unc.edu" }]
 license = { text = "MIT" }
 dependencies = [
   "numpy>=1.26",
