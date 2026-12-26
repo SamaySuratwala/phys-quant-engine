@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import numpy as np
 import pandas as pd
-import statsmodels.api as sm
 
 
 def build_daily_grid_panel(grid_df: pd.DataFrame) -> pd.DataFrame:
@@ -66,6 +65,8 @@ def estimate_renewable_gas_displacement(
     ).dropna()
     if len(df) < 120:
         return {"n_days": float(len(df))}
+
+    import statsmodels.api as sm
 
     X = sm.add_constant(df[["d_total", "d_ren", "d_nuc", "d_hdd", "d_cdd", "d_hh"]])
     res = sm.OLS(df["d_ng"], X).fit(cov_type="HAC", cov_kwds={"maxlags": 7})

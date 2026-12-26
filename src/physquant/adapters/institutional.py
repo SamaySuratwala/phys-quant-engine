@@ -32,6 +32,16 @@ class InstitutionalSourceSpec:
 
 
 INSTITUTIONAL_SPECS: dict[str, InstitutionalSourceSpec] = {
+    "lseg_curves": InstitutionalSourceSpec(
+        name="lseg_curves",
+        subdir="lseg",
+        required_columns=("trade_date", "commodity", "tenor_rank", "settle"),
+        expected_filename_hint="lseg_futures_curves_m1_m36.parquet (or .csv)",
+        description=(
+            "UNC LSEG Workspace / Datastream full NYMEX/ICE/COMEX/LME M1..M36 forward "
+            "curves (CL, BZ, RB, HO, NG, TTF, JKM, HG, GC, ZC, ZS, ZW) + physical basis."
+        ),
+    ),
     "bloomberg_curves": InstitutionalSourceSpec(
         name="bloomberg_curves",
         subdir="bloomberg",

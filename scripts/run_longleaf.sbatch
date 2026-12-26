@@ -42,5 +42,13 @@ python -m physquant.cli ingest-public
 python -m physquant.cli build-lake --tier "${PHYSQUANT_TIER_DATA:-public}"
 python scripts/run_stage1b_stage2.py
 python scripts/run_stage3b_stage4.py
+python scripts/run_gen2_suite.py
+python scripts/run_gen3_power_plant.py
+python scripts/run_gen4_global_physical.py
+if [ -d "data/raw/institutional/lseg" ] && [ -n "$(ls -A data/raw/institutional/lseg 2>/dev/null)" ]; then
+  echo "[Longleaf] Detected LSEG/Datastream M1-M36 curves -> fitting 64-restart Schwartz-Smith Kalman-MLE"
+  python scripts/pull_institutional_curves.py --mode fit-curves --tier longleaf
+fi
+python scripts/build_whitepaper_pdf.py
 python -m pytest
-echo "[Longleaf] Full Stage 0-4 sweep complete at $(date -u)"
+echo "[Longleaf] Full Stage 0-4 + Gen 2-4 sweep complete at $(date -u)"

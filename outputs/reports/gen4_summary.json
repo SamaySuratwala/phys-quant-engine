@@ -1,0 +1,355 @@
+{
+  "global_lng_arbitrage": {
+    "destination_flexibility": {
+      "window_start": "2016-01-01",
+      "window_end": "2026-11-01",
+      "n_months": 131,
+      "mean_eu_srmc_usd_mmbtu": 7.554,
+      "mean_asia_srmc_usd_mmbtu": 5.764,
+      "mean_eu_full_cycle_usd_mmbtu": 5.304,
+      "mean_asia_full_cycle_usd_mmbtu": 3.514,
+      "mean_flexible_fob_srmc_usd_mmbtu": 9.166,
+      "diversion_option_value_usd_mmbtu": 1.535,
+      "total_flexibility_option_usd_mmbtu": 1.612,
+      "diversion_option_per_cargo_musd": 5.603,
+      "mean_cargo_srmc_pnl_musd": 33.46,
+      "optimal_basin_share_pct": {
+        "EUROPE": 37.4,
+        "ASIA": 62.6,
+        "SHUT_IN": 0.0
+      },
+      "peak_arb_event": {
+        "month": "2022-08-01",
+        "best_basin_srmc_usd_mmbtu": 58.64,
+        "destination": "EUROPE",
+        "cargo_pnl_musd": 214.04
+      },
+      "worst_shutin_event": {
+        "month": "2016-06-01",
+        "best_unfloored_srmc_usd_mmbtu": 1.28,
+        "eu_price": 4.76,
+        "hh_price": 2.57
+      }
+    },
+    "export_volume_elasticity_hac": {
+      "n_months": 104.0,
+      "r2": 0.0258273530441111,
+      "n_shutin_months": 6,
+      "coef_lag_shutin_dlog": 0.035395915213726654,
+      "t_lag_shutin": 1.2557073603167237,
+      "p_lag_shutin": 0.20922208965965172,
+      "coef_lag_arb_dlog": -0.0002261220495493079,
+      "t_lag_arb": -0.5675332568222233,
+      "latest_bcfd": 10.288666666666668
+    },
+    "charter_sensitivity": [
+      {
+        "charter_usd_day": 30000.0,
+        "nwe_logistics_usd_mmbtu": 0.73,
+        "asia_panama_logistics_usd_mmbtu": 1.449,
+        "asia_cape_logistics_usd_mmbtu": 1.576,
+        "cape_vs_panama_penalty_usd_mmbtu": 0.127,
+        "mean_flex_srmc_usd_mmbtu": 9.561
+      },
+      {
+        "charter_usd_day": 65000.0,
+        "nwe_logistics_usd_mmbtu": 0.981,
+        "asia_panama_logistics_usd_mmbtu": 1.928,
+        "asia_cape_logistics_usd_mmbtu": 2.347,
+        "cape_vs_panama_penalty_usd_mmbtu": 0.42,
+        "mean_flex_srmc_usd_mmbtu": 9.166
+      },
+      {
+        "charter_usd_day": 120000.0,
+        "nwe_logistics_usd_mmbtu": 1.377,
+        "asia_panama_logistics_usd_mmbtu": 2.68,
+        "asia_cape_logistics_usd_mmbtu": 3.56,
+        "cape_vs_panama_penalty_usd_mmbtu": 0.88,
+        "mean_flex_srmc_usd_mmbtu": 8.554
+      },
+      {
+        "charter_usd_day": 200000.0,
+        "nwe_logistics_usd_mmbtu": 1.952,
+        "asia_panama_logistics_usd_mmbtu": 3.775,
+        "asia_cape_logistics_usd_mmbtu": 5.325,
+        "cape_vs_panama_penalty_usd_mmbtu": 1.55,
+        "mean_flex_srmc_usd_mmbtu": 7.704
+      },
+      {
+        "charter_usd_day": 300000.0,
+        "nwe_logistics_usd_mmbtu": 2.671,
+        "asia_panama_logistics_usd_mmbtu": 5.143,
+        "asia_cape_logistics_usd_mmbtu": 7.53,
+        "cape_vs_panama_penalty_usd_mmbtu": 2.386,
+        "mean_flex_srmc_usd_mmbtu": 6.81
+      }
+    ]
+  },
+  "europe_gas_coal_switching": {
+    "n_months": 143,
+    "window_start": "2015-01-01",
+    "window_end": "2026-11-01",
+    "eua_carbon_assumption_usd_tco2": 72.0,
+    "latest_eu_gas_usd_mmbtu": 28.37,
+    "latest_coal_switch_parity_usd_mmbtu": 15.44,
+    "latest_eu_minus_hh_usd_mmbtu": 25.43,
+    "pct_months_gas_above_coal_switch": 20.3,
+    "mean_eu_gas_usd_mmbtu": 11.98,
+    "peak_eu_gas_usd_mmbtu": 70.04,
+    "peak_eu_gas_month": "2022-08-01",
+    "api_status": {
+      "gie_api_key_present": false,
+      "entsoe_api_key_present": false
+    }
+  },
+  "refinery_crude_blending_lp": {
+    "historical_backtest": {
+      "n_periods": 247,
+      "start_date": "2006-06-30",
+      "end_date": "2026-12-31",
+      "mean_lp_margin_usd_bbl": 18.09,
+      "mean_static_wti_margin_usd_bbl": 15.88,
+      "mean_blending_alpha_usd_bbl": 2.21,
+      "annual_blending_alpha_250kbpd_musd": 201.8,
+      "mean_coker_shadow_usd_bbl": 0.0,
+      "mean_sulfur_shadow_usd_pct": 1.3,
+      "mean_slate_share_pct": {
+        "WTI_Midland": 47.1,
+        "Brent_Dated": 8.1,
+        "Mars_USGC": 0.0,
+        "WCS_Heavy_Sour": 39.9,
+        "Bonny_Light": 4.9
+      },
+      "peak_margin_event": {
+        "date": "2026-09-30",
+        "lp_margin_usd_bbl": 64.81,
+        "crack_321_usd_bbl": 68.22
+      }
+    },
+    "latest_snapshot": {
+      "status": "optimal",
+      "total_throughput_kbpd": 250.0,
+      "cdu_utilization_pct": 100.0,
+      "net_margin_usd_bbl": 25.96,
+      "daily_margin_kusd": 6490.1,
+      "annual_margin_musd": 2368.87,
+      "blend_api": 29.19,
+      "blend_sulfur_wt_pct": 1.65,
+      "coker_resid_kbpd": 50.01,
+      "shadow_prices": {
+        "cdu_capacity_usd_bbl": 23.618,
+        "coker_resid_usd_bbl": 0.0,
+        "sulfur_sru_usd_per_pct_bbl": 0.016,
+        "api_min_usd_per_deg_bbl": 0.0,
+        "api_max_usd_per_deg_bbl": 0.0
+      },
+      "grades": [
+        {
+          "crude": "WTI_Midland",
+          "intake_kbpd": 16.36,
+          "share_pct": 6.5,
+          "gpw_usd_bbl": 113.18,
+          "crude_cost_usd_bbl": 87.49,
+          "unconstrained_margin_usd_bbl": 23.59,
+          "breakeven_value_usd_bbl": 87.49,
+          "supply_cap_shadow_usd_bbl": 0.0
+        },
+        {
+          "crude": "Brent_Dated",
+          "intake_kbpd": 0.0,
+          "share_pct": 0.0,
+          "gpw_usd_bbl": 114.71,
+          "crude_cost_usd_bbl": 94.15,
+          "unconstrained_margin_usd_bbl": 18.36,
+          "breakeven_value_usd_bbl": 88.92,
+          "supply_cap_shadow_usd_bbl": 0.0
+        },
+        {
+          "crude": "Mars_USGC",
+          "intake_kbpd": 3.64,
+          "share_pct": 1.5,
+          "gpw_usd_bbl": 110.86,
+          "crude_cost_usd_bbl": 84.39,
+          "unconstrained_margin_usd_bbl": 23.62,
+          "breakeven_value_usd_bbl": 84.39,
+          "supply_cap_shadow_usd_bbl": 0.0
+        },
+        {
+          "crude": "WCS_Heavy_Sour",
+          "intake_kbpd": 110.0,
+          "share_pct": 44.0,
+          "gpw_usd_bbl": 103.88,
+          "crude_cost_usd_bbl": 73.14,
+          "unconstrained_margin_usd_bbl": 27.14,
+          "breakeven_value_usd_bbl": 76.63,
+          "supply_cap_shadow_usd_bbl": 3.49
+        },
+        {
+          "crude": "Bonny_Light",
+          "intake_kbpd": 120.0,
+          "share_pct": 48.0,
+          "gpw_usd_bbl": 118.47,
+          "crude_cost_usd_bbl": 91.04,
+          "unconstrained_margin_usd_bbl": 25.28,
+          "breakeven_value_usd_bbl": 92.72,
+          "supply_cap_shadow_usd_bbl": 1.68
+        }
+      ],
+      "breakeven_values": {
+        "WTI_Midland": 87.48999999656783,
+        "Brent_Dated": 88.91588454945656,
+        "Mars_USGC": 84.389999986986,
+        "WCS_Heavy_Sour": 76.62874691224359,
+        "Bonny_Light": 92.7221544991731
+      }
+    }
+  },
+  "bess_battery_arbitrage": {
+    "note": "Prices derived from real EIA-930 ISO fuel generation + Henry Hub merit-order proxy; plug in live ISO nodal LMPs via gridstatus when available.",
+    "iso_4h_comparison": {
+      "ERCO": {
+        "price_meta": {
+          "iso": "ERCO",
+          "price_source": "eia930_merit_order_proxy",
+          "n_days": 180,
+          "mean_lmp": 22.42,
+          "p05_lmp": 11.91,
+          "p95_lmp": 49.1,
+          "max_lmp": 151.56,
+          "neg_price_hours": 0
+        },
+        "bess_4h": {
+          "status": "optimal",
+          "n_hours": 4320,
+          "n_days": 180.0,
+          "power_mw": 100.0,
+          "energy_mwh": 400.0,
+          "duration_hours": 4.0,
+          "gross_arb_usd": 1357868.96,
+          "degradation_cost_usd": 402342.1,
+          "net_arb_usd": 955526.86,
+          "annualized_net_musd": 1.938,
+          "revenue_usd_per_kw_yr": 19.38,
+          "revenue_usd_per_kwh_yr": 4.84,
+          "charged_mwh": 46784.0,
+          "discharged_mwh": 40234.2,
+          "fce_per_day": 0.559,
+          "avg_charge_price_usd_mwh": 12.88,
+          "avg_discharge_price_usd_mwh": 48.73,
+          "capture_spread_usd_mwh": 35.85
+        }
+      },
+      "CISO": {
+        "price_meta": {
+          "iso": "CISO",
+          "price_source": "eia930_merit_order_proxy",
+          "n_days": 180,
+          "mean_lmp": 22.22,
+          "p05_lmp": 8.32,
+          "p95_lmp": 47.78,
+          "max_lmp": 145.72,
+          "neg_price_hours": 1
+        },
+        "bess_4h": {
+          "status": "optimal",
+          "n_hours": 4320,
+          "n_days": 180.0,
+          "power_mw": 100.0,
+          "energy_mwh": 400.0,
+          "duration_hours": 4.0,
+          "gross_arb_usd": 1621260.49,
+          "degradation_cost_usd": 503991.19,
+          "net_arb_usd": 1117269.3,
+          "annualized_net_musd": 2.266,
+          "revenue_usd_per_kw_yr": 22.66,
+          "revenue_usd_per_kwh_yr": 5.66,
+          "charged_mwh": 58603.6,
+          "discharged_mwh": 50399.1,
+          "fce_per_day": 0.7,
+          "avg_charge_price_usd_mwh": 9.86,
+          "avg_discharge_price_usd_mwh": 43.64,
+          "capture_spread_usd_mwh": 33.77
+        }
+      },
+      "PJM": {
+        "price_meta": {
+          "iso": "PJM",
+          "price_source": "eia930_merit_order_proxy",
+          "n_days": 180,
+          "mean_lmp": 28.73,
+          "p05_lmp": 17.35,
+          "p95_lmp": 45.45,
+          "max_lmp": 270.32,
+          "neg_price_hours": 0
+        },
+        "bess_4h": {
+          "status": "optimal",
+          "n_hours": 4320,
+          "n_days": 180.0,
+          "power_mw": 100.0,
+          "energy_mwh": 400.0,
+          "duration_hours": 4.0,
+          "gross_arb_usd": 1229529.22,
+          "degradation_cost_usd": 390600.96,
+          "net_arb_usd": 838928.26,
+          "annualized_net_musd": 1.701,
+          "revenue_usd_per_kw_yr": 17.01,
+          "revenue_usd_per_kwh_yr": 4.25,
+          "charged_mwh": 45418.7,
+          "discharged_mwh": 39060.1,
+          "fce_per_day": 0.543,
+          "avg_charge_price_usd_mwh": 18.32,
+          "avg_discharge_price_usd_mwh": 52.78,
+          "capture_spread_usd_mwh": 34.46
+        }
+      }
+    },
+    "erco_duration_sweep": [
+      {
+        "duration_hours": 1.0,
+        "energy_mwh": 100.0,
+        "annualized_net_musd": 0.57,
+        "revenue_usd_per_kw_yr": 5.7,
+        "revenue_usd_per_kwh_yr": 5.7,
+        "fce_per_day": 0.674,
+        "capture_spread_usd_mwh": 35.23
+      },
+      {
+        "duration_hours": 2.0,
+        "energy_mwh": 200.0,
+        "annualized_net_musd": 1.067,
+        "revenue_usd_per_kw_yr": 10.67,
+        "revenue_usd_per_kwh_yr": 5.34,
+        "fce_per_day": 0.637,
+        "capture_spread_usd_mwh": 35.03
+      },
+      {
+        "duration_hours": 4.0,
+        "energy_mwh": 400.0,
+        "annualized_net_musd": 1.938,
+        "revenue_usd_per_kw_yr": 19.38,
+        "revenue_usd_per_kwh_yr": 4.84,
+        "fce_per_day": 0.559,
+        "capture_spread_usd_mwh": 35.85
+      },
+      {
+        "duration_hours": 6.0,
+        "energy_mwh": 600.0,
+        "annualized_net_musd": 2.455,
+        "revenue_usd_per_kw_yr": 24.55,
+        "revenue_usd_per_kwh_yr": 4.09,
+        "fce_per_day": 0.485,
+        "capture_spread_usd_mwh": 35.22
+      },
+      {
+        "duration_hours": 8.0,
+        "energy_mwh": 800.0,
+        "annualized_net_musd": 2.688,
+        "revenue_usd_per_kw_yr": 26.88,
+        "revenue_usd_per_kwh_yr": 3.36,
+        "fce_per_day": 0.419,
+        "capture_spread_usd_mwh": 34.11
+      }
+    ]
+  }
+}
