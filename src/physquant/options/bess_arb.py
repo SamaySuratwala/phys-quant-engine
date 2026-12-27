@@ -188,6 +188,236 @@ def optimize_bess_dispatch(
     }
 
 
+def _solve_bess_coopt_block(
+    p_da: np.ndarray,
+    p_regup: np.ndarray,
+    p_regdn: np.ndarray,
+    p_rrs: np.ndarray,
+    p_ecrs: np.ndarray,
+    sp: BESSSpec,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Solve one 168h hourly block co-optimizing DA Energy + ERCOT Ancillary Services (RegUp, RegDn, RRS, ECRS).
+
+    Variables per block (7*T + 1):
+      0..T-1:      c_t       (charge MW)
+      T..2T-1:     d_t       (discharge MW)
+      2T..3T-1:    r_up_t    (Regulation Up MW)
+      3T..4T-1:    r_dn_t    (Regulation Down MW)
+      4T..5T-1:    r_rrs_t   (Responsive Reserve Service MW)
+      5T..6T-1:    r_ecrs_t  (ERCOT Contingency Reserve Service MW)
+      6T..7T:      soc_t     (State of Charge MWh, length T+1)
+
+    Physical co-optimization constraints:
+      1. SOC dynamics (hourly): soc_{t+1} - soc_t - eta*c_t + (1/eta)*d_t = 0
+      2. Inverter discharge + upward AS cap: d_t + r_up_t + r_rrs_t + r_ecrs_t <= P_max
+      3. Inverter charge + downward AS cap:  c_t + r_dn_t <= P_max
+      4. Upward SOC energy deliverability (ERCOT 1h sustained reserve for RRS/ECRS, 0.5h for RegUp):
+         (d_t + 0.5*r_up_t + 1.0*r_rrs_t + 1.0*r_ecrs_t)/eta - soc_t <= -soc_min
+      5. Downward SOC headroom (0.5h RegDn absorption):
+         (c_t + 0.5*r_dn_t)*eta + soc_t <= soc_max
+      6. Warranty throughput FCE cap across block: sum(d_t) + 0.12*sum(r_up_t) <= max_fce * E_cap * n_days
+         (includes conservative 12% expected RegUp deployment throughput degradation!)
+    """
+    T = int(p_da.size)
+    eta = math.sqrt(sp.round_trip_eff)
+    e_cap = sp.energy_mwh
+    soc_min = sp.soc_min_frac * e_cap
+    soc_max = sp.soc_max_frac * e_cap
+    soc_init = sp.initial_soc_frac * e_cap
+    n_days = max(T / 24.0, 1.0)
+    max_throughput = sp.max_fce_per_day * e_cap * n_days
+
+    n_vars = 7 * T + 1
+    c_obj = np.zeros(n_vars, dtype=float)
+    c_obj[0:T] = p_da
+    c_obj[T : 2 * T] = sp.degradation_usd_mwh - p_da
+    # Conservative deployment wear deduction on RegUp/RegDn (12% expected cycling)
+    reg_wear = 0.12 * sp.degradation_usd_mwh
+    c_obj[2 * T : 3 * T] = reg_wear - p_regup
+    c_obj[3 * T : 4 * T] = reg_wear - p_regdn
+    c_obj[4 * T : 5 * T] = -p_rrs
+    c_obj[5 * T : 6 * T] = -p_ecrs
+
+    t = np.arange(T, dtype=np.int64)
+    # Equality: SOC evolution
+    rows_eq = np.concatenate([t, t, t, t])
+    cols_eq = np.concatenate([6 * T + t + 1, 6 * T + t, t, T + t])
+    vals_eq = np.concatenate([np.ones(T), -np.ones(T), np.full(T, -eta), np.full(T, 1.0 / eta)])
+    A_eq = sparse.csc_matrix((vals_eq, (rows_eq, cols_eq)), shape=(T, n_vars))
+    b_eq = np.zeros(T, dtype=float)
+
+    # Inequalities (4*T + 1 rows)
+    r_blocks: list[np.ndarray] = []
+    c_blocks: list[np.ndarray] = []
+    v_blocks: list[np.ndarray] = []
+    b_parts: list[np.ndarray] = []
+    row_off = 0
+
+    # (a) d + r_up + r_rrs + r_ecrs <= P_max
+    r_blocks.extend([row_off + t] * 4)
+    c_blocks.extend([T + t, 2 * T + t, 4 * T + t, 5 * T + t])
+    v_blocks.extend([np.ones(T)] * 4)
+    b_parts.append(np.full(T, sp.power_mw))
+    row_off += T
+
+    # (b) c + r_dn <= P_max
+    r_blocks.extend([row_off + t] * 2)
+    c_blocks.extend([t, 3 * T + t])
+    v_blocks.extend([np.ones(T)] * 2)
+    b_parts.append(np.full(T, sp.power_mw))
+    row_off += T
+
+    # (c) (d + 0.5*r_up + r_rrs + r_ecrs)/eta - soc_t <= -soc_min
+    r_blocks.extend([row_off + t] * 5)
+    c_blocks.extend([T + t, 2 * T + t, 4 * T + t, 5 * T + t, 6 * T + t])
+    v_blocks.extend([np.full(T, 1.0 / eta), np.full(T, 0.5 / eta), np.full(T, 1.0 / eta), np.full(T, 1.0 / eta), -np.ones(T)])
+    b_parts.append(np.full(T, -soc_min))
+    row_off += T
+
+    # (d) (c + 0.5*r_dn)*eta + soc_t <= soc_max
+    r_blocks.extend([row_off + t] * 3)
+    c_blocks.extend([t, 3 * T + t, 6 * T + t])
+    v_blocks.extend([np.full(T, eta), np.full(T, 0.5 * eta), np.ones(T)])
+    b_parts.append(np.full(T, soc_max))
+    row_off += T
+
+    # (e) FCE throughput cap: sum(d) + 0.12*sum(r_up) <= max_throughput
+    r_blocks.extend([np.full(T, row_off, dtype=np.int64), np.full(T, row_off, dtype=np.int64)])
+    c_blocks.extend([T + t, 2 * T + t])
+    v_blocks.extend([np.ones(T), np.full(T, 0.12)])
+    b_parts.append(np.array([max_throughput], dtype=float))
+    row_off += 1
+
+    A_ub = sparse.csc_matrix(
+        (np.concatenate(v_blocks), (np.concatenate(r_blocks), np.concatenate(c_blocks))),
+        shape=(row_off, n_vars),
+    )
+    b_ub = np.concatenate(b_parts)
+
+    bounds = (
+        [(0.0, sp.power_mw)] * (6 * T)
+        + [(soc_init, soc_init)]
+        + [(soc_min, soc_max)] * (T - 1)
+        + [(soc_init, soc_init)]
+    )
+    sol = linprog(c=c_obj, A_ub=A_ub, b_ub=b_ub, A_eq=A_eq, b_eq=b_eq, bounds=bounds, method="highs")
+    if not sol.success or sol.x is None:
+        raise RuntimeError(f"BESS Co-Opt LP failed: {sol.message}")
+    x = sol.x
+    return (
+        np.maximum(x[0:T], 0.0),
+        np.maximum(x[T : 2 * T], 0.0),
+        np.maximum(x[2 * T : 3 * T], 0.0),
+        np.maximum(x[3 * T : 4 * T], 0.0),
+        np.maximum(x[4 * T : 5 * T], 0.0),
+        np.maximum(x[5 * T : 6 * T], 0.0),
+        x[6 * T : 7 * T + 1],
+    )
+
+
+def optimize_bess_coopt_da_rt_as(
+    da_df: pd.DataFrame,
+    rt_15m_df: pd.DataFrame,
+    as_df: pd.DataFrame,
+    spec: BESSSpec | None = None,
+    *,
+    block_hours: int = 168,
+) -> dict[str, Any]:
+    """Compare ERCOT DA-Only vs RT-15min vs DA + Ancillary Services Co-Optimized BESS LP."""
+    sp = spec or BESSSpec()
+    da = da_df[["timestamp", "lmp_usd_mwh"]].copy()
+    da["timestamp"] = pd.to_datetime(da["timestamp"], utc=True)
+    as_clean = as_df.copy()
+    as_clean["timestamp"] = pd.to_datetime(as_clean["timestamp"], utc=True)
+    merged = da.merge(as_clean, on="timestamp", how="inner").sort_values("timestamp").reset_index(drop=True)
+    if len(merged) < 24:
+        raise ValueError("Insufficient overlapping DA + AS hours for BESS co-optimization.")
+
+    p_da = merged["lmp_usd_mwh"].to_numpy(dtype=float)
+    p_up = merged["regulation_up"].to_numpy(dtype=float)
+    p_dn = merged["regulation_down"].to_numpy(dtype=float)
+    p_rrs = merged["responsive_reserves"].to_numpy(dtype=float)
+    p_ecrs = merged["ercot_contingency_reserve_service"].to_numpy(dtype=float)
+    T = len(merged)
+    n_days = max(T / 24.0, 1.0)
+    annual_factor = 365.0 / n_days
+
+    # 1. DA-only baseline on identical overlapping hours
+    da_only = optimize_bess_dispatch(p_da, sp, dt_hours=1.0, block_hours=block_hours)
+
+    # 2. RT 15-min energy-only arbitrage (real 15-min intra-hour volatility!)
+    rt_clean = rt_15m_df.dropna(subset=["lmp_usd_mwh"]).sort_values("timestamp").reset_index(drop=True)
+    rt_only = optimize_bess_dispatch(
+        rt_clean["lmp_usd_mwh"].to_numpy(dtype=float),
+        sp,
+        dt_hours=0.25,
+        block_hours=block_hours,
+    )
+    # Hourly DART spread statistics (DA - RT)
+    rt_hourly = (
+        rt_clean.assign(ts_h=pd.to_datetime(rt_clean["timestamp"], utc=True).dt.floor("h"))
+        .groupby("ts_h", as_index=False)["lmp_usd_mwh"]
+        .mean()
+        .rename(columns={"ts_h": "timestamp", "lmp_usd_mwh": "rt_lmp_usd_mwh"})
+    )
+    dart_df = da.merge(rt_hourly, on="timestamp", how="inner")
+    dart_spread = dart_df["lmp_usd_mwh"] - dart_df["rt_lmp_usd_mwh"]
+
+    # 3. Co-Optimized DA Energy + 4 ERCOT Ancillary Services (RegUp, RegDn, RRS, ECRS)
+    parts: list[list[np.ndarray]] = [[] for _ in range(6)]
+    for start in range(0, T, block_hours):
+        end = min(start + block_hours, T)
+        if end - start < 4:
+            for j in range(6):
+                parts[j].append(np.zeros(end - start, dtype=float))
+            continue
+        cb, db, upb, dnb, rrsb, ecrsb, _ = _solve_bess_coopt_block(
+            p_da[start:end], p_up[start:end], p_dn[start:end], p_rrs[start:end], p_ecrs[start:end], sp
+        )
+        for j, arr in enumerate((cb, db, upb, dnb, rrsb, ecrsb)):
+            parts[j].append(arr)
+
+    c_v, d_v, up_v, dn_v, rrs_v, ecrs_v = [np.concatenate(p) for p in parts]
+    energy_gross = float(np.sum(p_da * (d_v - c_v)))
+    regup_rev = float(np.sum(p_up * up_v))
+    regdn_rev = float(np.sum(p_dn * dn_v))
+    rrs_rev = float(np.sum(p_rrs * rrs_v))
+    ecrs_rev = float(np.sum(p_ecrs * ecrs_v))
+    deg_cost = float(sp.degradation_usd_mwh * (np.sum(d_v) + 0.12 * (np.sum(up_v) + np.sum(dn_v))))
+    coopt_net = energy_gross + regup_rev + regdn_rev + rrs_rev + ecrs_rev - deg_cost
+    coopt_kw_yr = (coopt_net * annual_factor) / (sp.power_mw * 1000.0)
+    as_total_rev = regup_rev + regdn_rev + rrs_rev + ecrs_rev
+
+    return {
+        "n_hours_coopt": T,
+        "n_days_coopt": round(n_days, 1),
+        "attribution": "GridStatus.io / ERCOT Settled DAM, RT-15m SPP & DAM Ancillary Services",
+        "da_only_usd_per_kw_yr": da_only["revenue_usd_per_kw_yr"],
+        "rt_15m_only_usd_per_kw_yr": rt_only["revenue_usd_per_kw_yr"],
+        "coopt_da_plus_as_usd_per_kw_yr": round(coopt_kw_yr, 2),
+        "coopt_annualized_net_musd": round(coopt_net * annual_factor / 1e6, 3),
+        "as_uplift_vs_da_only_usd_per_kw_yr": round(coopt_kw_yr - da_only["revenue_usd_per_kw_yr"], 2),
+        "as_uplift_multiple_vs_da": round(coopt_kw_yr / max(da_only["revenue_usd_per_kw_yr"], 0.01), 2),
+        "coopt_revenue_stack_usd_per_kw_yr": {
+            "energy_arb_gross": round((energy_gross * annual_factor) / (sp.power_mw * 1000.0), 2),
+            "reg_up": round((regup_rev * annual_factor) / (sp.power_mw * 1000.0), 2),
+            "reg_down": round((regdn_rev * annual_factor) / (sp.power_mw * 1000.0), 2),
+            "rrs": round((rrs_rev * annual_factor) / (sp.power_mw * 1000.0), 2),
+            "ecrs": round((ecrs_rev * annual_factor) / (sp.power_mw * 1000.0), 2),
+            "degradation_wear": round((-deg_cost * annual_factor) / (sp.power_mw * 1000.0), 2),
+        },
+        "ancillary_share_of_gross_pct": round(100.0 * as_total_rev / max(energy_gross + as_total_rev, 1e-6), 1),
+        "dart_spread_stats": {
+            "n_hours": int(len(dart_df)),
+            "mean_da_minus_rt_usd_mwh": round(float(dart_spread.mean()), 2),
+            "std_dart_usd_mwh": round(float(dart_spread.std()), 2),
+            "rt_15m_max_spike_usd_mwh": round(float(rt_clean["lmp_usd_mwh"].max()), 2),
+            "rt_15m_neg_intervals": int((rt_clean["lmp_usd_mwh"] < 0.0).sum()),
+            "rt_15m_total_intervals": int(len(rt_clean)),
+        },
+    }
+
+
 def synthesize_eia930_merit_order_hourly_prices(
     daily_iso_panel: pd.DataFrame,
     hh_spot: pd.Series,

@@ -1,0 +1,197 @@
+{
+  "eu_gas_storage_convexity": {
+    "attribution": "Gas Infrastructure Europe (GIE AGSI+ & ALSI Transparency Platforms)",
+    "daily_rows_agsi": 4012,
+    "date_range": [
+      "2016-01-01",
+      "2026-12-25"
+    ],
+    "latest_storage": {
+      "gas_day": "2026-12-25",
+      "full_pct": 54.79,
+      "gas_in_storage_twh": 620.41,
+      "seasonal_5y_median_pct": 74.88,
+      "anomaly_vs_5y_pct": -20.09
+    },
+    "regime_comparison": {
+      "n_months_total": 119,
+      "n_deficit_months_ge_5pct": 52,
+      "mean_ttf_hh_deficit_regime_usd_mmbtu": 10.8,
+      "mean_ttf_hh_normal_regime_usd_mmbtu": 9.36,
+      "max_deficit_pct": 21.14
+    },
+    "hac_convexity_regression": {
+      "n_months": 119,
+      "r2": 0.2704,
+      "coefficients": {
+        "intercept": {
+          "beta": -9.0216,
+          "t_hac": -2.27,
+          "p_hac": 0.0232
+        },
+        "storage_deficit_pct": {
+          "beta": 0.5832,
+          "t_hac": 1.0,
+          "p_hac": 0.3152
+        },
+        "storage_deficit_sq": {
+          "beta": -0.0193,
+          "t_hac": -0.56,
+          "p_hac": 0.5769
+        },
+        "regas_util_pct": {
+          "beta": 0.4004,
+          "t_hac": 3.47,
+          "p_hac": 0.0005
+        }
+      }
+    },
+    "latest_eu_lng_alsi": {
+      "gas_day": "2026-12-25",
+      "daily_rows_alsi": 4012,
+      "lng_inventory_k_m3": 4405.32,
+      "lng_inventory_gwh": 29573.27,
+      "send_out_gwh_d": 3845.2,
+      "regas_utilization_pct": 46.8
+    },
+    "gie_iip_active_outages": {
+      "status_filter": "active",
+      "active_umm_count": 50,
+      "unplanned_count": 5,
+      "planned_or_other_count": 45,
+      "attribution": "Gas Infrastructure Europe (GIE IIP REMIT Transparency)"
+    }
+  },
+  "ercot_bess_da_rt_as_coopt": {
+    "n_hours_coopt": 4320,
+    "n_days_coopt": 180.0,
+    "attribution": "GridStatus.io / ERCOT Settled DAM, RT-15m SPP & DAM Ancillary Services",
+    "da_only_usd_per_kw_yr": 25.23,
+    "rt_15m_only_usd_per_kw_yr": 19.26,
+    "coopt_da_plus_as_usd_per_kw_yr": 31.32,
+    "coopt_annualized_net_musd": 3.132,
+    "as_uplift_vs_da_only_usd_per_kw_yr": 6.09,
+    "as_uplift_multiple_vs_da": 1.24,
+    "coopt_revenue_stack_usd_per_kw_yr": {
+      "energy_arb_gross": 30.02,
+      "reg_up": 1.81,
+      "reg_down": 5.19,
+      "rrs": 0.02,
+      "ecrs": 5.47,
+      "degradation_wear": -11.2
+    },
+    "ancillary_share_of_gross_pct": 29.4,
+    "dart_spread_stats": {
+      "n_hours": 1251,
+      "mean_da_minus_rt_usd_mwh": 1.52,
+      "std_dart_usd_mwh": 9.53,
+      "rt_15m_max_spike_usd_mwh": 344.74,
+      "rt_15m_neg_intervals": 0,
+      "rt_15m_total_intervals": 5000
+    }
+  },
+  "global_agriculture_and_trade": {
+    "attribution": "USDA NASS QuickStats, World Bank Pink Sheet & UN Comtrade",
+    "corn_yield_elasticity": {
+      "n_years": 19,
+      "latest_year": 2026,
+      "latest_yield_bu_acre": 179.6,
+      "latest_causal_trend_bu_acre": 184.6,
+      "latest_surprise_pct": -2.73,
+      "elasticity_pct_ret_per_1pct_yield": -1.1,
+      "t_stat": -1.93,
+      "p_value": 0.0534,
+      "corr": -0.424
+    },
+    "soybean_yield_elasticity": {
+      "n_years": 19,
+      "latest_year": 2026,
+      "latest_yield_bu_acre": 53.3,
+      "latest_causal_trend_bu_acre": 53.5,
+      "latest_surprise_pct": -0.4,
+      "elasticity_pct_ret_per_1pct_yield": 0.51,
+      "t_stat": 0.69,
+      "p_value": 0.4884,
+      "corr": 0.166
+    },
+    "soybean_crush_margin": {
+      "n_months": 0,
+      "mean_usd_mt": null,
+      "latest_usd_mt": null,
+      "p95_usd_mt": null
+    },
+    "us_comtrade_physical_exports_2024": {
+      "Crude_Oil_HS2709": {
+        "hs_code": "2709",
+        "export_usd_bn": 118.5,
+        "net_weight_mt": 238.79
+      },
+      "Refined_Products_HS2710": {
+        "hs_code": "2710",
+        "export_usd_bn": 117.54,
+        "net_weight_mt": 188.71
+      },
+      "NatGas_LNG_HS2711": {
+        "hs_code": "2711",
+        "export_usd_bn": 62.17,
+        "net_weight_mt": 0.0
+      },
+      "Soybeans_HS1201": {
+        "hs_code": "1201",
+        "export_usd_bn": 24.57,
+        "net_weight_mt": 52.33
+      },
+      "Corn_HS1005": {
+        "hs_code": "1005",
+        "export_usd_bn": 14.34,
+        "net_weight_mt": 62.59
+      }
+    },
+    "corn_ethanol_blending_parity": {
+      "mean_spread_usd_gal": 0.031,
+      "latest_spread_usd_gal": 0.472
+    }
+  },
+  "maritime_north_sea_ais": {
+    "attribution": "BarentsWatch / Norwegian Coastal Administration Live AIS",
+    "total_vessels_observed": 3751,
+    "commodity_vessels_filtered": 1416,
+    "tankers": {
+      "total": 131,
+      "oil_product_tankers": 106,
+      "hazmat_lng_chem_tankers": 25,
+      "underway_ge_2kt": 83,
+      "anchored_or_moored": 46,
+      "anchored_congestion_ratio_pct": 35.1,
+      "mean_underway_speed_kt": 10.77,
+      "median_underway_speed_kt": 10.9,
+      "speed_regimes": {
+        "Anchored_Moored": 46,
+        "Normal_Transit": 42,
+        "Slow_Steaming": 30,
+        "Fast_Transit": 11,
+        "Drifting_Maneuvering": 2
+      },
+      "corridors": {
+        "North_Sea_Skagerrak": 86,
+        "Norwegian_Sea_Mid": 27,
+        "Arctic_Melkoya_Barents": 18
+      }
+    },
+    "dry_bulk_cargo": {
+      "total": 1285,
+      "underway_ge_2kt": 191,
+      "anchored_or_moored": 1081,
+      "corridors": {
+        "Norwegian_Sea_Mid": 540,
+        "North_Sea_Skagerrak": 482,
+        "Arctic_Melkoya_Barents": 263
+      }
+    },
+    "stream_coverage": {
+      "terra": 1305,
+      "satellite": 79,
+      "offshore": 32
+    }
+  }
+}

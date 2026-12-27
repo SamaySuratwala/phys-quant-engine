@@ -26,6 +26,7 @@ def _add_cover_and_summary(
     g2: dict | None,
     g3: dict | None,
     g4: dict | None,
+    g42: dict | None = None,
 ) -> None:
     fig = plt.figure(figsize=(8.5, 11.0))
     fig.patch.set_facecolor("white")
@@ -119,7 +120,22 @@ def _add_cover_and_summary(
             (f"  (Blending Alpha +USD {rf['mean_blending_alpha_usd_bbl']:.2f}/bbl = USD {rf['annual_blending_alpha_250kbpd_musd']:.1f}M/yr; WCS avg {rf['mean_slate_share_pct']['WCS_Heavy_Sour']:.1f}%, Sulfur shadow USD {rf['mean_sulfur_shadow_usd_pct']:.2f}/%S-bbl).", False, "#1E293B", 8.2),
             (f"- 100 MW / 400 MWh BESS LP ({bs_src}): CISO USD {bs['CISO']['bess_4h']['revenue_usd_per_kw_yr']:.1f}/kW-yr, ERCO USD {bs['ERCO']['bess_4h']['revenue_usd_per_kw_yr']:.1f}, PJM USD {bs['PJM']['bess_4h']['revenue_usd_per_kw_yr']:.1f}.", False, "#0E7C7B", 8.2),
         ]
-        if ls.get("gie_agsi_eu_gas_storage") and ls.get("barentswatch_north_sea_tankers"):
+        if g42:
+            eu42 = g42.get("eu_gas_storage_convexity") or {}
+            co42 = g42.get("ercot_bess_da_rt_as_coopt") or {}
+            ai42 = g42.get("maritime_north_sea_ais") or {}
+            ag42 = g42.get("global_agriculture_and_trade") or {}
+            t_info = ai42.get("tankers") or {}
+            c_el = ag42.get("corn_yield_elasticity") or {}
+            lines.append((
+                f"- Gen 4.2 Live Desk Models: 10Y GIE EU Gas R2={eu42.get('hac_convexity_regression',{}).get('r2',0):.2f} (latest {eu42.get('latest_storage',{}).get('full_pct',0):.1f}%); ERCOT DA+AS BESS USD {co42.get('coopt_da_plus_as_usd_per_kw_yr',0):.1f}/kW-yr ({co42.get('as_uplift_multiple_vs_da',0):.2f}x DA);",
+                False, "#0E7C7B", 8.0,
+            ))
+            lines.append((
+                f"  BarentsWatch IMO Tankers: {t_info.get('total',0)} ({t_info.get('anchored_congestion_ratio_pct',0):.1f}% anchored) + {ai42.get('dry_bulk_cargo',{}).get('total',0)} Bulk/Cargo; USDA Corn yield elast {c_el.get('elasticity_pct_ret_per_1pct_yield',0):+.2f}%.",
+                False, "#1E293B", 8.0,
+            ))
+        elif ls.get("gie_agsi_eu_gas_storage") and ls.get("barentswatch_north_sea_tankers"):
             ga = ls["gie_agsi_eu_gas_storage"]
             gl = ls.get("gie_alsi_eu_lng_terminals") or {}
             bw = ls["barentswatch_north_sea_tankers"]
@@ -140,7 +156,7 @@ def _add_cover_and_summary(
             ("- Air-Gapped WRDS (3.26M rows, 0 Git leaks): TAQM UNG ~21x EIA burst; OptionMetrics USO VRP t=-4.14; Compustat Refining 4.9% margin.", False, "#1E293B", 8.2),
             ("- Turnkey Adapters Ready: UNC Longleaf #526858 (128G Slurm), LSEG/Datastream M1-M36 puller, GIE AGSI+ EU gas & ENTSO-E power APIs.", False, "#1E293B", 8.2),
             ("", False, "#1E293B", 4.0),
-            ("PAGES: P2 Fundamentals | P3 Storage/Crack | P4 Systematic | P5 Kuramoto/Power | P6 Hedging | P7 CCGT & LNG Arb | P8 Refinery LP & BESS", True, "#0E7C7B", 8.0),
+            ("PAGES: P2 Fundamentals | P3 Storage/Crack | P4 Systematic | P5 Kuramoto/Power | P6 Hedging | P7 CCGT & LNG | P8 Refinery & BESS | P9 EU Gas, RT+AS, Ags & AIS", True, "#0E7C7B", 7.6),
         ]
 
     y = 0.822
@@ -180,13 +196,15 @@ def main() -> None:
     g2_path = p.reports / "gen2_summary.json"
     g3_path = p.reports / "gen3_summary.json"
     g4_path = p.reports / "gen4_summary.json"
+    g42_path = p.reports / "gen4_2_summary.json"
     g2 = json.loads(g2_path.read_text(encoding="utf-8")) if g2_path.exists() else None
     g3 = json.loads(g3_path.read_text(encoding="utf-8")) if g3_path.exists() else None
     g4 = json.loads(g4_path.read_text(encoding="utf-8")) if g4_path.exists() else None
+    g42 = json.loads(g42_path.read_text(encoding="utf-8")) if g42_path.exists() else None
     out_pdf = p.reports / "PhysQuant_Executive_Whitepaper.pdf"
 
     with PdfPages(out_pdf) as pdf:
-        _add_cover_and_summary(pdf, s12, s34, g2, g3, g4)
+        _add_cover_and_summary(pdf, s12, s34, g2, g3, g4, g42)
         _add_figure_pair_page(
             pdf,
             "Stage 1B & 2: Physical Fundamentals and Mondrian Conformal Nowcasting",
@@ -231,7 +249,14 @@ def main() -> None:
                 p.figures / "fig_17_refinery_blending_lp.png",
                 p.figures / "fig_18_bess_battery_arb.png",
             )
-    print(f"Compiled 8-page Gen 4 PDF whitepaper -> {out_pdf} ({out_pdf.stat().st_size:,} bytes)")
+        if g42 and (p.figures / "fig_19_eu_gas_storage_and_lng_regime.png").exists():
+            _add_figure_pair_page(
+                pdf,
+                "Gen 4.2: 10Y EU Gas Convexity (GIE AGSI+/ALSI), ERCOT RT+AS BESS, Ags & Live AIS",
+                p.figures / "fig_19_eu_gas_storage_and_lng_regime.png",
+                p.figures / "fig_20_bess_coopt_agri_maritime.png",
+            )
+    print(f"Compiled 9-page Gen 4.2 PDF whitepaper -> {out_pdf} ({out_pdf.stat().st_size:,} bytes)")
 
 
 if __name__ == "__main__":
