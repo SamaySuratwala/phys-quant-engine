@@ -123,3 +123,28 @@ def analyze_barentswatch_ais_snapshot(vessels: list[dict[str, Any]]) -> tuple[pd
         "stream_coverage": {str(k): int(v) for k, v in df["stream"].value_counts().items()},
     }
     return df, summary
+
+
+def summarize_chokepoint_historic_traffic(
+    live_summary: dict[str, Any],
+    historic_chokepoints: dict[str, Any],
+) -> dict[str, Any]:
+    """Combine live North Sea IMO Tanker congestion with 7-day BarentsWatch NLOD historic chokepoint transits."""
+    cps = historic_chokepoints.get("chokepoints") or {}
+    ranked = sorted(
+        ((name, int(val.get("unique_vessels_window", 0)), float(val.get("daily_transit_rate", 0.0))) for name, val in cps.items()),
+        key=lambda x: -x[1],
+    )
+    total_transits = sum(x[1] for x in ranked)
+    return {
+        "attribution": "BarentsWatch / Norwegian Coastal Administration Live + Historic AIS (NLOD)",
+        "window_days": historic_chokepoints.get("window_days", 7),
+        "live_tankers_total": (live_summary.get("tankers") or {}).get("total", 0),
+        "live_tankers_anchored_pct": (live_summary.get("tankers") or {}).get("anchored_congestion_ratio_pct", 0.0),
+        "total_chokepoint_vessel_transits_window": int(total_transits),
+        "busiest_chokepoint": ranked[0][0] if ranked else None,
+        "chokepoint_ranking": [
+            {"chokepoint": n, "unique_vessels": cnt, "daily_rate": rate} for n, cnt, rate in ranked
+        ],
+        "melkoya_arctic_lng_transits": (cps.get("Melkoya_Arctic_LNG") or {}).get("unique_vessels_window", 0),
+    }

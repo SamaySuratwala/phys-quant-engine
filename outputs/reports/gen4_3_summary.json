@@ -1,0 +1,847 @@
+{
+  "edition": "Gen 4.3 Full 14-API + 3 Commercial-Safe Grid Stack",
+  "multi_iso_bess_coopt": {
+    "ERCO": {
+      "iso": "ERCO",
+      "n_hours_coopt": 4320,
+      "n_days_coopt": 180.0,
+      "rt_interval_minutes": 15,
+      "rt_total_intervals": 17278,
+      "da_only_usd_per_kw_yr": 25.23,
+      "rt_only_usd_per_kw_yr": 35.0,
+      "coopt_da_plus_as_usd_per_kw_yr": 31.32,
+      "coopt_annualized_net_musd": 3.132,
+      "as_uplift_vs_da_only_usd_per_kw_yr": 6.09,
+      "as_uplift_multiple_vs_da": 1.24,
+      "ancillary_share_of_gross_pct": 29.4,
+      "coopt_revenue_stack_usd_per_kw_yr": {
+        "energy_arb_gross": 30.02,
+        "reg_up": 1.81,
+        "reg_down": 5.19,
+        "rrs": 0.02,
+        "ecrs": 5.47,
+        "degradation_wear": -11.2
+      },
+      "dart_spread_stats": {
+        "n_hours": 4320,
+        "mean_da_minus_rt_usd_mwh": 0.3,
+        "std_dart_usd_mwh": 18.47,
+        "rt_max_spike_usd_mwh": 780.46,
+        "rt_neg_intervals": 59
+      }
+    },
+    "CISO": {
+      "iso": "CISO",
+      "n_hours_coopt": 4320,
+      "n_days_coopt": 180.0,
+      "rt_interval_minutes": 15,
+      "rt_total_intervals": 17279,
+      "da_only_usd_per_kw_yr": 27.12,
+      "rt_only_usd_per_kw_yr": 39.17,
+      "coopt_da_plus_as_usd_per_kw_yr": 27.35,
+      "coopt_annualized_net_musd": 2.735,
+      "as_uplift_vs_da_only_usd_per_kw_yr": 0.23,
+      "as_uplift_multiple_vs_da": 1.01,
+      "ancillary_share_of_gross_pct": 1.3,
+      "coopt_revenue_stack_usd_per_kw_yr": {
+        "energy_arb_gross": 37.69,
+        "reg_up": 0.01,
+        "reg_down": 0.49,
+        "spin": 0.0,
+        "non_spin": 0.0,
+        "degradation_wear": -10.84
+      },
+      "dart_spread_stats": {
+        "n_hours": 4320,
+        "mean_da_minus_rt_usd_mwh": 1.4,
+        "std_dart_usd_mwh": 25.77,
+        "rt_max_spike_usd_mwh": 1221.53,
+        "rt_neg_intervals": 614
+      }
+    },
+    "PJM": {
+      "iso": "PJM",
+      "n_hours_coopt": 4320,
+      "n_days_coopt": 180.0,
+      "rt_interval_minutes": 60,
+      "rt_total_intervals": 4320,
+      "da_only_usd_per_kw_yr": 121.28,
+      "rt_only_usd_per_kw_yr": 210.53,
+      "coopt_da_plus_as_usd_per_kw_yr": 132.48,
+      "coopt_annualized_net_musd": 13.248,
+      "as_uplift_vs_da_only_usd_per_kw_yr": 11.2,
+      "as_uplift_multiple_vs_da": 1.09,
+      "ancillary_share_of_gross_pct": 11.7,
+      "coopt_revenue_stack_usd_per_kw_yr": {
+        "energy_arb_gross": 128.75,
+        "reg_up_half": 0.0,
+        "reg_down_half": 0.0,
+        "sync_reserve": 0.87,
+        "primary_reserve": 16.18,
+        "degradation_wear": -13.33
+      },
+      "dart_spread_stats": {
+        "n_hours": 4320,
+        "mean_da_minus_rt_usd_mwh": -3.68,
+        "std_dart_usd_mwh": 112.21,
+        "rt_max_spike_usd_mwh": 3987.46,
+        "rt_neg_intervals": 0
+      }
+    }
+  },
+  "ercot_renewable_forecast_error_scarcity": {
+    "n_hours": 4320,
+    "mean_wind_err_gw": -0.617,
+    "std_wind_err_gw": 1.085,
+    "mean_solar_err_gw": 0.014,
+    "std_solar_err_gw": 1.054,
+    "mean_rt_minus_da_shortfall_gt_1gw": 0.93,
+    "mean_rt_minus_da_surplus_gt_1gw": -0.29,
+    "scarcity_rate_gt100_shortfall_pct": 1.26,
+    "scarcity_rate_gt100_all_pct": 2.31,
+    "hac_rt_da_regression": {
+      "r2": 0.0003,
+      "coefficients": {
+        "intercept": {
+          "beta_usd_mwh_per_gw": -0.241,
+          "t_hac": -0.32,
+          "p_hac": 0.7483
+        },
+        "wind_err_gw": {
+          "beta_usd_mwh_per_gw": -0.215,
+          "t_hac": -0.25,
+          "p_hac": 0.8054
+        },
+        "solar_err_gw": {
+          "beta_usd_mwh_per_gw": -0.485,
+          "t_hac": -0.72,
+          "p_hac": 0.469
+        },
+        "ren_shortfall_gw": {
+          "beta_usd_mwh_per_gw": -0.218,
+          "t_hac": -0.31,
+          "p_hac": 0.7592
+        }
+      }
+    },
+    "attribution": "GridStatus.io / ERCOT Settled SPP & STWPF/STPPF Renewable Forecasts"
+  },
+  "eu_gas_country_and_facility_storage": {
+    "attribution": "Gas Infrastructure Europe (GIE AGSI+ Country & Facility Transparency + IIP REMIT)",
+    "countries": {
+      "DE": {
+        "daily_rows": 2551,
+        "gas_day": "2026-12-25",
+        "full_pct": 45.02,
+        "gas_in_storage_twh": 111.36,
+        "working_gas_vol_twh": 247.36,
+        "seasonal_5y_median_pct": 82.22,
+        "anomaly_vs_5y_pct": -37.2,
+        "net_flow_gwh_d": 846.6
+      },
+      "NL": {
+        "daily_rows": 2551,
+        "gas_day": "2026-12-25",
+        "full_pct": 45.86,
+        "gas_in_storage_twh": 66.06,
+        "working_gas_vol_twh": 144.04,
+        "seasonal_5y_median_pct": 60.69,
+        "anomaly_vs_5y_pct": -14.83,
+        "net_flow_gwh_d": -177.2
+      },
+      "FR": {
+        "daily_rows": 2551,
+        "gas_day": "2026-12-25",
+        "full_pct": 50.61,
+        "gas_in_storage_twh": 62.69,
+        "working_gas_vol_twh": 123.88,
+        "seasonal_5y_median_pct": 67.58,
+        "anomaly_vs_5y_pct": -16.97,
+        "net_flow_gwh_d": 15.9
+      },
+      "IT": {
+        "daily_rows": 2551,
+        "gas_day": "2026-12-25",
+        "full_pct": 70.38,
+        "gas_in_storage_twh": 143.17,
+        "working_gas_vol_twh": 203.42,
+        "seasonal_5y_median_pct": 80.75,
+        "anomaly_vs_5y_pct": -10.37,
+        "net_flow_gwh_d": -347.8
+      }
+    },
+    "facility_type_split": {
+      "gas_day": "2026-12-25",
+      "n_active_facilities": 90,
+      "facility_groups": {
+        "Depleted_Aquifer_Seasonal": {
+          "facilities": 48,
+          "raw_codes": [
+            "ASR",
+            "DSR"
+          ],
+          "working_gas_twh": 928.48,
+          "gas_in_storage_twh": 498.7,
+          "full_pct": 53.71,
+          "withdrawal_capacity_gwh_d": 12951.6,
+          "injection_capacity_gwh_d": 8136.6,
+          "days_to_empty_at_peak": 71.7
+        },
+        "Salt_Cavern_FastCycle": {
+          "facilities": 40,
+          "raw_codes": [
+            "ASF",
+            "SRC"
+          ],
+          "working_gas_twh": 163.97,
+          "gas_in_storage_twh": 102.0,
+          "full_pct": 62.21,
+          "withdrawal_capacity_gwh_d": 6367.9,
+          "injection_capacity_gwh_d": 3469.8,
+          "days_to_empty_at_peak": 25.7
+        },
+        "Other_GRP": {
+          "facilities": 2,
+          "raw_codes": [
+            "GRP"
+          ],
+          "working_gas_twh": 39.92,
+          "gas_in_storage_twh": 19.7,
+          "full_pct": 49.36,
+          "withdrawal_capacity_gwh_d": 881.4,
+          "injection_capacity_gwh_d": 566.4,
+          "days_to_empty_at_peak": 45.3
+        }
+      },
+      "key_country_splits": {
+        "FR": {
+          "Salt_Cavern_FastCycle": {
+            "working_gas_twh": 10.67,
+            "full_pct": 61.04,
+            "withdrawal_gwh_d": 592.9
+          },
+          "Depleted_Aquifer_Seasonal": {
+            "working_gas_twh": 113.21,
+            "full_pct": 49.62,
+            "withdrawal_gwh_d": 1822.4
+          }
+        },
+        "DE": {
+          "Depleted_Aquifer_Seasonal": {
+            "working_gas_twh": 92.95,
+            "full_pct": 25.09,
+            "withdrawal_gwh_d": 1584.7
+          },
+          "Salt_Cavern_FastCycle": {
+            "working_gas_twh": 125.6,
+            "full_pct": 59.7,
+            "withdrawal_gwh_d": 4698.6
+          },
+          "Other_GRP": {
+            "working_gas_twh": 28.81,
+            "full_pct": 45.32,
+            "withdrawal_gwh_d": 785.1
+          }
+        },
+        "IT": {
+          "Depleted_Aquifer_Seasonal": {
+            "working_gas_twh": 192.31,
+            "full_pct": 70.99,
+            "withdrawal_gwh_d": 2755.5
+          },
+          "Other_GRP": {
+            "working_gas_twh": 11.11,
+            "full_pct": 59.85,
+            "withdrawal_gwh_d": 96.3
+          }
+        },
+        "NL": {
+          "Salt_Cavern_FastCycle": {
+            "working_gas_twh": 6.32,
+            "full_pct": 30.01,
+            "withdrawal_gwh_d": 518.3
+          },
+          "Depleted_Aquifer_Seasonal": {
+            "working_gas_twh": 137.72,
+            "full_pct": 46.59,
+            "withdrawal_gwh_d": 2121.4
+          }
+        }
+      },
+      "attribution": "Gas Infrastructure Europe (GIE AGSI+ Facility-Level Transparency)"
+    },
+    "salt_vs_depleted_speed_multiple": 2.79,
+    "remit_historical_outages": {
+      "status_filter": "all",
+      "active_umm_count": 50,
+      "unplanned_count": 5,
+      "planned_or_other_count": 45,
+      "attribution": "Gas Infrastructure Europe (GIE IIP REMIT Transparency)"
+    }
+  },
+  "global_ags_crush_and_bilateral_trade": {
+    "attribution": "CBOT Futures (ZS/ZM/ZL), USDA FAS ESR & PSD, USDA NASS, US EIA Ethanol & UN Comtrade",
+    "cbot_soybean_board_crush": {
+      "n_days": 1256,
+      "start_date": "2021-12-27",
+      "latest_date": "2026-12-24",
+      "latest_soy_usd_bu": 12.76,
+      "latest_meal_usd_ston": 346.2,
+      "latest_oil_cents_lb": 58.6,
+      "latest_crush_usd_bu": 1.302,
+      "latest_crush_usd_mt": 47.85,
+      "mean_crush_usd_bu": 1.808,
+      "mean_crush_usd_mt": 66.43,
+      "p05_crush_usd_bu": 0.812,
+      "p95_crush_usd_bu": 3.157,
+      "latest_oil_share_pct": 45.8,
+      "mean_oil_share_pct": 44.0
+    },
+    "usda_fas_weekly_export_sales": {
+      "soybeans": {
+        "commodity_code": 801,
+        "market_year": 2026,
+        "latest_week_ending": "2026-09-03",
+        "n_rows_my": 2303,
+        "accumulated_exports_mmt": 41.007,
+        "outstanding_sales_mmt": 0.673,
+        "total_commitments_mmt": 41.679,
+        "china_commitments_mmt": 12.362,
+        "china_share_pct": 29.7,
+        "top_destinations_mmt": {
+          "CHINA": 12.362,
+          "MEXICO": 5.102,
+          "EGYPT": 5.062,
+          "INDNSIA": 2.607,
+          "JAPAN": 2.386
+        },
+        "attribution": "USDA Foreign Agricultural Service (FAS Export Sales Reporting)"
+      },
+      "corn": {
+        "commodity_code": 401,
+        "market_year": 2026,
+        "latest_week_ending": "2026-09-03",
+        "n_rows_my": 2542,
+        "accumulated_exports_mmt": 86.014,
+        "outstanding_sales_mmt": 0.993,
+        "total_commitments_mmt": 87.008,
+        "china_commitments_mmt": 0.0,
+        "china_share_pct": 0.0,
+        "top_destinations_mmt": {
+          "MEXICO": 25.144,
+          "JAPAN": 15.977,
+          "KOR REP": 8.953,
+          "COLOMB": 8.93,
+          "SPAIN": 5.204
+        },
+        "attribution": "USDA Foreign Agricultural Service (FAS Export Sales Reporting)"
+      }
+    },
+    "usda_fas_global_psd_balances": {
+      "Soybeans": {
+        "commodity_code": "2222000",
+        "market_year": 2025,
+        "production_kt": 430157.0,
+        "domestic_consumption_kt": 433634.0,
+        "exports_kt": 187024.0,
+        "ending_stocks_kt": 125110.0,
+        "stocks_to_use_pct": 28.85,
+        "attribution": "USDA FAS Production, Supply and Distribution (PSD / WASDE)"
+      },
+      "Corn": {
+        "commodity_code": "0440000",
+        "market_year": 2025,
+        "production_kt": 1334618.0,
+        "domestic_consumption_kt": 1306109.0,
+        "exports_kt": 216229.0,
+        "ending_stocks_kt": 309254.0,
+        "stocks_to_use_pct": 23.68,
+        "attribution": "USDA FAS Production, Supply and Distribution (PSD / WASDE)"
+      },
+      "Wheat": {
+        "commodity_code": "0410000",
+        "market_year": 2025,
+        "production_kt": 843804.0,
+        "domestic_consumption_kt": 817778.0,
+        "exports_kt": 226362.0,
+        "ending_stocks_kt": 282850.0,
+        "stocks_to_use_pct": 34.59,
+        "attribution": "USDA FAS Production, Supply and Distribution (PSD / WASDE)"
+      }
+    },
+    "usda_nass_crop_condition_and_stocks": {
+      "CORN": {
+        "commodity": "CORN",
+        "weekly_crop_condition": {
+          "n_weeks": 167,
+          "latest_week_ending": "2026-10-25",
+          "latest_good_excellent_pct": 56.0,
+          "mean_good_excellent_pct": 62.6,
+          "min_good_excellent_pct": 50.0,
+          "max_good_excellent_pct": 76.0
+        },
+        "quarterly_grain_stocks": {
+          "n_quarters": 31,
+          "latest_year": 2026,
+          "latest_period": "FIRST OF SEP",
+          "latest_total_stocks_bbu": 2.095,
+          "mean_stocks_bbu": 6.483
+        },
+        "attribution": "USDA NASS QuickStats Weekly Crop Progress & Grain Stocks"
+      },
+      "SOYBEANS": {
+        "commodity": "SOYBEANS",
+        "weekly_crop_condition": {
+          "n_weeks": 152,
+          "latest_week_ending": "2026-10-11",
+          "latest_good_excellent_pct": 57.0,
+          "mean_good_excellent_pct": 61.3,
+          "min_good_excellent_pct": 50.0,
+          "max_good_excellent_pct": 74.0
+        },
+        "quarterly_grain_stocks": {
+          "n_quarters": 31,
+          "latest_year": 2026,
+          "latest_period": "FIRST OF SEP",
+          "latest_total_stocks_bbu": 0.315,
+          "mean_stocks_bbu": 1.605
+        },
+        "attribution": "USDA NASS QuickStats Weekly Crop Progress & Grain Stocks"
+      }
+    },
+    "eia_weekly_fuel_ethanol": {
+      "n_weeks": 260,
+      "latest_week": "2026-12-18",
+      "latest_prod_kbpd": 1190.0,
+      "mean_prod_kbpd": 1051.7,
+      "latest_stocks_mbbl": 24.58
+    },
+    "un_comtrade_bilateral_matrices": {
+      "china_soybean_imports_hs1201": {
+        "2023": {
+          "Brazil": {
+            "usd_bn": 40.95,
+            "weight_mmt": 59.67
+          },
+          "USA": {
+            "usd_bn": 15.3,
+            "weight_mmt": 22.43
+          }
+        },
+        "2024": {
+          "Brazil": {
+            "usd_bn": 36.46,
+            "weight_mmt": 74.65
+          },
+          "USA": {
+            "usd_bn": 12.04,
+            "weight_mmt": 22.13
+          }
+        },
+        "2022": {
+          "Brazil": {
+            "usd_bn": 37.32,
+            "weight_mmt": 54.39
+          },
+          "USA": {
+            "usd_bn": 19.11,
+            "weight_mmt": 29.53
+          }
+        },
+        "2021": {
+          "Brazil": {
+            "usd_bn": 33.09,
+            "weight_mmt": 58.06
+          },
+          "USA": {
+            "usd_bn": 16.56,
+            "weight_mmt": 31.62
+          }
+        }
+      },
+      "us_crude_exports_2024_hs2709": {
+        "top5_europe_usd_bn": 46.03,
+        "top5_europe_mmt": 93.43,
+        "top4_asia_usd_bn": 27.12,
+        "top4_asia_mmt": 54.78,
+        "europe_vs_asia_ratio": 1.7
+      },
+      "china_copper_concentrate_imports_hs2603": {
+        "2023": {
+          "Chile": {
+            "usd_bn": 18.6,
+            "weight_mmt": 8.43
+          },
+          "Peru": {
+            "usd_bn": 15.98,
+            "weight_mmt": 7.25
+          }
+        },
+        "2024": {
+          "Chile": {
+            "usd_bn": 21.29,
+            "weight_mmt": 9.21
+          },
+          "Peru": {
+            "usd_bn": 17.09,
+            "weight_mmt": 6.98
+          }
+        }
+      },
+      "attribution": "UN Comtrade Database Bilateral HS-Code Flows"
+    }
+  },
+  "maritime_north_sea_chokepoints": {
+    "attribution": "BarentsWatch / Norwegian Coastal Administration Live + Historic AIS (NLOD)",
+    "window_days": 7,
+    "live_tankers_total": 132,
+    "live_tankers_anchored_pct": 34.8,
+    "total_chokepoint_vessel_transits_window": 817,
+    "busiest_chokepoint": "Skagerrak_Crude_Strait",
+    "chokepoint_ranking": [
+      {
+        "chokepoint": "Skagerrak_Crude_Strait",
+        "unique_vessels": 200,
+        "daily_rate": 28.6
+      },
+      {
+        "chokepoint": "Karsto_NGL_Gas_Hub",
+        "unique_vessels": 183,
+        "daily_rate": 26.1
+      },
+      {
+        "chokepoint": "Sture_Crude_Terminal",
+        "unique_vessels": 182,
+        "daily_rate": 26.0
+      },
+      {
+        "chokepoint": "Mongstad_Crude_Terminal",
+        "unique_vessels": 155,
+        "daily_rate": 22.1
+      },
+      {
+        "chokepoint": "Melkoya_Arctic_LNG",
+        "unique_vessels": 97,
+        "daily_rate": 13.9
+      }
+    ],
+    "melkoya_arctic_lng_transits": 97
+  },
+  "macro_weather_and_grid_carbon": {
+    "noaa_cdo_5hub_weather": {
+      "hub_summaries": {
+        "Atlanta_ATL": {
+          "n_days": 81,
+          "latest_date": "2026-12-15",
+          "latest_tavg_f": 46.0,
+          "total_hdd65": 501.5,
+          "total_cdd65": 161.5,
+          "mean_tavg_f": 60.8
+        },
+        "Chicago_ORD": {
+          "n_days": 82,
+          "latest_date": "2026-12-16",
+          "latest_tavg_f": 26.5,
+          "total_hdd65": 1103.0,
+          "total_cdd65": 32.0,
+          "mean_tavg_f": 51.9
+        },
+        "Dallas_DFW": {
+          "n_days": 82,
+          "latest_date": "2026-12-16",
+          "latest_tavg_f": 53.0,
+          "total_hdd65": 393.5,
+          "total_cdd65": 394.0,
+          "mean_tavg_f": 65.0
+        },
+        "Houston_IAH": {
+          "n_days": 82,
+          "latest_date": "2026-12-16",
+          "latest_tavg_f": 50.0,
+          "total_hdd65": 248.0,
+          "total_cdd65": 544.5,
+          "mean_tavg_f": 68.6
+        },
+        "NYC_JFK": {
+          "n_days": 82,
+          "latest_date": "2026-12-16",
+          "latest_tavg_f": 46.5,
+          "total_hdd65": 839.5,
+          "total_cdd65": 26.5,
+          "mean_tavg_f": 55.1
+        }
+      },
+      "weighted_degree_days": {
+        "n_days": 82,
+        "window_start": "2026-09-26",
+        "window_end": "2026-12-16",
+        "gas_weighted_hdd65_total": 777.3,
+        "gas_weighted_hdd65_mean_daily": 9.48,
+        "gas_weighted_hdd65_latest": 21.72,
+        "power_weighted_cdd65_total": 338.9,
+        "power_weighted_cdd65_mean_daily": 4.13,
+        "power_weighted_cdd65_latest": 0.0,
+        "hub_weights_gas_hdd": {
+          "Chicago_ORD": 0.35,
+          "NYC_JFK": 0.3,
+          "Atlanta_ATL": 0.15,
+          "Dallas_DFW": 0.1,
+          "Houston_IAH": 0.1
+        },
+        "hub_weights_power_cdd": {
+          "Houston_IAH": 0.35,
+          "Dallas_DFW": 0.3,
+          "Atlanta_ATL": 0.15,
+          "NYC_JFK": 0.1,
+          "Chicago_ORD": 0.1
+        }
+      },
+      "attribution": "NOAA National Centers for Environmental Information (NCEI CDO GHCND)"
+    },
+    "fred_macro_regime": {
+      "n_rows": 2791,
+      "usd_regime": "Strong_USD_Headwind",
+      "inflation_regime": "Anchored_Breakeven",
+      "curve_regime": "Positive_Slope_2s10s",
+      "credit_regime": "Benign_Credit_Spread",
+      "latest_values": {
+        "usd_broad_index": 125.88,
+        "breakeven_10y_pct": 2.17,
+        "yield_curve_2s10s_pct": 0.19,
+        "hy_credit_oas_pct": 3.55
+      },
+      "attribution": "Federal Reserve Bank of St. Louis (FRED API)"
+    },
+    "grid_carbon_analytics": {
+      "academic_electricity_maps_calibration": {
+        "license": "academic_research_only_no_commercial_use_no_redistribution",
+        "attribution": "Electricity Maps (Academic License)",
+        "bess_and_ccgt_carbon_metrics": {
+          "DE": {
+            "mean_24h_gco2_kwh": 213.0,
+            "diurnal_spread_gco2_kwh": 73.0,
+            "est_bess_4h_annual_abated_tco2": 6928.0,
+            "implied_eua_carbon_value_usd_kw_yr": 4.99,
+            "grid_minus_ccgt_tco2_mwh": -0.157
+          },
+          "FR": {
+            "mean_24h_gco2_kwh": 21.5,
+            "diurnal_spread_gco2_kwh": 8.0,
+            "est_bess_4h_annual_abated_tco2": 759.0,
+            "implied_eua_carbon_value_usd_kw_yr": 0.55,
+            "grid_minus_ccgt_tco2_mwh": -0.348
+          },
+          "NL": {
+            "mean_24h_gco2_kwh": 121.1,
+            "diurnal_spread_gco2_kwh": 77.0,
+            "est_bess_4h_annual_abated_tco2": 7307.0,
+            "implied_eua_carbon_value_usd_kw_yr": 5.26,
+            "grid_minus_ccgt_tco2_mwh": -0.249
+          },
+          "GB": {
+            "mean_24h_gco2_kwh": 71.8,
+            "diurnal_spread_gco2_kwh": 46.0,
+            "est_bess_4h_annual_abated_tco2": 4365.0,
+            "implied_eua_carbon_value_usd_kw_yr": 3.14,
+            "grid_minus_ccgt_tco2_mwh": -0.298
+          },
+          "US-TEX-ERCO": {
+            "mean_24h_gco2_kwh": 286.9,
+            "diurnal_spread_gco2_kwh": 231.0,
+            "est_bess_4h_annual_abated_tco2": 21922.0,
+            "implied_eua_carbon_value_usd_kw_yr": 15.78,
+            "grid_minus_ccgt_tco2_mwh": -0.083
+          },
+          "US-CAL-CISO": {
+            "mean_24h_gco2_kwh": 234.2,
+            "diurnal_spread_gco2_kwh": 226.0,
+            "est_bess_4h_annual_abated_tco2": 21447.0,
+            "implied_eua_carbon_value_usd_kw_yr": 15.44,
+            "grid_minus_ccgt_tco2_mwh": -0.136
+          },
+          "US-MIDA-PJM": {
+            "mean_24h_gco2_kwh": 395.3,
+            "diurnal_spread_gco2_kwh": 79.0,
+            "est_bess_4h_annual_abated_tco2": 7497.0,
+            "implied_eua_carbon_value_usd_kw_yr": 5.4,
+            "grid_minus_ccgt_tco2_mwh": 0.025
+          }
+        }
+      },
+      "commercial_safe_global_grid_telemetry": {
+        "uk_neso": {
+          "from_utc": "2026-12-27T15:00Z",
+          "to_utc": "2026-12-27T15:30Z",
+          "actual_gco2_kwh": 58,
+          "forecast_gco2_kwh": 32,
+          "index_label": "low",
+          "renewable_share_pct": 72.2,
+          "carbon_free_share_pct": 88.6,
+          "generation_mix_pct": {
+            "biomass": 1.2,
+            "coal": 0.0,
+            "imports": 4.4,
+            "gas": 7.0,
+            "nuclear": 16.4,
+            "other": 0.0,
+            "hydro": 0.0,
+            "solar": 0.7,
+            "wind": 70.3
+          },
+          "attribution": "National Energy System Operator (UK NESO Carbon Intensity API, CC BY 4.0)"
+        },
+        "fraunhofer_eu_ren_share": {
+          "DE": {
+            "latest_date": "25.12.2026",
+            "latest_ren_share_pct": 53.4,
+            "trailing_30d_mean_pct": 48.0,
+            "trailing_30d_min_pct": 16.2
+          },
+          "FR": {
+            "latest_date": "26.12.2026",
+            "latest_ren_share_pct": 28.1,
+            "trailing_30d_mean_pct": 24.6,
+            "trailing_30d_min_pct": 14.6
+          },
+          "NL": {
+            "latest_date": "26.12.2026",
+            "latest_ren_share_pct": 59.1,
+            "trailing_30d_mean_pct": 34.8,
+            "trailing_30d_min_pct": 4.3
+          },
+          "ES": {
+            "latest_date": "26.12.2026",
+            "latest_ren_share_pct": 58.6,
+            "trailing_30d_mean_pct": 51.5,
+            "trailing_30d_min_pct": 32.5
+          },
+          "NO": {
+            "latest_date": "26.12.2026",
+            "latest_ren_share_pct": 66.8,
+            "trailing_30d_mean_pct": 95.5,
+            "trailing_30d_min_pct": 66.8
+          }
+        },
+        "us_eia930_carbon": {
+          "ERCO": {
+            "period_utc": "2026-12-27T05",
+            "total_gen_mwh": 50057.0,
+            "carbon_intensity_gco2_kwh": 232.7,
+            "renewable_share_pct": 46.1,
+            "carbon_free_share_pct": 56.3,
+            "fuel_mix_pct": {
+              "WND": 45.9,
+              "NG": 32.9,
+              "NUC": 10.2,
+              "COL": 10.2,
+              "BAT": 0.6,
+              "WAT": 0.2,
+              "OTH": 0.0
+            }
+          },
+          "CISO": {
+            "period_utc": "2026-12-27T07",
+            "total_gen_mwh": 18164.0,
+            "carbon_intensity_gco2_kwh": 264.7,
+            "renewable_share_pct": 19.9,
+            "carbon_free_share_pct": 32.1,
+            "fuel_mix_pct": {
+              "NG": 45.0,
+              "OTH": 22.9,
+              "NUC": 12.3,
+              "WAT": 12.2,
+              "WND": 3.9,
+              "GEO": 3.7,
+              "COL": 0.0
+            }
+          },
+          "PJM": {
+            "period_utc": "2026-12-27T04",
+            "total_gen_mwh": 101828.0,
+            "carbon_intensity_gco2_kwh": 289.1,
+            "renewable_share_pct": 12.5,
+            "carbon_free_share_pct": 43.8,
+            "fuel_mix_pct": {
+              "NG": 42.1,
+              "NUC": 31.3,
+              "COL": 10.9,
+              "WND": 10.5,
+              "OTH": 3.0,
+              "WAT": 2.0,
+              "OIL": 0.2,
+              "SUN": 0.0
+            }
+          }
+        },
+        "licenses": [
+          "UK NESO Carbon Intensity API (CC BY 4.0)",
+          "Fraunhofer ISE Energy-Charts Public Generation/Ren Share (CC BY 4.0)",
+          "US EIA-930 Hourly Electric Grid Monitor (Federal Public Domain)"
+        ]
+      },
+      "commercial_vs_academic_parity_checks": {
+        "GB_vs_UK_NESO": {
+          "commercial_safe_gco2_kwh": 58.0,
+          "academic_em_gco2_kwh": 105.0,
+          "delta_gco2_kwh": -47.0,
+          "commercial_source": "UK NESO Carbon Intensity API (CC BY 4.0)"
+        },
+        "ERCO_vs_EIA930": {
+          "commercial_safe_gco2_kwh": 232.7,
+          "academic_em_gco2_kwh": 314.0,
+          "delta_gco2_kwh": -81.3,
+          "commercial_source": "US EIA-930 Hourly Fuel Mix + EPA/IPCC Factors (Public Domain)"
+        },
+        "CISO_vs_EIA930": {
+          "commercial_safe_gco2_kwh": 264.7,
+          "academic_em_gco2_kwh": 212.0,
+          "delta_gco2_kwh": 52.7,
+          "commercial_source": "US EIA-930 Hourly Fuel Mix + EPA/IPCC Factors (Public Domain)"
+        },
+        "PJM_vs_EIA930": {
+          "commercial_safe_gco2_kwh": 289.1,
+          "academic_em_gco2_kwh": 399.0,
+          "delta_gco2_kwh": -109.9,
+          "commercial_source": "US EIA-930 Hourly Fuel Mix + EPA/IPCC Factors (Public Domain)"
+        }
+      }
+    },
+    "alpha_vantage_spot_fx_backup": {
+      "attribution": "Alpha Vantage Spot & FX API",
+      "wti_daily_usd_bbl": {
+        "date": "2026-12-22",
+        "value": 86.64,
+        "n_obs": 9571
+      },
+      "henry_hub_daily_usd_mmbtu": {
+        "date": "2026-12-22",
+        "value": 2.7,
+        "n_obs": 5756
+      },
+      "eur_usd_fx": {
+        "rate": 1.0704,
+        "last_refreshed": "2026-12-27 15:41:25"
+      }
+    }
+  },
+  "ecmwf_copernicus_era5": {
+    "ok": true,
+    "client_package": "ecmwf-datastores-client",
+    "authenticated_user_id": 662297,
+    "collection_id": "reanalysis-era5-single-levels",
+    "collection_title": "ERA5 hourly data on single levels from 1940 to present",
+    "collection_published": "2018-06-14 00:00:00+00:00",
+    "hubs_configured": [
+      "North_Sea_Germany",
+      "ERCOT_West_Houston",
+      "PJM_MidAtlantic",
+      "CAISO_Solar_Belt",
+      "US_Midwest_Gas_Ag"
+    ],
+    "attribution": "Copernicus Climate Change Service (C3S) / ECMWF ERA5"
+  },
+  "figures": [
+    "fig_21_multi_iso_coopt_and_eu_countries.png",
+    "fig_22_agri_bilateral_noaa_chokepoints_carbon.png"
+  ]
+}

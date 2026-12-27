@@ -38,6 +38,22 @@ ENTSOE_ZONES: dict[str, str] = {
     "ES": "10YES-REE------0",
 }
 
+# Official ENTSO-E Production / Generation Type (MktPSRType) codes
+ENTSOE_PSR_TYPES: dict[str, str] = {
+    "B01": "biomass",
+    "B02": "lignite",
+    "B04": "fossil_gas",
+    "B05": "hard_coal",
+    "B06": "fossil_oil",
+    "B10": "hydro_pumped",
+    "B11": "hydro_ror",
+    "B12": "hydro_reservoir",
+    "B14": "nuclear",
+    "B16": "solar",
+    "B18": "wind_offshore",
+    "B19": "wind_onshore",
+}
+
 
 @dataclass(frozen=True)
 class EuropeAPIStatus:
@@ -176,6 +192,173 @@ def fetch_entsoe_day_ahead_prices(
     resp = requests.get(ENTSOE_ENDPOINT, params=params, timeout=timeout)
     resp.raise_for_status()
     return parse_entsoe_da_prices_xml(resp.text, zone.upper())
+
+
+def _parse_entsoe_quantity_series(xml_text: str) -> list[dict[str, Any]]:
+    """Shared XML parser for ENTSO-E GL_MarketDocument quantity series (A75, A69, A11)."""
+    root = ET.fromstring(xml_text)
+    ns = {"ns": root.tag.split("}")[0].lstrip("{")} if "}" in root.tag else {}
+    prefix = "ns:" if ns else ""
+    rows: list[dict[str, Any]] = []
+    for ts in root.findall(f".//{prefix}TimeSeries", ns):
+        psr_el = ts.find(f"{prefix}MktPSRType/{prefix}psrType", ns)
+        psr_code = psr_el.text.strip() if (psr_el is not None and psr_el.text) else "TOTAL"
+        for period in ts.findall(f"{prefix}Period", ns):
+            start_el = period.find(f"{prefix}timeInterval/{prefix}start", ns)
+            res_el = period.find(f"{prefix}resolution", ns)
+            if start_el is None or start_el.text is None:
+                continue
+            start_ts = pd.to_datetime(start_el.text, utc=True)
+            step_mins = 15 if (res_el is not None and res_el.text == "PT15M") else 60
+            for pt in period.findall(f"{prefix}Point", ns):
+                pos_el = pt.find(f"{prefix}position", ns)
+                qty_el = pt.find(f"{prefix}quantity", ns)
+                if pos_el is None or qty_el is None or pos_el.text is None or qty_el.text is None:
+                    continue
+                rows.append(
+                    {
+                        "timestamp_utc": start_ts + pd.Timedelta(minutes=step_mins * (int(pos_el.text) - 1)),
+                        "psr_code": psr_code,
+                        "quantity_mw": float(qty_el.text),
+                    }
+                )
+    return rows
+
+
+def parse_entsoe_generation_xml(xml_text: str, zone: str) -> pd.DataFrame:
+    """Parse ENTSO-E A75 Actual Generation per Type XML into hourly MW columns by fuel."""
+    rows = _parse_entsoe_quantity_series(xml_text)
+    if not rows:
+        return pd.DataFrame(columns=["timestamp_utc", "zone", "total_mw", "wind_solar_mw"])
+    raw = pd.DataFrame(rows)
+    raw["timestamp_utc"] = raw["timestamp_utc"].dt.floor("h")
+    raw["fuel"] = raw["psr_code"].map(lambda c: ENTSOE_PSR_TYPES.get(c, c.lower()))
+    piv = raw.pivot_table(index="timestamp_utc", columns="fuel", values="quantity_mw", aggfunc="mean").fillna(0.0)
+    piv["total_mw"] = piv.sum(axis=1)
+    ren_cols = [c for c in ("solar", "wind_offshore", "wind_onshore") if c in piv.columns]
+    piv["wind_solar_mw"] = piv[ren_cols].sum(axis=1) if ren_cols else 0.0
+    piv["zone"] = zone.upper()
+    return piv.reset_index().sort_values("timestamp_utc").reset_index(drop=True)
+
+
+def parse_entsoe_wind_solar_forecast_xml(xml_text: str, zone: str) -> pd.DataFrame:
+    """Parse ENTSO-E A69 Day-Ahead Wind & Solar Forecast XML into hourly MW columns."""
+    rows = _parse_entsoe_quantity_series(xml_text)
+    if not rows:
+        return pd.DataFrame(columns=["timestamp_utc", "zone", "solar_fcst_mw", "wind_fcst_mw", "total_ren_fcst_mw"])
+    raw = pd.DataFrame(rows)
+    raw["timestamp_utc"] = raw["timestamp_utc"].dt.floor("h")
+    raw["fuel"] = raw["psr_code"].map(lambda c: ENTSOE_PSR_TYPES.get(c, c.lower()))
+    piv = raw.pivot_table(index="timestamp_utc", columns="fuel", values="quantity_mw", aggfunc="mean").fillna(0.0)
+    out = pd.DataFrame({"timestamp_utc": piv.index, "zone": zone.upper()})
+    out["solar_fcst_mw"] = piv["solar"].to_numpy() if "solar" in piv.columns else 0.0
+    w_off = piv["wind_offshore"].to_numpy() if "wind_offshore" in piv.columns else 0.0
+    w_on = piv["wind_onshore"].to_numpy() if "wind_onshore" in piv.columns else 0.0
+    out["wind_fcst_mw"] = w_off + w_on
+    out["total_ren_fcst_mw"] = out["solar_fcst_mw"] + out["wind_fcst_mw"]
+    return out.sort_values("timestamp_utc").reset_index(drop=True)
+
+
+def parse_entsoe_cross_border_flows_xml(xml_text: str, from_zone: str, to_zone: str) -> pd.DataFrame:
+    """Parse ENTSO-E A11 Physical Cross-Border Flows XML into hourly MW transfer DataFrame."""
+    rows = _parse_entsoe_quantity_series(xml_text)
+    if not rows:
+        return pd.DataFrame(columns=["timestamp_utc", "from_zone", "to_zone", "flow_mw"])
+    df = pd.DataFrame(rows)
+    df["timestamp_utc"] = df["timestamp_utc"].dt.floor("h")
+    out = df.groupby("timestamp_utc", as_index=False)["quantity_mw"].mean().rename(columns={"quantity_mw": "flow_mw"})
+    out["from_zone"] = from_zone.upper()
+    out["to_zone"] = to_zone.upper()
+    return out.sort_values("timestamp_utc").reset_index(drop=True)
+
+
+def fetch_entsoe_generation_by_fuel(
+    *,
+    zone: str = "DE_LU",
+    start_yyyymmdd: str = "20260101",
+    end_yyyymmdd: str = "20260108",
+    api_key: str | None = None,
+    timeout: int = 35,
+) -> pd.DataFrame:
+    """Fetch ENTSO-E A75 Actual Generation per Type (MW by fuel) for a European bidding zone."""
+    key = (api_key or os.getenv("ENTSOE_API_KEY", "")).strip()
+    if not key:
+        raise RuntimeError("ENTSOE_API_KEY not set.")
+    eic = ENTSOE_ZONES.get(zone.upper(), zone)
+    resp = requests.get(
+        ENTSOE_ENDPOINT,
+        params={
+            "securityToken": key,
+            "documentType": "A75",
+            "processType": "A16",
+            "in_Domain": eic,
+            "periodStart": f"{start_yyyymmdd}0000",
+            "periodEnd": f"{end_yyyymmdd}0000",
+        },
+        timeout=timeout,
+    )
+    resp.raise_for_status()
+    return parse_entsoe_generation_xml(resp.text, zone.upper())
+
+
+def fetch_entsoe_wind_solar_forecast(
+    *,
+    zone: str = "DE_LU",
+    start_yyyymmdd: str = "20260101",
+    end_yyyymmdd: str = "20260108",
+    api_key: str | None = None,
+    timeout: int = 35,
+) -> pd.DataFrame:
+    """Fetch ENTSO-E A69 Day-Ahead Wind & Solar Generation Forecasts (MW)."""
+    key = (api_key or os.getenv("ENTSOE_API_KEY", "")).strip()
+    if not key:
+        raise RuntimeError("ENTSOE_API_KEY not set.")
+    eic = ENTSOE_ZONES.get(zone.upper(), zone)
+    resp = requests.get(
+        ENTSOE_ENDPOINT,
+        params={
+            "securityToken": key,
+            "documentType": "A69",
+            "processType": "A01",
+            "in_Domain": eic,
+            "periodStart": f"{start_yyyymmdd}0000",
+            "periodEnd": f"{end_yyyymmdd}0000",
+        },
+        timeout=timeout,
+    )
+    resp.raise_for_status()
+    return parse_entsoe_wind_solar_forecast_xml(resp.text, zone.upper())
+
+
+def fetch_entsoe_cross_border_flows(
+    *,
+    from_zone: str = "FR",
+    to_zone: str = "DE_LU",
+    start_yyyymmdd: str = "20260101",
+    end_yyyymmdd: str = "20260108",
+    api_key: str | None = None,
+    timeout: int = 35,
+) -> pd.DataFrame:
+    """Fetch ENTSO-E A11 Physical Cross-Border Power Flows (MW) from ``from_zone`` -> ``to_zone``."""
+    key = (api_key or os.getenv("ENTSOE_API_KEY", "")).strip()
+    if not key:
+        raise RuntimeError("ENTSOE_API_KEY not set.")
+    in_eic = ENTSOE_ZONES.get(to_zone.upper(), to_zone)
+    out_eic = ENTSOE_ZONES.get(from_zone.upper(), from_zone)
+    resp = requests.get(
+        ENTSOE_ENDPOINT,
+        params={
+            "securityToken": key,
+            "documentType": "A11",
+            "in_Domain": in_eic,
+            "out_Domain": out_eic,
+            "periodStart": f"{start_yyyymmdd}0000",
+            "periodEnd": f"{end_yyyymmdd}0000",
+        },
+        timeout=timeout,
+    )
+    resp.raise_for_status()
+    return parse_entsoe_cross_border_flows_xml(resp.text, from_zone.upper(), to_zone.upper())
 
 
 def analyze_europe_gas_coal_switching(

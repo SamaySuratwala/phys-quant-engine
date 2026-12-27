@@ -336,11 +336,163 @@ def fit_institutional_schwartz_smith(
     return results
 
 
+def compute_roll_adjusted_excess_returns(piv: pd.DataFrame) -> pd.Series:
+    """Compute GSCI-style roll-adjusted excess returns from M1 & M2 continuous settlement columns.
+
+    On regular days uses M1 daily log return; on monthly contract roll dates (first business day
+    of month or detected M1->M2 splice) transitions seamlessly using M2 return to eliminate Yahoo
+    front-month roll-gap artifacts.
+    """
+    if 1 not in piv.columns or 2 not in piv.columns:
+        raise ValueError("Pivot must contain tenor_rank 1 and 2 for roll-adjusted excess returns.")
+    df = piv[[1, 2]].dropna().sort_index()
+    idx = pd.to_datetime(df.index)
+    m1 = df[1].to_numpy(dtype=float)
+    m2 = df[2].to_numpy(dtype=float)
+    ret = np.zeros(len(df), dtype=float)
+    is_roll_day = np.zeros(len(df), dtype=bool)
+    months = idx.month.to_numpy()
+    is_roll_day[1:] = months[1:] != months[:-1]
+    for t in range(1, len(df)):
+        if m1[t] <= 0 or m1[t - 1] <= 0 or m2[t] <= 0 or m2[t - 1] <= 0:
+            continue
+        # On roll date, measure return along the incoming contract (M1_t / M2_{t-1} - 1)
+        if is_roll_day[t]:
+            ret[t] = (m1[t] / m2[t - 1]) - 1.0
+        else:
+            ret[t] = (m1[t] / m1[t - 1]) - 1.0
+    return pd.Series(ret, index=idx, name="roll_adj_excess_return")
+
+
+def compute_curve_pca_and_samuelson(piv: pd.DataFrame) -> dict[str, Any]:
+    """Extract Level/Slope/Curvature PCA variance shares and Samuelson volatility term decay."""
+    tenors = sorted(int(c) for c in piv.columns if piv[c].notna().mean() >= 0.60 and int(c) <= 24)
+    if len(tenors) < 3:
+        return {"n_tenors": len(tenors)}
+    sub = piv[tenors].dropna()
+    sub = sub[(sub > 0.0).all(axis=1)]
+    if len(sub) < 30:
+        return {"n_tenors": len(tenors), "n_days": int(len(sub))}
+    dlog = np.log(sub).diff().dropna().to_numpy(dtype=float)
+    # Annualized volatility by tenor (Samuelson effect: vol decays as maturity increases)
+    ann_vols = np.std(dlog, axis=0, ddof=1) * np.sqrt(252.0)
+    vol_by_tenor = {f"M{k}": round(float(v), 4) for k, v in zip(tenors, ann_vols, strict=True)}
+    samuelson_ratio_m12_over_m1 = round(float(ann_vols[-1] / max(ann_vols[0], 1e-6)), 3)
+
+    # PCA on standardized covariance of daily log curve shifts
+    dlog_c = dlog - dlog.mean(axis=0, keepdims=True)
+    cov = np.cov(dlog_c, rowvar=False)
+    eigvals = np.sort(np.maximum(np.linalg.eigvalsh(cov), 0.0))[::-1]
+    tot = float(np.sum(eigvals))
+    shares = eigvals / max(tot, 1e-12)
+    return {
+        "n_days": int(len(dlog)),
+        "tenors_months": tenors,
+        "pca_explained_variance_pct": {
+            "PC1_Level": round(100.0 * float(shares[0]), 2),
+            "PC2_Slope": round(100.0 * float(shares[1]), 2) if len(shares) > 1 else 0.0,
+            "PC3_Curvature": round(100.0 * float(shares[2]), 2) if len(shares) > 2 else 0.0,
+            "Top3_Cumulative": round(100.0 * float(np.sum(shares[:3])), 2),
+        },
+        "samuelson_annualized_vol_by_tenor": vol_by_tenor,
+        "samuelson_back_to_front_vol_ratio": samuelson_ratio_m12_over_m1,
+    }
+
+
+def backtest_institutional_curves_df(
+    df: pd.DataFrame,
+    *,
+    commodities: list[str] | None = None,
+) -> dict[str, Any]:
+    """Run full institutional multi-tenor curve analytics (roll-adj return, carry, Widowmaker, PCA, Samuelson)."""
+    target_cmds = [c.upper() for c in commodities] if commodities else sorted(df["commodity"].unique())
+    report: dict[str, Any] = {"commodities": {}}
+
+    for cmd in target_cmds:
+        sub = df[(df["commodity"] == cmd) & (df["settle"] > 0.0)].copy()
+        if sub.empty:
+            continue
+        piv = sub.pivot_table(index="trade_date", columns="tenor_rank", values="settle", aggfunc="last").sort_index()
+        if 1 not in piv.columns or 2 not in piv.columns or len(piv) < 30:
+            continue
+
+        exc_ret = compute_roll_adjusted_excess_returns(piv)
+        ann_ret = float(exc_ret.mean() * 252.0)
+        ann_vol = float(exc_ret.std(ddof=1) * np.sqrt(252.0))
+        sharpe = ann_ret / max(ann_vol, 1e-6)
+
+        # Annualized calendar-spread carry: M1/M2 (x12), M1/M6 (x12/5), M1/M12 (x12/11)
+        carry_stats: dict[str, Any] = {}
+        for k, mult in ((2, 12.0), (6, 12.0 / 5.0), (12, 12.0 / 11.0)):
+            if k in piv.columns:
+                pair = piv[[1, k]].dropna()
+                if not pair.empty:
+                    cy = mult * np.log(pair[1] / pair[k])
+                    carry_stats[f"M1_M{k}"] = {
+                        "mean_ann_roll_yield_pct": round(100.0 * float(cy.mean()), 2),
+                        "backwardation_share_pct": round(100.0 * float((pair[1] > pair[k]).mean()), 1),
+                        "latest_spread": round(float(pair[1].iloc[-1] - pair[k].iloc[-1]), 3),
+                    }
+
+        # Natural Gas H/J (March vs April) Widowmaker spread proxy using winter->spring months
+        widowmaker: dict[str, Any] | None = None
+        if cmd in {"NG", "TTF"} and 2 in piv.columns and 3 in piv.columns:
+            idx_dt = pd.to_datetime(piv.index)
+            # In Jan/Feb, M2-M3 approximates March-April (H/J) end-of-winter withdrawal cliff!
+            win = piv.loc[idx_dt.month.isin([1, 2]), [2, 3]].dropna()
+            if not win.empty:
+                sp_hj = win[2] - win[3]
+                widowmaker = {
+                    "n_winter_obs": int(len(sp_hj)),
+                    "mean_hj_spread": round(float(sp_hj.mean()), 3),
+                    "max_hj_blowout": round(float(sp_hj.max()), 3),
+                    "p95_hj_spread": round(float(sp_hj.quantile(0.95)), 3),
+                }
+
+        pca_sam = compute_curve_pca_and_samuelson(piv)
+        latest_curve = {
+            f"M{int(c)}": round(float(piv[c].dropna().iloc[-1]), 3)
+            for c in sorted(int(x) for x in piv.columns if int(x) <= 24)
+            if piv[c].notna().any()
+        }
+
+        report["commodities"][cmd] = {
+            "n_days": int(len(piv)),
+            "roll_adjusted_excess_return": {
+                "ann_return_pct": round(100.0 * ann_ret, 2),
+                "ann_vol_pct": round(100.0 * ann_vol, 2),
+                "sharpe": round(sharpe, 3),
+            },
+            "calendar_carry": carry_stats,
+            "widowmaker_hj_spread": widowmaker,
+            "curve_pca_and_samuelson": pca_sam,
+            "latest_forward_curve_m1_m24": latest_curve,
+        }
+    return report
+
+
+def run_backtest_curves_from_institutional_drop(*, commodities: list[str] | None = None) -> dict[str, Any]:
+    """Load local institutional M1..M36 curve drop and run full curve backtest + PCA + Widowmaker."""
+    df = load_institutional_source("lseg_curves")
+    if df is None:
+        df = load_institutional_source("bloomberg_curves")
+    if df is None or df.empty:
+        raise FileNotFoundError(
+            f"No institutional curve Parquet/CSV found under {get_institutional_dir() / 'lseg'}."
+        )
+    res = backtest_institutional_curves_df(df, commodities=commodities)
+    out_path = Paths().reports / "institutional_curves_backtest.json"
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(json.dumps(res, indent=2), encoding="utf-8")
+    print(f"[Curves Backtest] Analyzed {len(res['commodities'])} institutional curves -> {out_path}")
+    return res
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="UNC LSEG / Datastream M1-M36 Curve Puller & Kalman-MLE Runner")
     parser.add_argument(
         "--mode",
-        choices=["lseg", "datastream", "convert-csv", "fit-curves", "list-universe"],
+        choices=["lseg", "datastream", "convert-csv", "fit-curves", "backtest-curves", "list-universe"],
         default="list-universe",
     )
     parser.add_argument("--commodities", nargs="+", default=list(LSEG_COMMODITY_UNIVERSE.keys()))
@@ -374,6 +526,9 @@ def main() -> int:
         return 0
     if args.mode == "fit-curves":
         fit_institutional_schwartz_smith(tier=args.tier)
+        return 0
+    if args.mode == "backtest-curves":
+        run_backtest_curves_from_institutional_drop()
         return 0
     return 0
 

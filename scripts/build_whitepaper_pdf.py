@@ -1,4 +1,4 @@
-"""Compile an 8-page vector-text Executive Whitepaper PDF (Gen 4 Global Physical Edition) via Matplotlib."""
+"""Compile a 10-page vector-text Executive Whitepaper PDF (Gen 4.3 Full 14-API Edition) via Matplotlib."""
 
 from __future__ import annotations
 
@@ -27,6 +27,7 @@ def _add_cover_and_summary(
     g3: dict | None,
     g4: dict | None,
     g42: dict | None = None,
+    g43: dict | None = None,
 ) -> None:
     fig = plt.figure(figsize=(8.5, 11.0))
     fig.patch.set_facecolor("white")
@@ -120,7 +121,24 @@ def _add_cover_and_summary(
             (f"  (Blending Alpha +USD {rf['mean_blending_alpha_usd_bbl']:.2f}/bbl = USD {rf['annual_blending_alpha_250kbpd_musd']:.1f}M/yr; WCS avg {rf['mean_slate_share_pct']['WCS_Heavy_Sour']:.1f}%, Sulfur shadow USD {rf['mean_sulfur_shadow_usd_pct']:.2f}/%S-bbl).", False, "#1E293B", 8.2),
             (f"- 100 MW / 400 MWh BESS LP ({bs_src}): CISO USD {bs['CISO']['bess_4h']['revenue_usd_per_kw_yr']:.1f}/kW-yr, ERCO USD {bs['ERCO']['bess_4h']['revenue_usd_per_kw_yr']:.1f}, PJM USD {bs['PJM']['bess_4h']['revenue_usd_per_kw_yr']:.1f}.", False, "#0E7C7B", 8.2),
         ]
-        if g42:
+        if g43:
+            mi = g43.get("multi_iso_bess_coopt") or {}
+            er = mi.get("ERCO") or {}
+            ci = mi.get("CISO") or {}
+            pj = mi.get("PJM") or {}
+            cr = (g43.get("global_ags_crush_and_bilateral_trade") or {}).get("cbot_soybean_board_crush") or {}
+            eu_c = (g43.get("eu_gas_country_and_facility_storage") or {}).get("countries") or {}
+            de_f = (eu_c.get("DE") or {}).get("full_pct", 0.0)
+            nl_f = (eu_c.get("NL") or {}).get("full_pct", 0.0)
+            lines.append((
+                f"- Gen 4.3 Full 14-API Stack: 3-ISO BESS DA+AS Co-Opt ERCO USD {er.get('coopt_da_plus_as_usd_per_kw_yr',0):.1f} ({er.get('rt_total_intervals',0):,} RT15m), CISO USD {ci.get('coopt_da_plus_as_usd_per_kw_yr',0):.1f}, PJM USD {pj.get('coopt_da_plus_as_usd_per_kw_yr',0):.1f}/kW-yr;",
+                False, "#0E7C7B", 7.8,
+            ))
+            lines.append((
+                f"  CBOT Board Crush USD {cr.get('latest_crush_usd_bu',0):.2f}/bu (5Y mean USD {cr.get('mean_crush_usd_bu',0):.2f}); GIE DE {de_f:.1f}% / NL {nl_f:.1f}%; ECMWF ERA5, NOAA 5-Hub, USDA FAS/NASS & Comtrade Bilateral live.",
+                False, "#1E293B", 7.8,
+            ))
+        elif g42:
             eu42 = g42.get("eu_gas_storage_convexity") or {}
             co42 = g42.get("ercot_bess_da_rt_as_coopt") or {}
             ai42 = g42.get("maritime_north_sea_ais") or {}
@@ -156,7 +174,7 @@ def _add_cover_and_summary(
             ("- Air-Gapped WRDS (3.26M rows, 0 Git leaks): TAQM UNG ~21x EIA burst; OptionMetrics USO VRP t=-4.14; Compustat Refining 4.9% margin.", False, "#1E293B", 8.2),
             ("- Turnkey Adapters Ready: UNC Longleaf #526858 (128G Slurm), LSEG/Datastream M1-M36 puller, GIE AGSI+ EU gas & ENTSO-E power APIs.", False, "#1E293B", 8.2),
             ("", False, "#1E293B", 4.0),
-            ("PAGES: P2 Fundamentals | P3 Storage/Crack | P4 Systematic | P5 Kuramoto/Power | P6 Hedging | P7 CCGT & LNG | P8 Refinery & BESS | P9 EU Gas, RT+AS, Ags & AIS", True, "#0E7C7B", 7.6),
+            ("PAGES: P2 Fund. | P3 Storage/Crack | P4 Systematic | P5 Kuramoto | P6 Hedge | P7 CCGT/LNG | P8 Ref/BESS | P9 Gen4.2 | P10 Gen4.3 14-API Stack", True, "#0E7C7B", 7.4),
         ]
 
     y = 0.822
@@ -197,14 +215,16 @@ def main() -> None:
     g3_path = p.reports / "gen3_summary.json"
     g4_path = p.reports / "gen4_summary.json"
     g42_path = p.reports / "gen4_2_summary.json"
+    g43_path = p.reports / "gen4_3_summary.json"
     g2 = json.loads(g2_path.read_text(encoding="utf-8")) if g2_path.exists() else None
     g3 = json.loads(g3_path.read_text(encoding="utf-8")) if g3_path.exists() else None
     g4 = json.loads(g4_path.read_text(encoding="utf-8")) if g4_path.exists() else None
     g42 = json.loads(g42_path.read_text(encoding="utf-8")) if g42_path.exists() else None
+    g43 = json.loads(g43_path.read_text(encoding="utf-8")) if g43_path.exists() else None
     out_pdf = p.reports / "PhysQuant_Executive_Whitepaper.pdf"
 
     with PdfPages(out_pdf) as pdf:
-        _add_cover_and_summary(pdf, s12, s34, g2, g3, g4, g42)
+        _add_cover_and_summary(pdf, s12, s34, g2, g3, g4, g42, g43)
         _add_figure_pair_page(
             pdf,
             "Stage 1B & 2: Physical Fundamentals and Mondrian Conformal Nowcasting",
@@ -256,7 +276,14 @@ def main() -> None:
                 p.figures / "fig_19_eu_gas_storage_and_lng_regime.png",
                 p.figures / "fig_20_bess_coopt_agri_maritime.png",
             )
-    print(f"Compiled 9-page Gen 4.2 PDF whitepaper -> {out_pdf} ({out_pdf.stat().st_size:,} bytes)")
+        if g43 and (p.figures / "fig_21_multi_iso_coopt_and_eu_countries.png").exists():
+            _add_figure_pair_page(
+                pdf,
+                "Gen 4.3: 3-ISO BESS Co-Opt, EU Country Gas, CBOT Crush, Bilateral Trade & Grid Carbon",
+                p.figures / "fig_21_multi_iso_coopt_and_eu_countries.png",
+                p.figures / "fig_22_agri_bilateral_noaa_chokepoints_carbon.png",
+            )
+    print(f"Compiled 10-page Gen 4.3 PDF whitepaper -> {out_pdf} ({out_pdf.stat().st_size:,} bytes)")
 
 
 if __name__ == "__main__":

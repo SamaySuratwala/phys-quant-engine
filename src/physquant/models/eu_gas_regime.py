@@ -209,3 +209,51 @@ def analyze_eu_gas_storage_convexity(
             "regas_utilization_pct": round(100.0 * so / dtrs, 1) if dtrs > 0 else None,
         }
     return banded, summary
+
+
+def analyze_eu_country_and_facility_storage(
+    country_frames: dict[str, pd.DataFrame],
+    facility_snapshot: dict[str, Any] | None = None,
+    iip_all_outages: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Summarize DE/NL/FR/IT country storage anomalies, Salt vs Depleted deliverability, and REMIT outages."""
+    countries_out: dict[str, Any] = {}
+    for cc, df in country_frames.items():
+        if df is None or df.empty:
+            continue
+        banded = compute_causal_seasonal_storage_band(df)
+        last = banded.iloc[-1]
+        countries_out[cc.upper()] = {
+            "daily_rows": int(len(banded)),
+            "gas_day": str(pd.to_datetime(last["gas_day"]).date()),
+            "full_pct": round(float(last["full_pct"]), 2),
+            "gas_in_storage_twh": round(float(last["gas_in_storage_twh"]), 2),
+            "working_gas_vol_twh": round(float(last["working_gas_vol_twh"]), 2)
+            if pd.notna(last.get("working_gas_vol_twh"))
+            else None,
+            "seasonal_5y_median_pct": round(float(last["seasonal_median_pct"]), 2)
+            if pd.notna(last.get("seasonal_median_pct"))
+            else None,
+            "anomaly_vs_5y_pct": round(float(last["storage_anomaly_pct"]), 2)
+            if pd.notna(last.get("storage_anomaly_pct"))
+            else None,
+            "net_flow_gwh_d": round(float(last["net_flow_gwh_d"]), 1),
+        }
+
+    deliverability_ratio = None
+    if facility_snapshot and "facility_groups" in facility_snapshot:
+        fg = facility_snapshot["facility_groups"]
+        salt = fg.get("Salt_Cavern_FastCycle") or {}
+        depl = fg.get("Depleted_Aquifer_Seasonal") or {}
+        s_days = float(salt.get("days_to_empty_at_peak") or 0.0)
+        d_days = float(depl.get("days_to_empty_at_peak") or 0.0)
+        if s_days > 0 and d_days > 0:
+            deliverability_ratio = round(d_days / s_days, 2)
+
+    return {
+        "attribution": "Gas Infrastructure Europe (GIE AGSI+ Country & Facility Transparency + IIP REMIT)",
+        "countries": countries_out,
+        "facility_type_split": facility_snapshot or {},
+        "salt_vs_depleted_speed_multiple": deliverability_ratio,
+        "remit_historical_outages": iip_all_outages or {},
+    }

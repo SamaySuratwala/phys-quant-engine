@@ -555,3 +555,229 @@ def fetch_iso_lmp_gridstatus(
         client = gridstatus.PJM()
         return client.get_lmp(date=start_date, end=end_date, market="DAY_AHEAD_HOURLY", locations=[location or "WESTERN HUB"])
     raise ValueError(f"Unsupported ISO '{iso}' for gridstatus live pull.")
+
+
+def optimize_bess_coopt_multi_iso(
+    iso: str,
+    da_df: pd.DataFrame,
+    rt_df: pd.DataFrame,
+    as_df: pd.DataFrame,
+    spec: BESSSpec | None = None,
+    *,
+    rt_dt_hours: float = 0.25,
+    block_hours: int = 168,
+) -> dict[str, Any]:
+    """Generalized 3-ISO BESS DA-Only vs RT-Only vs DA + Ancillary Services Co-Optimization."""
+    iso_u = iso.strip().upper()
+    sp = spec or BESSSpec()
+    da = da_df[["timestamp", "lmp_usd_mwh"]].copy()
+    da["timestamp"] = pd.to_datetime(da["timestamp"], utc=True)
+    as_in = as_df.copy()
+    as_in["timestamp"] = pd.to_datetime(as_in["timestamp"], utc=True)
+
+    if iso_u == "ERCO":
+        as_mapped = pd.DataFrame(
+            {
+                "timestamp": as_in["timestamp"],
+                "p_up": pd.to_numeric(as_in.get("regulation_up", 0.0), errors="coerce").fillna(0.0),
+                "p_dn": pd.to_numeric(as_in.get("regulation_down", 0.0), errors="coerce").fillna(0.0),
+                "p_res1": pd.to_numeric(as_in.get("responsive_reserves", 0.0), errors="coerce").fillna(0.0),
+                "p_res2": pd.to_numeric(as_in.get("ercot_contingency_reserve_service", 0.0), errors="coerce").fillna(0.0),
+            }
+        )
+        labels = ("reg_up", "reg_down", "rrs", "ecrs")
+    elif iso_u == "CISO":
+        as_mapped = pd.DataFrame(
+            {
+                "timestamp": as_in["timestamp"],
+                "p_up": pd.to_numeric(as_in.get("regulation_up", 0.0), errors="coerce").fillna(0.0),
+                "p_dn": pd.to_numeric(as_in.get("regulation_down", 0.0), errors="coerce").fillna(0.0),
+                "p_res1": pd.to_numeric(as_in.get("spinning_reserves", 0.0), errors="coerce").fillna(0.0),
+                "p_res2": pd.to_numeric(as_in.get("non_spinning_reserves", 0.0), errors="coerce").fillna(0.0),
+            }
+        )
+        labels = ("reg_up", "reg_down", "spin", "non_spin")
+    elif iso_u == "PJM":
+        reg_tot = pd.to_numeric(as_in.get("regulation", 0.0), errors="coerce").fillna(0.0)
+        as_mapped = pd.DataFrame(
+            {
+                "timestamp": as_in["timestamp"],
+                "p_up": 0.5 * reg_tot,
+                "p_dn": 0.5 * reg_tot,
+                "p_res1": pd.to_numeric(as_in.get("synchronized_reserve", 0.0), errors="coerce").fillna(0.0),
+                "p_res2": pd.to_numeric(as_in.get("primary_reserve", 0.0), errors="coerce").fillna(0.0),
+            }
+        )
+        labels = ("reg_up_half", "reg_down_half", "sync_reserve", "primary_reserve")
+    else:
+        raise ValueError(f"Unsupported ISO '{iso}' for multi-ISO co-optimization.")
+
+    merged = da.merge(as_mapped, on="timestamp", how="inner").sort_values("timestamp").reset_index(drop=True)
+    if len(merged) < 24:
+        raise ValueError(f"Insufficient overlapping DA + AS hours for ISO={iso_u} (n={len(merged)}).")
+
+    p_da = merged["lmp_usd_mwh"].to_numpy(dtype=float)
+    p_up = merged["p_up"].to_numpy(dtype=float)
+    p_dn = merged["p_dn"].to_numpy(dtype=float)
+    p_r1 = merged["p_res1"].to_numpy(dtype=float)
+    p_r2 = merged["p_res2"].to_numpy(dtype=float)
+    T = len(merged)
+    n_days = max(T / 24.0, 1.0)
+    annual_factor = 365.0 / n_days
+
+    da_only = optimize_bess_dispatch(p_da, sp, dt_hours=1.0, block_hours=block_hours)
+    rt_clean = rt_df.dropna(subset=["lmp_usd_mwh"]).sort_values("timestamp").reset_index(drop=True)
+    rt_only = optimize_bess_dispatch(
+        rt_clean["lmp_usd_mwh"].to_numpy(dtype=float),
+        sp,
+        dt_hours=rt_dt_hours,
+        block_hours=block_hours,
+    )
+
+    rt_hourly = (
+        rt_clean.assign(ts_h=pd.to_datetime(rt_clean["timestamp"], utc=True).dt.floor("h"))
+        .groupby("ts_h", as_index=False)["lmp_usd_mwh"]
+        .mean()
+        .rename(columns={"ts_h": "timestamp", "lmp_usd_mwh": "rt_lmp_usd_mwh"})
+    )
+    dart_df = da.merge(rt_hourly, on="timestamp", how="inner")
+    dart_spread = dart_df["lmp_usd_mwh"] - dart_df["rt_lmp_usd_mwh"]
+
+    parts: list[list[np.ndarray]] = [[] for _ in range(6)]
+    for start in range(0, T, block_hours):
+        end = min(start + block_hours, T)
+        if end - start < 4:
+            for j in range(6):
+                parts[j].append(np.zeros(end - start, dtype=float))
+            continue
+        cb, db, upb, dnb, r1b, r2b, _ = _solve_bess_coopt_block(
+            p_da[start:end], p_up[start:end], p_dn[start:end], p_r1[start:end], p_r2[start:end], sp
+        )
+        for j, arr in enumerate((cb, db, upb, dnb, r1b, r2b)):
+            parts[j].append(arr)
+
+    c_v, d_v, up_v, dn_v, r1_v, r2_v = [np.concatenate(p) for p in parts]
+    energy_gross = float(np.sum(p_da * (d_v - c_v)))
+    rev_up = float(np.sum(p_up * up_v))
+    rev_dn = float(np.sum(p_dn * dn_v))
+    rev_r1 = float(np.sum(p_r1 * r1_v))
+    rev_r2 = float(np.sum(p_r2 * r2_v))
+    deg_cost = float(sp.degradation_usd_mwh * (np.sum(d_v) + 0.12 * (np.sum(up_v) + np.sum(dn_v))))
+    coopt_net = energy_gross + rev_up + rev_dn + rev_r1 + rev_r2 - deg_cost
+    coopt_kw_yr = (coopt_net * annual_factor) / (sp.power_mw * 1000.0)
+    as_total = rev_up + rev_dn + rev_r1 + rev_r2
+
+    return {
+        "iso": iso_u,
+        "n_hours_coopt": T,
+        "n_days_coopt": round(n_days, 1),
+        "rt_interval_minutes": int(round(rt_dt_hours * 60)),
+        "rt_total_intervals": int(len(rt_clean)),
+        "da_only_usd_per_kw_yr": da_only["revenue_usd_per_kw_yr"],
+        "rt_only_usd_per_kw_yr": rt_only["revenue_usd_per_kw_yr"],
+        "coopt_da_plus_as_usd_per_kw_yr": round(coopt_kw_yr, 2),
+        "coopt_annualized_net_musd": round(coopt_net * annual_factor / 1e6, 3),
+        "as_uplift_vs_da_only_usd_per_kw_yr": round(coopt_kw_yr - da_only["revenue_usd_per_kw_yr"], 2),
+        "as_uplift_multiple_vs_da": round(coopt_kw_yr / max(da_only["revenue_usd_per_kw_yr"], 0.01), 2),
+        "ancillary_share_of_gross_pct": round(100.0 * as_total / max(energy_gross + as_total, 1e-6), 1),
+        "coopt_revenue_stack_usd_per_kw_yr": {
+            "energy_arb_gross": round((energy_gross * annual_factor) / (sp.power_mw * 1000.0), 2),
+            labels[0]: round((rev_up * annual_factor) / (sp.power_mw * 1000.0), 2),
+            labels[1]: round((rev_dn * annual_factor) / (sp.power_mw * 1000.0), 2),
+            labels[2]: round((rev_r1 * annual_factor) / (sp.power_mw * 1000.0), 2),
+            labels[3]: round((rev_r2 * annual_factor) / (sp.power_mw * 1000.0), 2),
+            "degradation_wear": round((-deg_cost * annual_factor) / (sp.power_mw * 1000.0), 2),
+        },
+        "dart_spread_stats": {
+            "n_hours": int(len(dart_df)),
+            "mean_da_minus_rt_usd_mwh": round(float(dart_spread.mean()), 2),
+            "std_dart_usd_mwh": round(float(dart_spread.std()), 2),
+            "rt_max_spike_usd_mwh": round(float(rt_clean["lmp_usd_mwh"].max()), 2),
+            "rt_neg_intervals": int((rt_clean["lmp_usd_mwh"] < 0.0).sum()),
+        },
+    }
+
+
+def analyze_ercot_renewable_forecast_error_scarcity(
+    da_df: pd.DataFrame,
+    rt_15m_df: pd.DataFrame,
+    wind_df: pd.DataFrame,
+    solar_df: pd.DataFrame,
+) -> dict[str, Any]:
+    """Regress ERCOT RT-DA spread on Wind & Solar forecast errors (Newey-West HAC)."""
+    from physquant.models.eu_gas_regime import _newey_west_ols
+
+    da = da_df[["timestamp", "lmp_usd_mwh"]].copy()
+    da["timestamp"] = pd.to_datetime(da["timestamp"], utc=True).dt.floor("h")
+    da = da.groupby("timestamp", as_index=False)["lmp_usd_mwh"].mean().rename(columns={"lmp_usd_mwh": "da_lmp"})
+
+    rt = rt_15m_df[["timestamp", "lmp_usd_mwh"]].copy()
+    rt["timestamp"] = pd.to_datetime(rt["timestamp"], utc=True).dt.floor("h")
+    rt_h = rt.groupby("timestamp", as_index=False).agg(rt_lmp=("lmp_usd_mwh", "mean"), rt_max=("lmp_usd_mwh", "max"))
+
+    w = wind_df.copy()
+    w["timestamp"] = pd.to_datetime(w["timestamp"], utc=True).dt.floor("h")
+    w["wind_err_gw"] = (w["wind_actual_mw"] - w["wind_forecast_mw"]) / 1000.0
+
+    s = solar_df.copy()
+    s["timestamp"] = pd.to_datetime(s["timestamp"], utc=True).dt.floor("h")
+    s["solar_err_gw"] = (s["solar_actual_mw"] - s["solar_forecast_mw"]) / 1000.0
+
+    m = (
+        da.merge(rt_h, on="timestamp", how="inner")
+        .merge(w[["timestamp", "wind_err_gw", "wind_actual_mw"]], on="timestamp", how="inner")
+        .merge(s[["timestamp", "solar_err_gw", "solar_actual_mw"]], on="timestamp", how="inner")
+        .dropna()
+        .sort_values("timestamp")
+        .reset_index(drop=True)
+    )
+    if len(m) < 48:
+        return {"n_hours": int(len(m)), "error": "Insufficient overlapping forecast/price hours"}
+
+    m["rt_minus_da"] = m["rt_lmp"] - m["da_lmp"]
+    m["total_ren_err_gw"] = m["wind_err_gw"] + m["solar_err_gw"]
+    m["ren_shortfall_gw"] = np.maximum(0.0, -m["total_ren_err_gw"])
+
+    y = m["rt_minus_da"].to_numpy(dtype=float)
+    X = np.column_stack(
+        [
+            np.ones(len(m)),
+            m["wind_err_gw"].to_numpy(dtype=float),
+            m["solar_err_gw"].to_numpy(dtype=float),
+            m["ren_shortfall_gw"].to_numpy(dtype=float),
+        ]
+    )
+    hac = _newey_west_ols(y, X, maxlags=6)
+    names = ["intercept", "wind_err_gw", "solar_err_gw", "ren_shortfall_gw"]
+
+    big_shortfall = m[m["total_ren_err_gw"] <= -1.0]
+    surplus_hrs = m[m["total_ren_err_gw"] >= 1.0]
+    return {
+        "n_hours": int(len(m)),
+        "mean_wind_err_gw": round(float(m["wind_err_gw"].mean()), 3),
+        "std_wind_err_gw": round(float(m["wind_err_gw"].std()), 3),
+        "mean_solar_err_gw": round(float(m["solar_err_gw"].mean()), 3),
+        "std_solar_err_gw": round(float(m["solar_err_gw"].std()), 3),
+        "mean_rt_minus_da_shortfall_gt_1gw": round(float(big_shortfall["rt_minus_da"].mean()), 2)
+        if not big_shortfall.empty
+        else None,
+        "mean_rt_minus_da_surplus_gt_1gw": round(float(surplus_hrs["rt_minus_da"].mean()), 2)
+        if not surplus_hrs.empty
+        else None,
+        "scarcity_rate_gt100_shortfall_pct": round(100.0 * float((big_shortfall["rt_max"] > 100.0).mean()), 2)
+        if not big_shortfall.empty
+        else None,
+        "scarcity_rate_gt100_all_pct": round(100.0 * float((m["rt_max"] > 100.0).mean()), 2),
+        "hac_rt_da_regression": {
+            "r2": round(float(hac["r2"]), 4),
+            "coefficients": {
+                nm: {
+                    "beta_usd_mwh_per_gw": round(float(hac["beta"][i]), 3),
+                    "t_hac": round(float(hac["t_stats"][i]), 2),
+                    "p_hac": round(float(hac["p_vals"][i]), 4),
+                }
+                for i, nm in enumerate(names)
+            },
+        },
+        "attribution": "GridStatus.io / ERCOT Settled SPP & STWPF/STPPF Renewable Forecasts",
+    }

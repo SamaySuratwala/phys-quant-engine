@@ -136,3 +136,65 @@ def analyze_agri_crush_and_yield_elasticity(
             "latest_spread_usd_gal": round(float(eth.iloc[-1]), 3),
         }
     return crush_df, summary
+
+
+def analyze_cbot_board_crush_and_global_ags(
+    cbot_crush_df: pd.DataFrame,
+    *,
+    fas_esr_soy: dict[str, Any] | None = None,
+    fas_esr_corn: dict[str, Any] | None = None,
+    fas_psd_world: dict[str, dict[str, Any]] | None = None,
+    nass_cond_stocks: dict[str, dict[str, Any]] | None = None,
+    eia_ethanol_df: pd.DataFrame | None = None,
+    comtrade_bilateral: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Summarize real daily CBOT Board Crush (ZS/ZM/ZL), USDA FAS/NASS balances, EIA ethanol & bilateral trade."""
+    df = cbot_crush_df.dropna(subset=["board_crush_usd_bu"]).sort_values("trade_date").reset_index(drop=True)
+    crush_stats: dict[str, Any] = {"n_days": int(len(df))}
+    if not df.empty:
+        last = df.iloc[-1]
+        crush_stats.update(
+            {
+                "start_date": str(pd.to_datetime(df["trade_date"].iloc[0]).date()),
+                "latest_date": str(pd.to_datetime(last["trade_date"]).date()),
+                "latest_soy_usd_bu": round(float(last["soy_usd_bu"]), 3),
+                "latest_meal_usd_ston": round(float(last["zm_usd_ston"]), 2),
+                "latest_oil_cents_lb": round(float(last["zl_cents_lb"]), 2),
+                "latest_crush_usd_bu": round(float(last["board_crush_usd_bu"]), 3),
+                "latest_crush_usd_mt": round(float(last["board_crush_usd_mt"]), 2),
+                "mean_crush_usd_bu": round(float(df["board_crush_usd_bu"].mean()), 3),
+                "mean_crush_usd_mt": round(float(df["board_crush_usd_mt"].mean()), 2),
+                "p05_crush_usd_bu": round(float(df["board_crush_usd_bu"].quantile(0.05)), 3),
+                "p95_crush_usd_bu": round(float(df["board_crush_usd_bu"].quantile(0.95)), 3),
+                "latest_oil_share_pct": round(float(last["oil_share_pct"]), 1),
+                "mean_oil_share_pct": round(float(df["oil_share_pct"].mean()), 1),
+            }
+        )
+
+    eth_stats: dict[str, Any] = {}
+    if eia_ethanol_df is not None and not eia_ethanol_df.empty:
+        edf = eia_ethanol_df.dropna(subset=["ethanol_prod_kbpd"]).sort_values("period")
+        if not edf.empty:
+            el = edf.iloc[-1]
+            eth_stats = {
+                "n_weeks": int(len(edf)),
+                "latest_week": str(pd.to_datetime(el["period"]).date()),
+                "latest_prod_kbpd": round(float(el["ethanol_prod_kbpd"]), 1),
+                "mean_prod_kbpd": round(float(edf["ethanol_prod_kbpd"].mean()), 1),
+                "latest_stocks_mbbl": round(float(el["ethanol_stocks_mbbl"]), 2)
+                if pd.notna(el.get("ethanol_stocks_mbbl"))
+                else None,
+            }
+
+    return {
+        "attribution": "CBOT Futures (ZS/ZM/ZL), USDA FAS ESR & PSD, USDA NASS, US EIA Ethanol & UN Comtrade",
+        "cbot_soybean_board_crush": crush_stats,
+        "usda_fas_weekly_export_sales": {
+            "soybeans": fas_esr_soy or {},
+            "corn": fas_esr_corn or {},
+        },
+        "usda_fas_global_psd_balances": fas_psd_world or {},
+        "usda_nass_crop_condition_and_stocks": nass_cond_stocks or {},
+        "eia_weekly_fuel_ethanol": eth_stats,
+        "un_comtrade_bilateral_matrices": comtrade_bilateral or {},
+    }

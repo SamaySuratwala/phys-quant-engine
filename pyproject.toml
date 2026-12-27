@@ -31,6 +31,7 @@ dependencies = [
 [project.optional-dependencies]
 ml = ["lightgbm>=4.3", "xgboost>=2.0"]
 power = ["gridstatus>=0.26"]
+weather = ["ecmwf-datastores-client>=0.1"]
 ui = ["streamlit>=1.35"]
 hpc = ["jax>=0.4.28", "torch>=2.3"]
 dev = ["pytest>=8.0", "ruff>=0.5"]
