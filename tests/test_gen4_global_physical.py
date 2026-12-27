@@ -164,3 +164,22 @@ def test_lseg_curve_converter_and_institutional_firewall() -> None:
     norm["redistributable"] = False
     with pytest.raises(PermissionError):
         assert_public_only(norm, context="unit_test")
+
+
+def test_live_physical_feeds_normalizer_and_readiness() -> None:
+    from physquant.data.live_physical_feeds import (
+        ISO_HUB_SPECS,
+        check_live_api_readiness,
+        normalize_gridstatus_lmp_records,
+    )
+
+    sample = [
+        {"interval_start_utc": "2026-06-01T00:00:00+00:00", "location": "HB_HOUSTON", "spp": 48.42},
+        {"interval_start_utc": "2026-06-01T01:00:00+00:00", "location": "HB_HOUSTON", "spp": -5.10},
+    ]
+    df = normalize_gridstatus_lmp_records(sample, iso="ERCO", price_col="spp", local_tz="America/Chicago")
+    assert len(df) == 2
+    assert list(df["lmp_usd_mwh"]) == [48.42, -5.10]
+    assert set(ISO_HUB_SPECS.keys()) == {"ERCO", "CISO", "PJM"}
+    flags = check_live_api_readiness()
+    assert "GRIDSTATUS_API_KEY" in flags and "GIE_API_KEY" in flags and "BARENTSWATCH_CLIENT_ID" in flags

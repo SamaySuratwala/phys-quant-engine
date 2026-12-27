@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 import sys
 from pathlib import Path
+from typing import Any
 
 import duckdb
 import matplotlib as mpl
@@ -25,7 +26,19 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
 from physquant.config import Paths  # noqa: E402
-from physquant.data.europe_energy import analyze_europe_gas_coal_switching  # noqa: E402
+from physquant.data.europe_energy import (  # noqa: E402
+    analyze_europe_gas_coal_switching,
+    fetch_gie_agsi_storage,
+)
+from physquant.data.live_physical_feeds import (  # noqa: E402
+    fetch_barentswatch_ais_tankers,
+    fetch_electricity_maps_carbon,
+    fetch_gie_alsi_lng,
+    fetch_gie_iip_outages,
+    fetch_gridstatus_hub_lmp,
+    fetch_un_comtrade_hs,
+    load_dotenv_if_present,
+)
 from physquant.models.lng_arb import (  # noqa: E402
     LNGVoyageSpec,
     charter_rate_sensitivity_grid,
@@ -58,8 +71,11 @@ def _style_dark_axes(fig: plt.Figure, axes: np.ndarray) -> None:
 
 
 def main() -> None:
+    import os
     import time
+
     t0 = time.perf_counter()
+    load_dotenv_if_present(REPO_ROOT / ".env")
     print("[Gen4] Loading DuckDB lake...", flush=True)
     p = Paths()
     p.ensure()
@@ -202,17 +218,41 @@ def main() -> None:
     print(f"[Gen4] Refinery LP done at {time.perf_counter()-t0:.2f}s", flush=True)
 
     # ------------------------------------------------------------------
-    # 3. Grid-Scale 100 MW / 400 MWh BESS Arbitrage LP (EIA-930 Calibrated)
+    # 3. Grid-Scale 100 MW / 400 MWh BESS Arbitrage LP
+    #    Uses REAL Settled Day-Ahead ISO Hub LMPs via GridStatus.io when
+    #    GRIDSTATUS_API_KEY is present; falls back transparently to EIA-930 proxy.
     # ------------------------------------------------------------------
     grid_panel = build_daily_grid_panel(grid)
     hh_spot = fred_wide["DHHNGSP"].dropna()
+    live_cache_dir = p.raw_public / "live_feeds"
+    use_live_lmp = bool(os.getenv("GRIDSTATUS_API_KEY", "").strip())
 
     iso_results: dict[str, dict] = {}
     erco_hourly_df = None
     erco_opt = None
     erco_dur_sweep = None
+    any_settled_lmp = False
     for iso in ("ERCO", "CISO", "PJM"):
-        h_df, meta = synthesize_eia930_merit_order_hourly_prices(grid_panel, hh_spot, iso=iso, n_days=180)
+        h_df = None
+        meta = None
+        if use_live_lmp:
+            try:
+                h_df, meta = fetch_gridstatus_hub_lmp(
+                    iso,
+                    start_time="2026-06-25T00:00:00Z",
+                    end_time="2026-12-22T00:00:00Z",
+                    cache_dir=live_cache_dir,
+                )
+                if len(h_df) >= 24 * 30:
+                    any_settled_lmp = True
+                    time.sleep(1.3)
+                else:
+                    h_df = None
+            except Exception as exc:
+                print(f"[Gen4] GridStatus.io fallback to EIA-930 proxy for {iso}: {type(exc).__name__}", flush=True)
+                h_df = None
+        if h_df is None or meta is None:
+            h_df, meta = synthesize_eia930_merit_order_hourly_prices(grid_panel, hh_spot, iso=iso, n_days=180)
         opt = optimize_bess_dispatch(h_df["lmp_usd_mwh"].to_numpy(dtype=float), BESSSpec(power_mw=100.0, duration_hours=4.0))
         iso_results[iso] = {
             "price_meta": meta,
@@ -225,6 +265,7 @@ def main() -> None:
 
     # Figure 18: BESS Arbitrage Dispatch, Duration Curve & ISO Comparison
     assert erco_hourly_df is not None and erco_opt is not None and erco_dur_sweep is not None
+    bess_label = "Settled DA LMP (GridStatus.io)" if any_settled_lmp else "EIA-930 Merit-Order Proxy"
     fig, axes = plt.subplots(1, 3, figsize=(15.0, 4.5), dpi=160)
     _style_dark_axes(fig, axes)
 
@@ -237,10 +278,10 @@ def main() -> None:
     ax.bar(diurnal.index, diurnal["dis_mw"], color="#34d399", alpha=0.75, label="Discharge (MW)")
     ax.bar(diurnal.index, -diurnal["chg_mw"], color="#f87171", alpha=0.75, label="Charge (MW)")
     ax2 = ax.twinx()
-    ax2.plot(diurnal.index, diurnal["lmp_usd_mwh"], color="#d4aa4f", lw=2.2, label="Merit-Order LMP ($/MWh)")
+    ax2.plot(diurnal.index, diurnal["lmp_usd_mwh"], color="#d4aa4f", lw=2.2, label="Hourly LMP ($/MWh)")
     ax2.tick_params(colors="#d4aa4f", labelsize=8.2)
     ax2.set_ylabel("Mean Hourly Price ($/MWh)", color="#d4aa4f", fontsize=8.5)
-    ax.set_title("ERCO 100MW/400MWh Optimal Diurnal Dispatch", color="#f8fafc", fontsize=10.0)
+    ax.set_title("ERCOT HB_HOUSTON 100MW/400MWh Diurnal Dispatch" if any_settled_lmp else "ERCO 100MW/400MWh Optimal Diurnal Dispatch", color="#f8fafc", fontsize=9.6)
     ax.set_xlabel("Hour of Day (Local)", color="#94a3b8", fontsize=8.8)
     ax.set_ylabel("Power (+Discharge / -Charge MW)", color="#94a3b8", fontsize=8.5)
     ax.legend(loc="upper left", fontsize=7.2, facecolor="#0b0f17", edgecolor="#2a3548", labelcolor="#e2e8f0")
@@ -265,15 +306,68 @@ def main() -> None:
     bars = ax.bar(np.arange(len(isos)), revs, color=["#d4aa4f", "#34d399", "#38bdf8"], width=0.52)
     ax.set_xticks(np.arange(len(isos)))
     ax.set_xticklabels(isos, fontsize=9.0)
-    ax.set_title("4h BESS Net Arb by ISO (EIA-930 Merit-Order Proxy)", color="#f8fafc", fontsize=9.8)
+    ax.set_title(f"4h BESS Net Arb by ISO ({bess_label})", color="#f8fafc", fontsize=9.4)
     ax.set_ylabel("Annualized Net Revenue ($/kW-yr)", color="#94a3b8", fontsize=8.8)
     for b, sp_v in zip(bars, spreads, strict=True):
-        ax.text(b.get_x() + b.get_width() / 2.0, b.get_height() + 1.2, f"spread ${sp_v:.0f}", ha="center", color="#e2e8f0", fontsize=8.0)
+        ax.text(b.get_x() + b.get_width() / 2.0, b.get_height() + max(revs) * 0.03, f"spread ${sp_v:.0f}", ha="center", color="#e2e8f0", fontsize=8.0)
 
     fig.tight_layout()
     fig18 = p.figures / "fig_18_bess_battery_arb.png"
     fig.savefig(fig18, facecolor=fig.get_facecolor())
     plt.close(fig)
+
+    # ------------------------------------------------------------------
+    # 4. Optional Live Primary-Source Physical Snapshot (Aggregate Scalars Only)
+    # ------------------------------------------------------------------
+    live_snap: dict[str, Any] = {}
+    if os.getenv("GIE_API_KEY", "").strip():
+        try:
+            agsi_df = fetch_gie_agsi_storage(country="EU", start_date="2026-12-01")
+            if not agsi_df.empty:
+                last_a = agsi_df.iloc[-1]
+                live_snap["gie_agsi_eu_gas_storage"] = {
+                    "gas_day": str(last_a["gas_day"].date()),
+                    "full_pct": round(float(last_a["full_pct"]), 2),
+                    "gas_in_storage_twh": round(float(last_a["gas_in_storage_twh"]), 2),
+                    "net_flow_gwh_d": round(float(last_a["net_flow_gwh_d"]), 1),
+                    "attribution": "Gas Infrastructure Europe (GIE AGSI+)",
+                }
+        except Exception as exc:
+            print(f"[Gen4] GIE AGSI+ skipped: {type(exc).__name__}", flush=True)
+        try:
+            alsi_df = fetch_gie_alsi_lng(country="EU", start_date="2026-12-15")
+            if not alsi_df.empty:
+                last_l = alsi_df.iloc[-1]
+                live_snap["gie_alsi_eu_lng_terminals"] = {
+                    "gas_day": str(last_l["gas_day"].date()),
+                    "lng_inventory_k_m3": round(float(last_l["lng_inventory_k_m3"]), 2),
+                    "lng_inventory_gwh": round(float(last_l["lng_inventory_gwh"]), 2),
+                    "send_out_gwh_d": round(float(last_l["send_out_gwh_d"]), 1),
+                    "attribution": "Gas Infrastructure Europe (GIE ALSI)",
+                }
+        except Exception as exc:
+            print(f"[Gen4] GIE ALSI skipped: {type(exc).__name__}", flush=True)
+        try:
+            live_snap["gie_iip_remit_outages"] = fetch_gie_iip_outages(status="active", size=50)
+        except Exception as exc:
+            print(f"[Gen4] GIE IIP skipped: {type(exc).__name__}", flush=True)
+    if os.getenv("BARENTSWATCH_CLIENT_ID", "").strip() and os.getenv("BARENTSWATCH_CLIENT_SECRET", "").strip():
+        try:
+            live_snap["barentswatch_north_sea_tankers"] = fetch_barentswatch_ais_tankers()
+        except Exception as exc:
+            print(f"[Gen4] BarentsWatch AIS snapshot skipped: {type(exc).__name__}", flush=True)
+    if os.getenv("COMTRADE_API_KEY", "").strip():
+        try:
+            live_snap["un_comtrade_us_crude_exports_2024"] = fetch_un_comtrade_hs(
+                reporter_code="842", period="2024", cmd_code="2709", flow_code="X"
+            )
+        except Exception as exc:
+            print(f"[Gen4] UN Comtrade snapshot skipped: {type(exc).__name__}", flush=True)
+    if os.getenv("ELECTRICITY_MAPS_API_KEY", "").strip():
+        try:
+            live_snap["electricity_maps_academic_de"] = fetch_electricity_maps_carbon(zone="DE")
+        except Exception as exc:
+            print(f"[Gen4] Electricity Maps snapshot skipped: {type(exc).__name__}", flush=True)
 
     summary = {
         "global_lng_arbitrage": {
@@ -287,10 +381,11 @@ def main() -> None:
             "latest_snapshot": latest_lp,
         },
         "bess_battery_arbitrage": {
-            "note": "Prices derived from real EIA-930 ISO fuel generation + Henry Hub merit-order proxy; plug in live ISO nodal LMPs via gridstatus when available.",
+            "price_source_summary": bess_label,
             "iso_4h_comparison": iso_results,
             "erco_duration_sweep": erco_dur_sweep,
         },
+        "live_primary_feeds_snapshot": live_snap,
     }
     out_json = p.reports / "gen4_summary.json"
     out_json.write_text(json.dumps(summary, indent=2), encoding="utf-8")

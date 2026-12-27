@@ -98,7 +98,7 @@
     "peak_eu_gas_usd_mmbtu": 70.04,
     "peak_eu_gas_month": "2022-08-01",
     "api_status": {
-      "gie_api_key_present": false,
+      "gie_api_key_present": true,
       "entsoe_api_key_present": false
     }
   },
@@ -205,18 +205,25 @@
     }
   },
   "bess_battery_arbitrage": {
-    "note": "Prices derived from real EIA-930 ISO fuel generation + Henry Hub merit-order proxy; plug in live ISO nodal LMPs via gridstatus when available.",
+    "price_source_summary": "Settled DA LMP (GridStatus.io)",
     "iso_4h_comparison": {
       "ERCO": {
         "price_meta": {
           "iso": "ERCO",
-          "price_source": "eia930_merit_order_proxy",
-          "n_days": 180,
-          "mean_lmp": 22.42,
-          "p05_lmp": 11.91,
-          "p95_lmp": 49.1,
-          "max_lmp": 151.56,
-          "neg_price_hours": 0
+          "hub": "HB_HOUSTON",
+          "dataset": "ercot_spp_day_ahead_hourly",
+          "price_source": "gridstatus_settled_da_lmp",
+          "attribution": "GridStatus.io / Official ISO Day-Ahead Market Settlement",
+          "n_hours": 4320,
+          "n_days": 180.0,
+          "start_utc": "2026-06-25 00:00:00+00:00",
+          "end_utc": "2026-12-21 23:00:00+00:00",
+          "mean_lmp": 34.63,
+          "p05_lmp": 17.61,
+          "p95_lmp": 62.46,
+          "max_lmp": 221.34,
+          "min_lmp": -1.96,
+          "neg_price_hours": 6
         },
         "bess_4h": {
           "status": "optimal",
@@ -225,30 +232,37 @@
           "power_mw": 100.0,
           "energy_mwh": 400.0,
           "duration_hours": 4.0,
-          "gross_arb_usd": 1357868.96,
-          "degradation_cost_usd": 402342.1,
-          "net_arb_usd": 955526.86,
-          "annualized_net_musd": 1.938,
-          "revenue_usd_per_kw_yr": 19.38,
-          "revenue_usd_per_kwh_yr": 4.84,
-          "charged_mwh": 46784.0,
-          "discharged_mwh": 40234.2,
-          "fce_per_day": 0.559,
-          "avg_charge_price_usd_mwh": 12.88,
-          "avg_discharge_price_usd_mwh": 48.73,
-          "capture_spread_usd_mwh": 35.85
+          "gross_arb_usd": 1773837.99,
+          "degradation_cost_usd": 529393.15,
+          "net_arb_usd": 1244444.84,
+          "annualized_net_musd": 2.523,
+          "revenue_usd_per_kw_yr": 25.23,
+          "revenue_usd_per_kwh_yr": 6.31,
+          "charged_mwh": 61557.3,
+          "discharged_mwh": 52939.3,
+          "fce_per_day": 0.735,
+          "avg_charge_price_usd_mwh": 21.43,
+          "avg_discharge_price_usd_mwh": 58.43,
+          "capture_spread_usd_mwh": 37.0
         }
       },
       "CISO": {
         "price_meta": {
           "iso": "CISO",
-          "price_source": "eia930_merit_order_proxy",
-          "n_days": 180,
-          "mean_lmp": 22.22,
-          "p05_lmp": 8.32,
-          "p95_lmp": 47.78,
-          "max_lmp": 145.72,
-          "neg_price_hours": 1
+          "hub": "TH_SP15_GEN-APND",
+          "dataset": "caiso_lmp_day_ahead_hourly",
+          "price_source": "gridstatus_settled_da_lmp",
+          "attribution": "GridStatus.io / Official ISO Day-Ahead Market Settlement",
+          "n_hours": 4320,
+          "n_days": 180.0,
+          "start_utc": "2026-06-25 00:00:00+00:00",
+          "end_utc": "2026-12-21 23:00:00+00:00",
+          "mean_lmp": 40.63,
+          "p05_lmp": 7.37,
+          "p95_lmp": 70.68,
+          "max_lmp": 228.96,
+          "min_lmp": -40.0,
+          "neg_price_hours": 94
         },
         "bess_4h": {
           "status": "optimal",
@@ -257,29 +271,36 @@
           "power_mw": 100.0,
           "energy_mwh": 400.0,
           "duration_hours": 4.0,
-          "gross_arb_usd": 1621260.49,
-          "degradation_cost_usd": 503991.19,
-          "net_arb_usd": 1117269.3,
-          "annualized_net_musd": 2.266,
-          "revenue_usd_per_kw_yr": 22.66,
-          "revenue_usd_per_kwh_yr": 5.66,
-          "charged_mwh": 58603.6,
-          "discharged_mwh": 50399.1,
-          "fce_per_day": 0.7,
-          "avg_charge_price_usd_mwh": 9.86,
-          "avg_discharge_price_usd_mwh": 43.64,
-          "capture_spread_usd_mwh": 33.77
+          "gross_arb_usd": 1859192.04,
+          "degradation_cost_usd": 521841.19,
+          "net_arb_usd": 1337350.85,
+          "annualized_net_musd": 2.712,
+          "revenue_usd_per_kw_yr": 27.12,
+          "revenue_usd_per_kwh_yr": 6.78,
+          "charged_mwh": 60679.2,
+          "discharged_mwh": 52184.1,
+          "fce_per_day": 0.725,
+          "avg_charge_price_usd_mwh": 20.85,
+          "avg_discharge_price_usd_mwh": 59.87,
+          "capture_spread_usd_mwh": 39.02
         }
       },
       "PJM": {
         "price_meta": {
           "iso": "PJM",
-          "price_source": "eia930_merit_order_proxy",
-          "n_days": 180,
-          "mean_lmp": 28.73,
-          "p05_lmp": 17.35,
-          "p95_lmp": 45.45,
-          "max_lmp": 270.32,
+          "hub": "WESTERN HUB",
+          "dataset": "pjm_lmp_day_ahead_hourly",
+          "price_source": "gridstatus_settled_da_lmp",
+          "attribution": "GridStatus.io / Official ISO Day-Ahead Market Settlement",
+          "n_hours": 4320,
+          "n_days": 180.0,
+          "start_utc": "2026-06-25 00:00:00+00:00",
+          "end_utc": "2026-12-21 23:00:00+00:00",
+          "mean_lmp": 66.91,
+          "p05_lmp": 24.43,
+          "p95_lmp": 155.65,
+          "max_lmp": 1279.45,
+          "min_lmp": 12.4,
           "neg_price_hours": 0
         },
         "bess_4h": {
@@ -289,18 +310,18 @@
           "power_mw": 100.0,
           "energy_mwh": 400.0,
           "duration_hours": 4.0,
-          "gross_arb_usd": 1229529.22,
-          "degradation_cost_usd": 390600.96,
-          "net_arb_usd": 838928.26,
-          "annualized_net_musd": 1.701,
-          "revenue_usd_per_kw_yr": 17.01,
-          "revenue_usd_per_kwh_yr": 4.25,
-          "charged_mwh": 45418.7,
-          "discharged_mwh": 39060.1,
-          "fce_per_day": 0.543,
-          "avg_charge_price_usd_mwh": 18.32,
-          "avg_discharge_price_usd_mwh": 52.78,
-          "capture_spread_usd_mwh": 34.46
+          "gross_arb_usd": 6659965.2,
+          "degradation_cost_usd": 679017.73,
+          "net_arb_usd": 5980947.46,
+          "annualized_net_musd": 12.128,
+          "revenue_usd_per_kw_yr": 121.28,
+          "revenue_usd_per_kwh_yr": 30.32,
+          "charged_mwh": 78955.6,
+          "discharged_mwh": 67901.8,
+          "fce_per_day": 0.943,
+          "avg_charge_price_usd_mwh": 35.23,
+          "avg_discharge_price_usd_mwh": 139.05,
+          "capture_spread_usd_mwh": 103.82
         }
       }
     },
@@ -308,48 +329,86 @@
       {
         "duration_hours": 1.0,
         "energy_mwh": 100.0,
-        "annualized_net_musd": 0.57,
-        "revenue_usd_per_kw_yr": 5.7,
-        "revenue_usd_per_kwh_yr": 5.7,
-        "fce_per_day": 0.674,
-        "capture_spread_usd_mwh": 35.23
+        "annualized_net_musd": 0.781,
+        "revenue_usd_per_kw_yr": 7.81,
+        "revenue_usd_per_kwh_yr": 7.81,
+        "fce_per_day": 0.81,
+        "capture_spread_usd_mwh": 39.76
       },
       {
         "duration_hours": 2.0,
         "energy_mwh": 200.0,
-        "annualized_net_musd": 1.067,
-        "revenue_usd_per_kw_yr": 10.67,
-        "revenue_usd_per_kwh_yr": 5.34,
-        "fce_per_day": 0.637,
-        "capture_spread_usd_mwh": 35.03
+        "annualized_net_musd": 1.476,
+        "revenue_usd_per_kw_yr": 14.76,
+        "revenue_usd_per_kwh_yr": 7.38,
+        "fce_per_day": 0.789,
+        "capture_spread_usd_mwh": 39.04
       },
       {
         "duration_hours": 4.0,
         "energy_mwh": 400.0,
-        "annualized_net_musd": 1.938,
-        "revenue_usd_per_kw_yr": 19.38,
-        "revenue_usd_per_kwh_yr": 4.84,
-        "fce_per_day": 0.559,
-        "capture_spread_usd_mwh": 35.85
+        "annualized_net_musd": 2.523,
+        "revenue_usd_per_kw_yr": 25.23,
+        "revenue_usd_per_kwh_yr": 6.31,
+        "fce_per_day": 0.735,
+        "capture_spread_usd_mwh": 37.0
       },
       {
         "duration_hours": 6.0,
         "energy_mwh": 600.0,
-        "annualized_net_musd": 2.455,
-        "revenue_usd_per_kw_yr": 24.55,
-        "revenue_usd_per_kwh_yr": 4.09,
-        "fce_per_day": 0.485,
-        "capture_spread_usd_mwh": 35.22
+        "annualized_net_musd": 3.119,
+        "revenue_usd_per_kw_yr": 31.19,
+        "revenue_usd_per_kwh_yr": 5.2,
+        "fce_per_day": 0.643,
+        "capture_spread_usd_mwh": 35.71
       },
       {
         "duration_hours": 8.0,
         "energy_mwh": 800.0,
-        "annualized_net_musd": 2.688,
-        "revenue_usd_per_kw_yr": 26.88,
-        "revenue_usd_per_kwh_yr": 3.36,
-        "fce_per_day": 0.419,
-        "capture_spread_usd_mwh": 34.11
+        "annualized_net_musd": 3.451,
+        "revenue_usd_per_kw_yr": 34.51,
+        "revenue_usd_per_kwh_yr": 4.31,
+        "fce_per_day": 0.562,
+        "capture_spread_usd_mwh": 34.64
       }
     ]
+  },
+  "live_primary_feeds_snapshot": {
+    "gie_agsi_eu_gas_storage": {
+      "gas_day": "2026-12-25",
+      "full_pct": 54.79,
+      "gas_in_storage_twh": 620.41,
+      "net_flow_gwh_d": 491.7,
+      "attribution": "Gas Infrastructure Europe (GIE AGSI+)"
+    },
+    "gie_alsi_eu_lng_terminals": {
+      "gas_day": "2026-12-25",
+      "lng_inventory_k_m3": 4405.32,
+      "lng_inventory_gwh": 29573.27,
+      "send_out_gwh_d": 3845.2,
+      "attribution": "Gas Infrastructure Europe (GIE ALSI)"
+    },
+    "barentswatch_north_sea_tankers": {
+      "active_tankers_total": 3748,
+      "tankers_underway_gt_2kt": 356,
+      "tankers_anchored_or_moored": 3392,
+      "attribution": "BarentsWatch / Norwegian Coastal Administration Live AIS"
+    },
+    "un_comtrade_us_crude_exports_2024": {
+      "reporter_code": "842",
+      "period": "2024",
+      "hs_code": "2709",
+      "flow_code": "X",
+      "primary_value_usd": 118499361483.0,
+      "net_weight_kg": 238788419322.0,
+      "attribution": "UN Comtrade Database"
+    },
+    "electricity_maps_academic_de": {
+      "zone": "DE",
+      "carbon_intensity_gco2_kwh": 198,
+      "datetime_utc": "2026-12-27T04:00:00.000Z",
+      "license": "academic_research_only_no_redistribution",
+      "attribution": "Electricity Maps (Academic License)"
+    }
   }
 }

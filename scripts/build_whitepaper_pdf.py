@@ -108,6 +108,8 @@ def _add_cover_and_summary(
         eu = g4["europe_gas_coal_switching"]
         rf = g4["refinery_crude_blending_lp"]["historical_backtest"]
         bs = g4["bess_battery_arbitrage"]["iso_4h_comparison"]
+        bs_src = g4["bess_battery_arbitrage"].get("price_source_summary", "EIA-930 Merit-Order Proxy")
+        ls = g4.get("live_primary_feeds_snapshot") or {}
         lines += [
             ("", False, "#1E293B", 4.0),
             ("3. GEN 4 GLOBAL PHYSICAL DESK: LNG ARB, 5-CRUDE REFINERY LP & BESS STORAGE", True, "#1B365D", 9.5),
@@ -115,8 +117,17 @@ def _add_cover_and_summary(
             (f"  (USD {lf['diversion_option_per_cargo_musd']:.2f}M/cargo; Aug 2022 EU peak USD {lf['peak_arb_event']['best_basin_srmc_usd_mmbtu']:.2f}/MMBtu = USD {lf['peak_arb_event']['cargo_pnl_musd']:.1f}M/cargo; EU coal-switch USD {eu['latest_coal_switch_parity_usd_mmbtu']:.2f}).", False, "#0E7C7B", 8.2),
             (f"- 250 kbpd 5-Crude Blending LP (247 mos): Mean LP margin USD {rf['mean_lp_margin_usd_bbl']:.2f}/bbl vs Static WTI USD {rf['mean_static_wti_margin_usd_bbl']:.2f}/bbl", False, "#1E293B", 8.2),
             (f"  (Blending Alpha +USD {rf['mean_blending_alpha_usd_bbl']:.2f}/bbl = USD {rf['annual_blending_alpha_250kbpd_musd']:.1f}M/yr; WCS avg {rf['mean_slate_share_pct']['WCS_Heavy_Sour']:.1f}%, Sulfur shadow USD {rf['mean_sulfur_shadow_usd_pct']:.2f}/%S-bbl).", False, "#1E293B", 8.2),
-            (f"- 100 MW / 400 MWh BESS Arbitrage LP (EIA-930 merit-order proxy): CISO USD {bs['CISO']['bess_4h']['revenue_usd_per_kw_yr']:.1f}/kW-yr, ERCO USD {bs['ERCO']['bess_4h']['revenue_usd_per_kw_yr']:.1f}, PJM USD {bs['PJM']['bess_4h']['revenue_usd_per_kw_yr']:.1f}.", False, "#1E293B", 8.2),
+            (f"- 100 MW / 400 MWh BESS LP ({bs_src}): CISO USD {bs['CISO']['bess_4h']['revenue_usd_per_kw_yr']:.1f}/kW-yr, ERCO USD {bs['ERCO']['bess_4h']['revenue_usd_per_kw_yr']:.1f}, PJM USD {bs['PJM']['bess_4h']['revenue_usd_per_kw_yr']:.1f}.", False, "#0E7C7B", 8.2),
         ]
+        if ls.get("gie_agsi_eu_gas_storage") and ls.get("barentswatch_north_sea_tankers"):
+            ga = ls["gie_agsi_eu_gas_storage"]
+            gl = ls.get("gie_alsi_eu_lng_terminals") or {}
+            bw = ls["barentswatch_north_sea_tankers"]
+            lng_bit = f", EU LNG {gl['send_out_gwh_d']:.0f} GWh/d" if gl.get("send_out_gwh_d") else ""
+            lines.append((
+                f"- Live Telemetry (GIE AGSI+/ALSI, BarentsWatch AIS): EU Gas {ga['full_pct']:.1f}% ({ga['gas_in_storage_twh']:.0f} TWh){lng_bit}, {bw['active_tankers_total']:,} live tankers.",
+                False, "#1E293B", 8.1,
+            ))
 
     if g2:
         kr = g2["kuramoto_cross_commodity"]
@@ -136,7 +147,7 @@ def _add_cover_and_summary(
     for text, bold, color, size in lines:
         if text:
             ax.text(0.0, y, text, fontsize=size, fontweight="bold" if bold else "normal", color=color, va="top")
-        y -= 0.0235 if text else 0.010
+        y -= 0.0225 if text else 0.009
 
     ax.text(
         0.0,
