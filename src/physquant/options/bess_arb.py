@@ -781,3 +781,168 @@ def analyze_ercot_renewable_forecast_error_scarcity(
         },
         "attribution": "GridStatus.io / ERCOT Settled SPP & STWPF/STPPF Renewable Forecasts",
     }
+
+
+def optimize_bess_causal_forecast_dispatch(
+    prices_usd_mwh: np.ndarray,
+    spec: BESSSpec | None = None,
+    *,
+    lookback_days: int = 7,
+) -> dict[str, Any]:
+    """Compare realistic strictly-causal rolling-forecast BESS dispatch vs. Perfect Foresight LP.
+
+    For each day ``d >= lookback_days``:
+      1. Builds a strictly causal 24-hour price forecast from the trailing ``lookback_days``
+         hourly median shape shifted to day ``d-1`` mean (zero future leakage!).
+      2. Solves the exact 24h HiGHS BESS dispatch LP on the CAUSAL forecast prices.
+      3. Settles the resulting physical charge/discharge schedule against ACTUAL realized day ``d`` prices.
+    Reports the exact **Causal Capture Ratio (%)** = Causal Net P&L / Perfect-Foresight Net P&L.
+    """
+    sp = spec or BESSSpec()
+    p = np.asarray(prices_usd_mwh, dtype=float)
+    n_days_tot = p.size // 24
+    if n_days_tot <= lookback_days + 2:
+        raise ValueError(f"Need > {lookback_days + 2} complete days for causal BESS evaluation.")
+
+    p_mat = p[: n_days_tot * 24].reshape(n_days_tot, 24)
+    eval_actual = p_mat[lookback_days:].ravel()
+    perf = optimize_bess_dispatch(eval_actual, sp, dt_hours=1.0, block_hours=24)
+
+    c_all: list[np.ndarray] = []
+    d_all: list[np.ndarray] = []
+    for d in range(lookback_days, n_days_tot):
+        hist = p_mat[d - lookback_days : d]  # strictly prior days only
+        shape = np.median(hist, axis=0)
+        level_shift = float(np.mean(p_mat[d - 1]) - np.mean(shape))
+        p_hat = shape + 0.5 * level_shift
+        cb, db, _ = _solve_bess_block(p_hat, sp, dt_hours=1.0)
+        c_all.append(cb)
+        d_all.append(db)
+
+    c_v = np.concatenate(c_all)
+    d_v = np.concatenate(d_all)
+    eval_days = float(n_days_tot - lookback_days)
+    annual_factor = 365.0 / eval_days
+    discharged = float(np.sum(d_v))
+    gross = float(np.sum(eval_actual * (d_v - c_v)))
+    deg = float(sp.degradation_usd_mwh * discharged)
+    causal_net = gross - deg
+    causal_kw_yr = (causal_net * annual_factor) / (sp.power_mw * 1000.0)
+    pf_kw_yr = float(perf["revenue_usd_per_kw_yr"])
+    capture_pct = 100.0 * causal_kw_yr / max(pf_kw_yr, 1e-6)
+
+    return {
+        "n_eval_days": int(eval_days),
+        "lookback_days": int(lookback_days),
+        "perfect_foresight_24h_usd_per_kw_yr": round(pf_kw_yr, 2),
+        "causal_forecast_usd_per_kw_yr": round(causal_kw_yr, 2),
+        "causal_capture_ratio_pct": round(capture_pct, 1),
+        "causal_annualized_net_musd": round(causal_net * annual_factor / 1e6, 3),
+        "causal_fce_per_day": round(discharged / max(sp.energy_mwh * eval_days, 1e-6), 3),
+    }
+
+
+def analyze_ercot_net_load_forecast_error_scarcity(
+    da_df: pd.DataFrame,
+    rt_15m_df: pd.DataFrame,
+    load_act_df: pd.DataFrame,
+    load_fcst_df: pd.DataFrame,
+    wind_df: pd.DataFrame,
+    solar_df: pd.DataFrame,
+    west_da_df: pd.DataFrame | None = None,
+) -> dict[str, Any]:
+    """Regress ERCOT RT-DA scarcity on TRUE Net-Load Forecast Error (Load - Wind - Solar) + HB_WEST congestion basis."""
+    from physquant.models.eu_gas_regime import _newey_west_ols
+
+    da = da_df[["timestamp", "lmp_usd_mwh"]].copy()
+    da["timestamp"] = pd.to_datetime(da["timestamp"], utc=True).dt.floor("h")
+    da = da.groupby("timestamp", as_index=False)["lmp_usd_mwh"].mean().rename(columns={"lmp_usd_mwh": "da_lmp"})
+
+    rt = rt_15m_df[["timestamp", "lmp_usd_mwh"]].copy()
+    rt["timestamp"] = pd.to_datetime(rt["timestamp"], utc=True).dt.floor("h")
+    rt_h = rt.groupby("timestamp", as_index=False).agg(rt_lmp=("lmp_usd_mwh", "mean"), rt_max=("lmp_usd_mwh", "max"))
+
+    la = load_act_df.copy()
+    la["timestamp"] = pd.to_datetime(la["timestamp"], utc=True).dt.floor("h")
+    la = la.groupby("timestamp", as_index=False)["load_actual_mw"].mean()
+
+    lf = load_fcst_df.copy()
+    lf["timestamp"] = pd.to_datetime(lf["timestamp"], utc=True).dt.floor("h")
+    lf = lf.groupby("timestamp", as_index=False)["load_forecast_mw"].mean()
+
+    w = wind_df.copy()
+    w["timestamp"] = pd.to_datetime(w["timestamp"], utc=True).dt.floor("h")
+    w["wind_err_gw"] = (w["wind_actual_mw"] - w["wind_forecast_mw"]) / 1000.0
+
+    s = solar_df.copy()
+    s["timestamp"] = pd.to_datetime(s["timestamp"], utc=True).dt.floor("h")
+    s["solar_err_gw"] = (s["solar_actual_mw"] - s["solar_forecast_mw"]) / 1000.0
+
+    m = (
+        da.merge(rt_h, on="timestamp", how="inner")
+        .merge(la, on="timestamp", how="inner")
+        .merge(lf, on="timestamp", how="inner")
+        .merge(w[["timestamp", "wind_err_gw"]], on="timestamp", how="inner")
+        .merge(s[["timestamp", "solar_err_gw"]], on="timestamp", how="inner")
+        .dropna()
+        .sort_values("timestamp")
+        .reset_index(drop=True)
+    )
+    if len(m) < 48:
+        return {"n_hours": int(len(m)), "error": "Insufficient overlapping net-load/price hours"}
+
+    m["load_err_gw"] = (m["load_actual_mw"] - m["load_forecast_mw"]) / 1000.0
+    # Positive net_load_err_gw = tighter grid than forecast (higher load OR lower wind/solar!)
+    m["net_load_err_gw"] = m["load_err_gw"] - m["wind_err_gw"] - m["solar_err_gw"]
+    m["net_load_tight_gw"] = np.maximum(0.0, m["net_load_err_gw"])
+    m["rt_minus_da"] = m["rt_lmp"] - m["da_lmp"]
+
+    y = m["rt_minus_da"].to_numpy(dtype=float)
+    X = np.column_stack(
+        [
+            np.ones(len(m)),
+            m["net_load_err_gw"].to_numpy(dtype=float),
+            (m["net_load_tight_gw"] ** 2).to_numpy(dtype=float),
+        ]
+    )
+    hac = _newey_west_ols(y, X, maxlags=6)
+    names = ["intercept", "net_load_err_gw", "net_load_tight_sq"]
+
+    tight = m[m["net_load_err_gw"] >= 1.5]
+    loose = m[m["net_load_err_gw"] <= -1.5]
+    out: dict[str, Any] = {
+        "n_hours": int(len(m)),
+        "mean_load_err_gw": round(float(m["load_err_gw"].mean()), 3),
+        "std_net_load_err_gw": round(float(m["net_load_err_gw"].std()), 3),
+        "mean_rt_minus_da_tight_ge_1.5gw": round(float(tight["rt_minus_da"].mean()), 2) if not tight.empty else None,
+        "mean_rt_minus_da_loose_le_neg1.5gw": round(float(loose["rt_minus_da"].mean()), 2) if not loose.empty else None,
+        "hac_net_load_regression": {
+            "r2": round(float(hac["r2"]), 4),
+            "coefficients": {
+                nm: {
+                    "beta": round(float(hac["beta"][i]), 3),
+                    "t_hac": round(float(hac["t_stats"][i]), 2),
+                    "p_hac": round(float(hac["p_vals"][i]), 4),
+                }
+                for i, nm in enumerate(names)
+            },
+        },
+        "attribution": "GridStatus.io / ERCOT Settled Load, Renewable Forecasts & SPP",
+    }
+
+    if west_da_df is not None and not west_da_df.empty:
+        wd = west_da_df[["timestamp", "lmp_usd_mwh"]].copy()
+        wd["timestamp"] = pd.to_datetime(wd["timestamp"], utc=True).dt.floor("h")
+        wd = wd.groupby("timestamp", as_index=False)["lmp_usd_mwh"].mean().rename(columns={"lmp_usd_mwh": "west_da_lmp"})
+        bm = da.merge(wd, on="timestamp", how="inner")
+        if not bm.empty:
+            basis = bm["da_lmp"] - bm["west_da_lmp"]
+            out["houston_minus_west_congestion_basis"] = {
+                "n_hours": int(len(bm)),
+                "mean_basis_usd_mwh": round(float(basis.mean()), 2),
+                "p95_basis_usd_mwh": round(float(basis.quantile(0.95)), 2),
+                "max_basis_usd_mwh": round(float(basis.max()), 2),
+                "west_neg_price_hours": int((bm["west_da_lmp"] < 0.0).sum()),
+                "houston_neg_price_hours": int((bm["da_lmp"] < 0.0).sum()),
+            }
+    return out

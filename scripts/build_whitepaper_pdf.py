@@ -1,4 +1,4 @@
-"""Compile a 10-page vector-text Executive Whitepaper PDF (Gen 4.3 Full 14-API Edition) via Matplotlib."""
+"""Compile an 11-page vector-text Executive Whitepaper PDF (Gen 4.4 Full 23-Source Edition) via Matplotlib."""
 
 from __future__ import annotations
 
@@ -174,7 +174,7 @@ def _add_cover_and_summary(
             ("- Air-Gapped WRDS (3.26M rows, 0 Git leaks): TAQM UNG ~21x EIA burst; OptionMetrics USO VRP t=-4.14; Compustat Refining 4.9% margin.", False, "#1E293B", 8.2),
             ("- Turnkey Adapters Ready: UNC Longleaf #526858 (128G Slurm), LSEG/Datastream M1-M36 puller, GIE AGSI+ EU gas & ENTSO-E power APIs.", False, "#1E293B", 8.2),
             ("", False, "#1E293B", 4.0),
-            ("PAGES: P2 Fund. | P3 Storage/Crack | P4 Systematic | P5 Kuramoto | P6 Hedge | P7 CCGT/LNG | P8 Ref/BESS | P9 Gen4.2 | P10 Gen4.3 14-API Stack", True, "#0E7C7B", 7.4),
+            ("PAGES: P2 Fund. | P3 Storage | P4 Sys | P5 Kuramoto | P6 Hedge | P7 CCGT/LNG | P8 Ref/BESS | P9 Gen4.2 | P10 Gen4.3 | P11 Gen4.4 Chokepoints & Causal BESS", True, "#0E7C7B", 7.1),
         ]
 
     y = 0.822
@@ -216,11 +216,13 @@ def main() -> None:
     g4_path = p.reports / "gen4_summary.json"
     g42_path = p.reports / "gen4_2_summary.json"
     g43_path = p.reports / "gen4_3_summary.json"
+    g44_path = p.reports / "gen4_4_summary.json"
     g2 = json.loads(g2_path.read_text(encoding="utf-8")) if g2_path.exists() else None
     g3 = json.loads(g3_path.read_text(encoding="utf-8")) if g3_path.exists() else None
     g4 = json.loads(g4_path.read_text(encoding="utf-8")) if g4_path.exists() else None
     g42 = json.loads(g42_path.read_text(encoding="utf-8")) if g42_path.exists() else None
     g43 = json.loads(g43_path.read_text(encoding="utf-8")) if g43_path.exists() else None
+    g44 = json.loads(g44_path.read_text(encoding="utf-8")) if g44_path.exists() else None
     out_pdf = p.reports / "PhysQuant_Executive_Whitepaper.pdf"
 
     with PdfPages(out_pdf) as pdf:
@@ -283,7 +285,14 @@ def main() -> None:
                 p.figures / "fig_21_multi_iso_coopt_and_eu_countries.png",
                 p.figures / "fig_22_agri_bilateral_noaa_chokepoints_carbon.png",
             )
-    print(f"Compiled 10-page Gen 4.3 PDF whitepaper -> {out_pdf} ({out_pdf.stat().st_size:,} bytes)")
+        if g44 and (p.figures / "fig_23_chokepoints_rivers_uk_dk_baltic.png").exists():
+            _add_figure_pair_page(
+                pdf,
+                "Gen 4.4: Live EU/UK BESS, River/Baltic Chokepoints, Causal BESS Capture, EIA Salt & SEC EDGAR",
+                p.figures / "fig_23_chokepoints_rivers_uk_dk_baltic.png",
+                p.figures / "fig_24_causal_bess_netload_eia_padd_edgar.png",
+            )
+    print(f"Compiled 11-page Gen 4.4 PDF whitepaper -> {out_pdf} ({out_pdf.stat().st_size:,} bytes)")
 
 
 if __name__ == "__main__":

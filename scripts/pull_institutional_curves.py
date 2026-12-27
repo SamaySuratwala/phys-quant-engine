@@ -116,6 +116,23 @@ LSEG_COMMODITY_UNIVERSE: dict[str, dict[str, Any]] = {
     },
 }
 
+# Physical Differentials, Freight, LME Base Metals, EUA Carbon & Options Skew Universe (UNC LSEG/Datastream)
+LSEG_PHYSICAL_BASIS_UNIVERSE: dict[str, dict[str, str]] = {
+    "WCS_WTI_DIFF": {"name": "Western Canadian Select vs WTI Hardisty", "lseg_ric": "WCS-WTI", "datastream": "WCSWTID"},
+    "WTI_MIDLAND_CUSH": {"name": "WTI Midland vs Cushing Differential", "lseg_ric": "WTM-WTC", "datastream": "WTMIDCS"},
+    "LLS_WTI_DIFF": {"name": "Louisiana Light Sweet vs WTI", "lseg_ric": "LLS-WTI", "datastream": "LLSWTID"},
+    "BRENT_DUBAI_EFS": {"name": "Brent-Dubai Exchange of Futures for Swaps", "lseg_ric": "BD-EFS1", "datastream": "BRNTDUB"},
+    "LME_CU_CASH": {"name": "LME Copper Cash Official", "lseg_ric": "CMCU0", "datastream": "LCPCASH"},
+    "LME_CU_3M": {"name": "LME Copper 3-Month Forward", "lseg_ric": "CMCU3", "datastream": "LCP3MTH"},
+    "LME_AL_CASH": {"name": "LME Aluminum Cash Official", "lseg_ric": "CMAL0", "datastream": "LAHCASH"},
+    "LME_AL_3M": {"name": "LME Aluminum 3-Month Forward", "lseg_ric": "CMAL3", "datastream": "LAH3MTH"},
+    "BALTIC_BDI": {"name": "Baltic Dry Index", "lseg_ric": ".BADI", "datastream": "BALTICF"},
+    "BALTIC_TD3C": {"name": "Baltic Dirty Tanker TD3C (MEG-China VLCC)", "lseg_ric": ".BATD3C", "datastream": "BLTD3C"},
+    "EUA_CARBON": {"name": "ICE EUA Carbon Emission Allowance Front", "lseg_ric": "CFI2c1", "datastream": "EEXEUAS"},
+    "CL_25D_RR": {"name": "WTI 3M 25-Delta Risk Reversal IV Skew", "lseg_ric": "CL3M25RR=", "datastream": "WTC3MRR"},
+    "NG_25D_RR": {"name": "Henry Hub 3M 25-Delta Risk Reversal IV Skew", "lseg_ric": "NG3M25RR=", "datastream": "NGC3MRR"},
+}
+
 
 def build_ric_list(commodity: str, max_tenor: int | None = None) -> list[tuple[int, str]]:
     spec = LSEG_COMMODITY_UNIVERSE[commodity.upper()]
@@ -456,6 +473,31 @@ def backtest_institutional_curves_df(
             if piv[c].notna().any()
         }
 
+        # Direct real-curve feed into Two-Pass Unbiased LSMC Gas Storage when NG or TTF has >= 12 tenors!
+        lsmc_real_curve: dict[str, Any] | None = None
+        if cmd in {"NG", "TTF"} and len(latest_curve) >= 6:
+            from physquant.options.gas_storage import salt_cavern_preset, value_gas_storage_lsmc
+
+            m_ranks = sorted(int(k[1:]) for k in latest_curve if int(k[1:]) <= 12)
+            m_vals = np.array([latest_curve[f"M{k}"] for k in m_ranks], dtype=float)
+            grid_m = np.linspace(float(m_ranks[0]), float(m_ranks[-1]), 181)
+            fwd_daily = np.interp(grid_m, np.array(m_ranks, dtype=float), m_vals)
+            sv = value_gas_storage_lsmc(
+                salt_cavern_preset(),
+                fwd_daily,
+                kappa=4.0,
+                sigma=max(0.25, min(ann_vol, 1.20)),
+                n_paths=2_000,
+                n_grid=15,
+            )
+            lsmc_real_curve = {
+                "curve_tenors_used": [f"M{k}" for k in m_ranks],
+                "salt_cavern_total_oos_usd": round(float(sv.total_value_oos), 2),
+                "salt_cavern_intrinsic_usd": round(float(sv.intrinsic_value), 2),
+                "salt_cavern_extrinsic_usd": round(float(sv.extrinsic_value), 2),
+                "extrinsic_share_pct": round(100.0 * float(sv.extrinsic_share), 1),
+            }
+
         report["commodities"][cmd] = {
             "n_days": int(len(piv)),
             "roll_adjusted_excess_return": {
@@ -467,6 +509,7 @@ def backtest_institutional_curves_df(
             "widowmaker_hj_spread": widowmaker,
             "curve_pca_and_samuelson": pca_sam,
             "latest_forward_curve_m1_m24": latest_curve,
+            "lsmc_real_forward_curve_storage": lsmc_real_curve,
         }
     return report
 
@@ -505,7 +548,7 @@ def main() -> int:
 
     out_dir = get_institutional_dir() / "lseg"
     if args.mode == "list-universe":
-        print(json.dumps(LSEG_COMMODITY_UNIVERSE, indent=2))
+        print(json.dumps({"futures_curves": LSEG_COMMODITY_UNIVERSE, "physical_basis_freight_options": LSEG_PHYSICAL_BASIS_UNIVERSE}, indent=2))
         return 0
     if args.mode == "lseg":
         pull_via_lseg_data([c.upper() for c in args.commodities], start_date=args.start, end_date=args.end, out_dir=out_dir)

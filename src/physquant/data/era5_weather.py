@@ -149,3 +149,92 @@ def submit_async_era5_job(spec: ERA5JobSpec, *, wait_and_download: Path | None =
         info["downloaded_path"] = str(wait_and_download)
         info["status"] = "downloaded"
     return info
+
+
+def read_era5_netcdf_to_hub_df(nc_path: Path | str) -> tuple[pd.DataFrame, dict[str, Any]]:
+    """Ingest a downloaded ERA5 NetCDF (NetCDF3 via SciPy or NetCDF4 via xarray/h5py) into hub-averaged metrics.
+
+    Computes spatial hub averages across (lat, lon) for u100, v100, t2m, and ssrd ->
+    hourly/daily 100m wind speed, cubic wind capacity factor, Dunkelflaute flag, and HDD65/CDD65.
+    """
+    p = Path(nc_path)
+    if not p.exists():
+        raise FileNotFoundError(f"ERA5 NetCDF file not found: {p}")
+
+    time_vals: np.ndarray | None = None
+    arrays: dict[str, np.ndarray] = {}
+
+    # 1. Try xarray / netCDF4 if installed (for NetCDF4/HDF5); fall back cleanly to scipy.io.netcdf_file (NetCDF3)
+    loaded = False
+    try:
+        import xarray as xr  # type: ignore[import-not-found]
+
+        with xr.open_dataset(p) as ds:
+            t_coord = "valid_time" if "valid_time" in ds.coords else ("time" if "time" in ds.coords else None)
+            if t_coord is not None:
+                time_vals = pd.to_datetime(ds.coords[t_coord].values)
+            for k in ("u100", "v100", "t2m", "ssrd"):
+                if k in ds.data_vars:
+                    arrays[k] = np.asarray(ds[k].values, dtype=float)
+            loaded = True
+    except ImportError:
+        loaded = False
+
+    if not loaded:
+        from scipy.io import netcdf_file
+
+        with netcdf_file(str(p), "r", mmap=False) as nc:
+            for tk in ("valid_time", "time"):
+                if tk in nc.variables:
+                    raw_t = np.asarray(nc.variables[tk].data, dtype=float)
+                    # Standard CF hours since 1900-01-01 or seconds since 1970-01-01
+                    if np.nanmax(np.abs(raw_t)) > 1e8:
+                        time_vals = pd.to_datetime(raw_t, unit="s", utc=True)
+                    else:
+                        time_vals = pd.Timestamp("1900-01-01", tz="UTC") + pd.to_timedelta(raw_t, unit="h")
+                    break
+            for k in ("u100", "v100", "t2m", "ssrd"):
+                if k in nc.variables:
+                    v = nc.variables[k]
+                    arr = np.asarray(v.data, dtype=float)
+                    scale = float(getattr(v, "scale_factor", 1.0))
+                    offset = float(getattr(v, "add_offset", 0.0))
+                    arrays[k] = arr * scale + offset
+
+    if not arrays:
+        raise ValueError(f"No standard ERA5 variables (u100/v100/t2m/ssrd) found in {p}")
+
+    def _spatial_mean(a: np.ndarray) -> np.ndarray:
+        return a.reshape(a.shape[0], -1).mean(axis=1) if a.ndim > 1 else a
+
+    n_t = next(iter(arrays.values())).shape[0]
+    ts = time_vals if (time_vals is not None and len(time_vals) == n_t) else pd.date_range("2025-01-01", periods=n_t, freq="h", tz="UTC")
+    df = pd.DataFrame({"timestamp_utc": ts})
+
+    if "u100" in arrays and "v100" in arrays:
+        u = _spatial_mean(arrays["u100"])
+        v = _spatial_mean(arrays["v100"])
+        w_res = compute_wind_power_capacity_factor(u, v)
+        df["wind_speed_100m_ms"] = np.hypot(u, v)
+        df["wind_cf"] = w_res["capacity_factor_series"]
+        df["dunkelflaute_flag"] = (df["wind_cf"] < 0.10).astype(int)
+    if "t2m" in arrays:
+        dd = compute_era5_hdd_cdd_from_kelvin(_spatial_mean(arrays["t2m"]))
+        df["temp_f"] = dd["temp_f"].to_numpy()
+        df["hdd65"] = dd["hdd65"].to_numpy()
+        df["cdd65"] = dd["cdd65"].to_numpy()
+    if "ssrd" in arrays:
+        # J/m2 per hour -> W/m2
+        df["solar_wm2"] = np.maximum(0.0, _spatial_mean(arrays["ssrd"]) / 3600.0)
+
+    summary = {
+        "file": p.name,
+        "n_steps": int(len(df)),
+        "mean_wind_100m_ms": round(float(df["wind_speed_100m_ms"].mean()), 2) if "wind_speed_100m_ms" in df else None,
+        "mean_wind_cf_pct": round(100.0 * float(df["wind_cf"].mean()), 2) if "wind_cf" in df else None,
+        "dunkelflaute_share_pct": round(100.0 * float(df["dunkelflaute_flag"].mean()), 2) if "dunkelflaute_flag" in df else None,
+        "mean_hdd65": round(float(df["hdd65"].mean()), 2) if "hdd65" in df else None,
+        "mean_solar_wm2": round(float(df["solar_wm2"].mean()), 1) if "solar_wm2" in df else None,
+        "attribution": "Copernicus Climate Change Service (C3S) / ECMWF ERA5",
+    }
+    return df, summary

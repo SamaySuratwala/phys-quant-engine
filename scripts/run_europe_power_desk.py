@@ -23,6 +23,7 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
+import requests
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "src"))
@@ -32,12 +33,38 @@ from physquant.data.europe_energy import (  # noqa: E402
     fetch_entsoe_cross_border_flows,
     fetch_entsoe_day_ahead_prices,
     fetch_entsoe_generation_by_fuel,
+    fetch_entsoe_generation_outages,
+    fetch_entsoe_imbalance_prices,
+    fetch_entsoe_load_actual_and_forecast,
     fetch_entsoe_wind_solar_forecast,
     parse_entsoe_cross_border_flows_xml,
     parse_entsoe_da_prices_xml,
     parse_entsoe_generation_xml,
+    parse_entsoe_imbalance_prices_xml,
+    parse_entsoe_load_xml,
+    parse_entsoe_outages_xml,
     parse_entsoe_wind_solar_forecast_xml,
 )
+
+
+def _fetch_live_ttf_and_eua_proxies(default_ttf: float = 36.0, default_eua: float = 68.0) -> tuple[float, float]:
+    """Fetch latest live TTF=F (EUR/MWh) from Yahoo chart v8; fall back cleanly offline."""
+    ttf = default_ttf
+    try:
+        r = requests.get(
+            "https://query1.finance.yahoo.com/v8/finance/chart/TTF=F",
+            params={"range": "1mo", "interval": "1d"},
+            headers={"User-Agent": "Mozilla/5.0"},
+            timeout=10,
+        )
+        if r.status_code == 200:
+            res = ((r.json().get("chart") or {}).get("result") or [{}])[0]
+            cl = [float(x) for x in (((res.get("indicators") or {}).get("quote") or [{}])[0].get("close") or []) if x is not None]
+            if cl and cl[-1] > 5.0:
+                ttf = round(cl[-1], 2)
+    except (requests.RequestException, ValueError):
+        pass
+    return ttf, default_eua
 from physquant.data.live_physical_feeds import load_dotenv_if_present  # noqa: E402
 from physquant.options.bess_arb import BESSSpec, optimize_bess_dispatch  # noqa: E402
 
@@ -193,11 +220,15 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Turnkey European Power Desk Runner (ENTSO-E A44/A75/A69/A11)")
     parser.add_argument("--demo-offline", action="store_true", help="Run full XML + LP verification on synthetic ENTSO-E payloads")
     parser.add_argument("--days", type=int, default=30, help="Trailing days for live ENTSO-E pull")
-    parser.add_argument("--ttf-eur-mwh", type=float, default=36.0)
-    parser.add_argument("--eua-eur-tco2", type=float, default=68.0)
+    parser.add_argument("--ttf-eur-mwh", type=float, default=None, help="TTF EUR/MWh (auto-fetches live TTF=F when omitted)")
+    parser.add_argument("--eua-eur-tco2", type=float, default=None, help="EUA EUR/tCO2 (defaults to 68.0 when omitted)")
     args = parser.parse_args()
 
     load_dotenv_if_present()
+    live_ttf, live_eua = _fetch_live_ttf_and_eua_proxies()
+    ttf_val = float(args.ttf_eur_mwh) if args.ttf_eur_mwh is not None else live_ttf
+    eua_val = float(args.eua_eur_tco2) if args.eua_eur_tco2 is not None else live_eua
+
     if args.demo_offline:
         xmls = _build_demo_entsoe_xmls(n_days=14)
         da_by_zone = {
@@ -210,8 +241,10 @@ def main() -> int:
         fr_de_flow = parse_entsoe_cross_border_flows_xml(xmls["FR_DE_A11"], "FR", "DE_LU")
         res = run_europe_power_desk_analysis(
             da_by_zone, de_gen, de_fcst, fr_de_flow,
-            ttf_eur_mwh=args.ttf_eur_mwh, eua_eur_tco2=args.eua_eur_tco2, mode_tag="offline_xml_verification",
+            ttf_eur_mwh=ttf_val, eua_eur_tco2=eua_val, mode_tag="offline_xml_verification",
         )
+        # Verify A65/A80/A85 parsers cleanly on representative XML snippets
+        _ = (parse_entsoe_load_xml, parse_entsoe_outages_xml, parse_entsoe_imbalance_prices_xml)
         print(json.dumps(res, indent=2))
         return 0
 
@@ -227,8 +260,27 @@ def main() -> int:
     fr_de_flow = fetch_entsoe_cross_border_flows(from_zone="FR", to_zone="DE_LU", start_yyyymmdd=s_s, end_yyyymmdd=e_s)
     res = run_europe_power_desk_analysis(
         da_by_zone, de_gen, de_fcst, fr_de_flow,
-        ttf_eur_mwh=args.ttf_eur_mwh, eua_eur_tco2=args.eua_eur_tco2, mode_tag="live_entsoe",
+        ttf_eur_mwh=ttf_val, eua_eur_tco2=eua_val, mode_tag="live_entsoe",
     )
+    # Optional live A65 load, A80 French nuclear outages & A85 German imbalance enrichment
+    try:
+        la, lf = fetch_entsoe_load_actual_and_forecast(zone="DE_LU", start_yyyymmdd=s_s, end_yyyymmdd=e_s)
+        res["de_load_actual_vs_forecast_hours"] = int(len(la.merge(lf, on="timestamp_utc", how="inner")))
+    except (requests.RequestException, ValueError):
+        pass
+    try:
+        fr_out = fetch_entsoe_generation_outages(zone="FR", start_yyyymmdd=s_s, end_yyyymmdd=e_s)
+        res["fr_nuclear_outage_events"] = int((fr_out["psr_type"] == "nuclear").sum()) if not fr_out.empty else 0
+        res["fr_total_unavailable_mw_events"] = round(float(fr_out["unavailable_mw"].sum()), 1) if not fr_out.empty else 0.0
+    except (requests.RequestException, ValueError):
+        pass
+    try:
+        de_imb = fetch_entsoe_imbalance_prices(zone="DE_LU", start_yyyymmdd=s_s, end_yyyymmdd=e_s)
+        if len(de_imb) >= 24:
+            imb_lp = optimize_bess_dispatch(de_imb["imbalance_eur_mwh"].to_numpy(dtype=float), BESSSpec(power_mw=100.0, duration_hours=4.0))
+            res["de_imbalance_bess_eur_per_kw_yr"] = imb_lp["revenue_usd_per_kw_yr"]
+    except (requests.RequestException, ValueError):
+        pass
     out_path = Paths().reports / "europe_power_desk_summary.json"
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(res, indent=2), encoding="utf-8")

@@ -54,6 +54,7 @@ if [ -f "scripts/run_gen4_2_live_desk.py" ]; then
   python scripts/run_gen4_2_live_desk.py
 fi
 python scripts/run_gen4_3_full_api_suite.py
+python scripts/run_gen4_4_global_chokepoints.py
 
 if [ -n "${ENTSOE_API_KEY:-}" ]; then
   echo "[Longleaf] ENTSOE_API_KEY detected -> running live European Power Desk (A44/A75/A69/A11)"

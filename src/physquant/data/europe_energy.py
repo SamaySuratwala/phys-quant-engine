@@ -361,6 +361,162 @@ def fetch_entsoe_cross_border_flows(
     return parse_entsoe_cross_border_flows_xml(resp.text, from_zone.upper(), to_zone.upper())
 
 
+def parse_entsoe_load_xml(xml_text: str, zone: str, *, col_name: str = "load_mw") -> pd.DataFrame:
+    """Parse ENTSO-E A65 (Actual Load A16 / Day-Ahead Load Forecast A01) XML into hourly MW."""
+    rows = _parse_entsoe_quantity_series(xml_text)
+    if not rows:
+        return pd.DataFrame(columns=["timestamp_utc", "zone", col_name])
+    df = pd.DataFrame(rows)
+    df["timestamp_utc"] = df["timestamp_utc"].dt.floor("h")
+    out = df.groupby("timestamp_utc", as_index=False)["quantity_mw"].mean().rename(columns={"quantity_mw": col_name})
+    out["zone"] = zone.upper()
+    return out.sort_values("timestamp_utc").reset_index(drop=True)
+
+
+def parse_entsoe_outages_xml(xml_text: str, zone: str) -> pd.DataFrame:
+    """Parse ENTSO-E A77/A78/A80 Unavailability_MarketDocument (French Nuclear & Thermal Outages)."""
+    root = ET.fromstring(xml_text)
+    ns = {"ns": root.tag.split("}")[0].lstrip("{")} if "}" in root.tag else {}
+    prefix = "ns:" if ns else ""
+    recs: list[dict[str, Any]] = []
+    for ts in root.findall(f".//{prefix}TimeSeries", ns):
+        btype = ts.findtext(f"{prefix}businessType", default="", namespaces=ns)
+        psr = ts.findtext(f"{prefix}production_RegisteredResource.pSRType.psrType", default="", namespaces=ns)
+        unit_name = ts.findtext(f"{prefix}production_RegisteredResource.name", default="", namespaces=ns)
+        nom_mw_s = ts.findtext(f"{prefix}production_RegisteredResource.pSRType.powerSystemResources.nominalP", default="0", namespaces=ns)
+        nom_mw = float(nom_mw_s or 0.0)
+        for av in ts.findall(f"{prefix}Available_Period", ns):
+            s_t = av.findtext(f"{prefix}timeInterval/{prefix}start", default="", namespaces=ns)
+            e_t = av.findtext(f"{prefix}timeInterval/{prefix}end", default="", namespaces=ns)
+            qty_s = av.findtext(f"{prefix}Point/{prefix}quantity", default="0", namespaces=ns)
+            avail_mw = float(qty_s or 0.0)
+            recs.append(
+                {
+                    "zone": zone.upper(),
+                    "business_type": btype,
+                    "is_unplanned": btype == "A54",
+                    "psr_type": ENTSOE_PSR_TYPES.get(psr, psr or "unknown"),
+                    "unit_name": unit_name,
+                    "nominal_mw": nom_mw,
+                    "available_mw": avail_mw,
+                    "unavailable_mw": max(0.0, nom_mw - avail_mw) if nom_mw > 0 else avail_mw,
+                    "start_utc": s_t,
+                    "end_utc": e_t,
+                }
+            )
+    return pd.DataFrame(recs)
+
+
+def parse_entsoe_imbalance_prices_xml(xml_text: str, zone: str) -> pd.DataFrame:
+    """Parse ENTSO-E A85 Imbalance Prices XML into hourly EUR/MWh DataFrame."""
+    root = ET.fromstring(xml_text)
+    ns = {"ns": root.tag.split("}")[0].lstrip("{")} if "}" in root.tag else {}
+    prefix = "ns:" if ns else ""
+    rows: list[dict[str, Any]] = []
+    for ts in root.findall(f".//{prefix}TimeSeries", ns):
+        for period in ts.findall(f"{prefix}Period", ns):
+            start_el = period.find(f"{prefix}timeInterval/{prefix}start", ns)
+            res_el = period.find(f"{prefix}resolution", ns)
+            if start_el is None or start_el.text is None:
+                continue
+            start_ts = pd.to_datetime(start_el.text, utc=True)
+            step_mins = 15 if (res_el is not None and res_el.text == "PT15M") else 60
+            for pt in period.findall(f"{prefix}Point", ns):
+                pos_el = pt.find(f"{prefix}position", ns)
+                pr_el = pt.find(f"{prefix}imbalance_Price.amount", ns)
+                if pr_el is None:
+                    pr_el = pt.find(f"{prefix}price.amount", ns)
+                if pos_el is None or pr_el is None or pos_el.text is None or pr_el.text is None:
+                    continue
+                rows.append(
+                    {
+                        "timestamp_utc": start_ts + pd.Timedelta(minutes=step_mins * (int(pos_el.text) - 1)),
+                        "zone": zone.upper(),
+                        "imbalance_eur_mwh": float(pr_el.text),
+                    }
+                )
+    if not rows:
+        return pd.DataFrame(columns=["timestamp_utc", "zone", "imbalance_eur_mwh"])
+    df = pd.DataFrame(rows)
+    df["timestamp_utc"] = df["timestamp_utc"].dt.floor("h")
+    return df.groupby(["timestamp_utc", "zone"], as_index=False)["imbalance_eur_mwh"].mean().sort_values("timestamp_utc").reset_index(drop=True)
+
+
+def fetch_entsoe_load_actual_and_forecast(
+    *,
+    zone: str = "DE_LU",
+    start_yyyymmdd: str = "20260101",
+    end_yyyymmdd: str = "20260108",
+    api_key: str | None = None,
+    timeout: int = 35,
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Fetch ENTSO-E A65 Actual Total Load (A16) and Day-Ahead Load Forecast (A01)."""
+    key = (api_key or os.getenv("ENTSOE_API_KEY", "")).strip()
+    if not key:
+        raise RuntimeError("ENTSOE_API_KEY not set.")
+    eic = ENTSOE_ZONES.get(zone.upper(), zone)
+    r_act = requests.get(
+        ENTSOE_ENDPOINT,
+        params={"securityToken": key, "documentType": "A65", "processType": "A16", "outBiddingZone_Domain": eic, "periodStart": f"{start_yyyymmdd}0000", "periodEnd": f"{end_yyyymmdd}0000"},
+        timeout=timeout,
+    )
+    r_act.raise_for_status()
+    r_fc = requests.get(
+        ENTSOE_ENDPOINT,
+        params={"securityToken": key, "documentType": "A65", "processType": "A01", "outBiddingZone_Domain": eic, "periodStart": f"{start_yyyymmdd}0000", "periodEnd": f"{end_yyyymmdd}0000"},
+        timeout=timeout,
+    )
+    r_fc.raise_for_status()
+    return (
+        parse_entsoe_load_xml(r_act.text, zone, col_name="load_actual_mw"),
+        parse_entsoe_load_xml(r_fc.text, zone, col_name="load_forecast_mw"),
+    )
+
+
+def fetch_entsoe_generation_outages(
+    *,
+    zone: str = "FR",
+    start_yyyymmdd: str = "20260101",
+    end_yyyymmdd: str = "20260108",
+    api_key: str | None = None,
+    timeout: int = 35,
+) -> pd.DataFrame:
+    """Fetch ENTSO-E A80 Generation Unavailability (EDF French Nuclear & Thermal Outage UMMs)."""
+    key = (api_key or os.getenv("ENTSOE_API_KEY", "")).strip()
+    if not key:
+        raise RuntimeError("ENTSOE_API_KEY not set.")
+    eic = ENTSOE_ZONES.get(zone.upper(), zone)
+    resp = requests.get(
+        ENTSOE_ENDPOINT,
+        params={"securityToken": key, "documentType": "A80", "biddingZone_Domain": eic, "periodStart": f"{start_yyyymmdd}0000", "periodEnd": f"{end_yyyymmdd}0000"},
+        timeout=timeout,
+    )
+    resp.raise_for_status()
+    return parse_entsoe_outages_xml(resp.text, zone)
+
+
+def fetch_entsoe_imbalance_prices(
+    *,
+    zone: str = "DE_LU",
+    start_yyyymmdd: str = "20260101",
+    end_yyyymmdd: str = "20260108",
+    api_key: str | None = None,
+    timeout: int = 35,
+) -> pd.DataFrame:
+    """Fetch ENTSO-E A85 Imbalance Prices (Real-Time European Balancing Price EUR/MWh)."""
+    key = (api_key or os.getenv("ENTSOE_API_KEY", "")).strip()
+    if not key:
+        raise RuntimeError("ENTSOE_API_KEY not set.")
+    eic = ENTSOE_ZONES.get(zone.upper(), zone)
+    resp = requests.get(
+        ENTSOE_ENDPOINT,
+        params={"securityToken": key, "documentType": "A85", "controlArea_Domain": eic, "periodStart": f"{start_yyyymmdd}0000", "periodEnd": f"{end_yyyymmdd}0000"},
+        timeout=timeout,
+    )
+    resp.raise_for_status()
+    return parse_entsoe_imbalance_prices_xml(resp.text, zone)
+
+
 def analyze_europe_gas_coal_switching(
     wb_monthly: pd.DataFrame,
     *,

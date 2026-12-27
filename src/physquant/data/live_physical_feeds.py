@@ -1878,3 +1878,399 @@ def fetch_un_comtrade_bilateral_matrix(
         cache_file.parent.mkdir(parents=True, exist_ok=True)
         cache_file.write_text(json.dumps(res, indent=2), encoding="utf-8")
     return res
+
+
+# ---------------------------------------------------------------------------
+# Gen 4.4 Deep Extraction From Existing API Keys (GridStatus Net-Load &
+# HB_WEST Basis, EIA Regional Salt/Nonsalt & PADD Stocks, FRED Extended
+# Macro/FX/Rail, UN Comtrade Monthly HS 271111 LNG, GIE IIP GWh/d Capacity,
+# Academic Electricity Maps Power-Breakdown & 24h Forecast)
+# ---------------------------------------------------------------------------
+
+
+def fetch_gridstatus_ercot_load_and_west_hub(
+    *,
+    start_time: str = "2026-06-25T00:00:00Z",
+    end_time: str = "2026-12-22T00:00:00Z",
+    api_key: str | None = None,
+    cache_dir: Path | None = None,
+    timeout: int = 40,
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """Fetch ERCOT actual load, latest load forecast, and HB_WEST DA SPP (West Texas wind congestion basis)."""
+    key = (api_key or os.getenv("GRIDSTATUS_API_KEY", "")).strip()
+    c_act = cache_dir / f"gridstatus_erco_load_act_{start_time[:10]}_{end_time[:10]}.parquet" if cache_dir else None
+    c_fc = cache_dir / f"gridstatus_erco_load_fcst_{start_time[:10]}_{end_time[:10]}.parquet" if cache_dir else None
+    c_w = cache_dir / f"gridstatus_erco_west_da_{start_time[:10]}_{end_time[:10]}.parquet" if cache_dir else None
+
+    if c_act is not None and c_act.exists():
+        act_df = pd.read_parquet(c_act)
+    else:
+        if not key:
+            raise RuntimeError("GRIDSTATUS_API_KEY not set.")
+        rows = _paginated_gridstatus_query("ercot_load", start_time=start_time, end_time=end_time, api_key=key, timeout=timeout)
+        raw = pd.DataFrame(rows)
+        if raw.empty:
+            act_df = pd.DataFrame(columns=["timestamp", "load_actual_mw"])
+        else:
+            ts_c = "interval_start_utc" if "interval_start_utc" in raw.columns else "interval_start"
+            act_df = pd.DataFrame(
+                {
+                    "timestamp": pd.to_datetime(raw[ts_c], utc=True, errors="coerce"),
+                    "load_actual_mw": pd.to_numeric(raw.get("load"), errors="coerce"),
+                }
+            ).dropna().sort_values("timestamp").reset_index(drop=True)
+        if c_act is not None and not act_df.empty:
+            c_act.parent.mkdir(parents=True, exist_ok=True)
+            act_df.to_parquet(c_act, index=False)
+        time.sleep(1.35)
+
+    if c_fc is not None and c_fc.exists():
+        fc_df = pd.read_parquet(c_fc)
+    else:
+        if not key:
+            raise RuntimeError("GRIDSTATUS_API_KEY not set.")
+        rows = _paginated_gridstatus_query(
+            "ercot_load_forecast_by_forecast_zone",
+            start_time=start_time,
+            end_time=end_time,
+            api_key=key,
+            extra_params={"publish_time": "latest"},
+            timeout=timeout,
+        )
+        raw = pd.DataFrame(rows)
+        if raw.empty:
+            fc_df = pd.DataFrame(columns=["timestamp", "load_forecast_mw"])
+        else:
+            ts_c = "interval_start_utc" if "interval_start_utc" in raw.columns else "interval_start"
+            fc_df = pd.DataFrame(
+                {
+                    "timestamp": pd.to_datetime(raw[ts_c], utc=True, errors="coerce"),
+                    "load_forecast_mw": pd.to_numeric(raw.get("system_total"), errors="coerce"),
+                }
+            ).dropna().sort_values("timestamp").drop_duplicates("timestamp").reset_index(drop=True)
+        if c_fc is not None and not fc_df.empty:
+            c_fc.parent.mkdir(parents=True, exist_ok=True)
+            fc_df.to_parquet(c_fc, index=False)
+        time.sleep(1.35)
+
+    if c_w is not None and c_w.exists():
+        west_df = pd.read_parquet(c_w)
+    else:
+        if not key:
+            raise RuntimeError("GRIDSTATUS_API_KEY not set.")
+        rows = _paginated_gridstatus_query(
+            "ercot_spp_day_ahead_hourly",
+            start_time=start_time,
+            end_time=end_time,
+            api_key=key,
+            extra_params={"filter_column": "location", "filter_value": "HB_WEST"},
+            timeout=timeout,
+        )
+        west_df = normalize_gridstatus_lmp_records(rows, iso="ERCO", price_col="spp", local_tz="America/Chicago")
+        if c_w is not None and not west_df.empty:
+            c_w.parent.mkdir(parents=True, exist_ok=True)
+            west_df.to_parquet(c_w, index=False)
+
+    return act_df, fc_df, west_df
+
+
+def fetch_eia_regional_gas_and_padd_stocks(
+    *,
+    api_key: str | None = None,
+    cache_dir: Path | None = None,
+    timeout: int = 25,
+) -> dict[str, Any]:
+    """Fetch EIA Weekly Regional Gas Storage (South Central Salt vs Nonsalt) & PADD 1-3 Crude/Distillate Stocks."""
+    today_m = date.today().isoformat()[:7]
+    cf = cache_dir / f"eia_regional_salt_padd_{today_m}.json" if cache_dir else None
+    if cf is not None and cf.exists():
+        return json.loads(cf.read_text(encoding="utf-8"))
+
+    key = (api_key or os.getenv("EIA_API_KEY", "")).strip()
+    if not key:
+        raise RuntimeError("EIA_API_KEY not set.")
+
+    # 1. EIA Weekly Regional Gas Storage (including South Central Salt vs Nonsalt!)
+    r_ng = requests.get(
+        f"{EIA_V2_BASE}/natural-gas/stor/wkly/data/",
+        params={"api_key": key, "frequency": "weekly", "data[0]": "value", "sort[0][column]": "period", "sort[0][direction]": "desc", "length": 40},
+        timeout=timeout,
+    )
+    r_ng.raise_for_status()
+    ng_rows = (r_ng.json().get("response") or {}).get("data") or []
+    latest_ng_period = ng_rows[0]["period"] if ng_rows else ""
+    ng_regions: dict[str, float] = {}
+    for row in ng_rows:
+        if row.get("period") != latest_ng_period:
+            continue
+        desc = str(row.get("series-description") or "")
+        val = pd.to_numeric(row.get("value"), errors="coerce")
+        if pd.isna(val):
+            continue
+        if "Salt Region" in desc and "Nonsalt" not in desc:
+            ng_regions["South_Central_Salt_Bcf"] = float(val)
+        elif "Nonsalt Region" in desc:
+            ng_regions["South_Central_Nonsalt_Bcf"] = float(val)
+        elif "East Region" in desc:
+            ng_regions["East_Bcf"] = float(val)
+        elif "Midwest Region" in desc:
+            ng_regions["Midwest_Bcf"] = float(val)
+        elif "South Central" in desc:
+            ng_regions["South_Central_Total_Bcf"] = float(val)
+        elif "Mountain Region" in desc:
+            ng_regions["Mountain_Bcf"] = float(val)
+        elif "Pacific Region" in desc:
+            ng_regions["Pacific_Bcf"] = float(val)
+        elif "Lower 48" in desc:
+            ng_regions["Lower48_Total_Bcf"] = float(val)
+
+    # 2. EIA Weekly PADD 1-3 Crude & Distillate Stocks (WCESTP11/P21/P31 + WDISTP11/P31)
+    padd_series = {
+        "WCESTP11": "PADD1_EastCoast_Crude_Mbbl",
+        "WCESTP21": "PADD2_Midwest_Crude_Mbbl",
+        "WCESTP31": "PADD3_USGC_Crude_Mbbl",
+        "WDISTP11": "PADD1_EastCoast_Distillate_Mbbl",
+        "WDISTP31": "PADD3_USGC_Distillate_Mbbl",
+    }
+    params_p: dict[str, Any] = {
+        "api_key": key,
+        "frequency": "weekly",
+        "data[0]": "value",
+        "sort[0][column]": "period",
+        "sort[0][direction]": "desc",
+        "length": 30,
+    }
+    for i, sid in enumerate(padd_series.keys()):
+        params_p[f"facets[series][{i}]"] = sid
+    r_padd = requests.get(f"{EIA_V2_BASE}/petroleum/stoc/wstk/data/", params=params_p, timeout=timeout)
+    padd_out: dict[str, Any] = {}
+    padd_period = ""
+    if r_padd.status_code == 200:
+        for row in (r_padd.json().get("response") or {}).get("data") or []:
+            sid = str(row.get("series") or "")
+            if sid in padd_series and padd_series[sid] not in padd_out:
+                val = pd.to_numeric(row.get("value"), errors="coerce")
+                if pd.notna(val):
+                    padd_out[padd_series[sid]] = round(float(val) / 1000.0, 2)
+                    padd_period = padd_period or str(row.get("period") or "")
+
+    res = {
+        "natgas_regional_period": latest_ng_period,
+        "natgas_regional_storage": ng_regions,
+        "salt_share_of_south_central_pct": round(
+            100.0 * ng_regions.get("South_Central_Salt_Bcf", 0.0) / max(ng_regions.get("South_Central_Total_Bcf", 1.0), 1.0), 1
+        )
+        if "South_Central_Salt_Bcf" in ng_regions and "South_Central_Total_Bcf" in ng_regions
+        else None,
+        "padd_stocks_period": padd_period,
+        "padd_stocks_mbbl": padd_out,
+        "attribution": "US Energy Information Administration (EIA v2 Weekly Regional Storage & PADD Stocks)",
+    }
+    if cf is not None:
+        cf.parent.mkdir(parents=True, exist_ok=True)
+        cf.write_text(json.dumps(res, indent=2), encoding="utf-8")
+    return res
+
+
+def fetch_fred_extended_macro_fx_rail(
+    *,
+    api_key: str | None = None,
+    cache_dir: Path | None = None,
+    timeout: int = 25,
+) -> dict[str, Any]:
+    """Fetch extended FRED macro, real rates, rail freight, and commodity-exporter FX panel."""
+    today_m = date.today().isoformat()[:7]
+    cf = cache_dir / f"fred_extended_macro_fx_{today_m}.json" if cache_dir else None
+    if cf is not None and cf.exists():
+        return json.loads(cf.read_text(encoding="utf-8"))
+
+    key = (api_key or os.getenv("FRED_API_KEY", "")).strip()
+    if not key:
+        raise RuntimeError("FRED_API_KEY not set.")
+    sids = {
+        "DFII10": "tips_10y_real_yield_pct",
+        "SOFR": "sofr_overnight_pct",
+        "INDPRO": "us_industrial_production_idx",
+        "RAILFRTCARLOADSD11": "us_rail_freight_carloads",
+        "DEXCHUS": "usd_cny_fx",
+        "DEXBZUS": "usd_brl_fx",
+        "DEXUSEU": "eur_usd_fx",
+    }
+    out_s: dict[str, Any] = {}
+    for sid, label in sids.items():
+        try:
+            r = requests.get(
+                FRED_OBS_URL,
+                params={"series_id": sid, "api_key": key, "file_type": "json", "sort_order": "desc", "limit": 30},
+                timeout=timeout,
+            )
+            if r.status_code != 200:
+                continue
+            valid = [(x["date"], float(x["value"])) for x in (r.json().get("observations") or []) if x.get("value") not in (None, ".", "")]
+            if valid:
+                out_s[label] = {"series_id": sid, "latest_date": valid[0][0], "latest": round(valid[0][1], 4)}
+        except (requests.RequestException, ValueError):
+            continue
+        time.sleep(0.18)
+
+    res = {"series": out_s, "attribution": "Federal Reserve Bank of St. Louis (FRED Extended Macro/FX/Freight)"}
+    if cf is not None:
+        cf.parent.mkdir(parents=True, exist_ok=True)
+        cf.write_text(json.dumps(res, indent=2), encoding="utf-8")
+    return res
+
+
+def fetch_un_comtrade_monthly_lng(
+    *,
+    year: int = 2024,
+    api_key: str | None = None,
+    cache_dir: Path | None = None,
+    timeout: int = 25,
+) -> dict[str, Any]:
+    """Fetch official monthly US HS 271111 (Liquefied Natural Gas) exports from UN Comtrade v1."""
+    cf = cache_dir / f"un_comtrade_monthly_lng_{year}.json" if cache_dir else None
+    if cf is not None and cf.exists():
+        return json.loads(cf.read_text(encoding="utf-8"))
+
+    key = (api_key or os.getenv("COMTRADE_API_KEY", "")).strip()
+    if not key:
+        raise RuntimeError("COMTRADE_API_KEY not set.")
+    periods = ",".join(f"{year}{m:02d}" for m in range(1, 13))
+    r = requests.get(
+        "https://comtradeapi.un.org/data/v1/get/C/M/HS",
+        headers={"Ocp-Apim-Subscription-Key": key},
+        params={
+            "reporterCode": "842",
+            "period": periods,
+            "cmdCode": "271111",
+            "flowCode": "X",
+            "partnerCode": "0",
+            "motCode": "0",
+            "customsCode": "C00",
+            "maxRecords": 20,
+        },
+        timeout=timeout,
+    )
+    r.raise_for_status()
+    rows = r.json().get("data") or []
+    monthly: list[dict[str, Any]] = []
+    for row in sorted(rows, key=lambda x: str(x.get("period") or "")):
+        monthly.append(
+            {
+                "period": str(row.get("period") or ""),
+                "fob_usd_bn": round(float(row.get("primaryValue") or 0.0) / 1e9, 3),
+                "weight_mmt": round(float(row.get("netWgt") or 0.0) / 1e9, 3),
+            }
+        )
+    res = {
+        "year": int(year),
+        "hs_code": "271111 (Liquefied Natural Gas)",
+        "n_months": len(monthly),
+        "total_usd_bn": round(sum(x["fob_usd_bn"] for x in monthly), 2),
+        "total_mmt": round(sum(x["weight_mmt"] for x in monthly), 2),
+        "monthly": monthly,
+        "attribution": "UN Comtrade Database Monthly HS-271111 LNG Flows",
+    }
+    if cf is not None:
+        cf.parent.mkdir(parents=True, exist_ok=True)
+        cf.write_text(json.dumps(res, indent=2), encoding="utf-8")
+    return res
+
+
+def fetch_gie_iip_capacity_outages(
+    *,
+    api_key: str | None = None,
+    timeout: int = 25,
+) -> dict[str, Any]:
+    """Parse exact unavailable gas/storage/LNG capacity (GWh/d) from active GIE IIP REMIT UMMs."""
+    key = (api_key or os.getenv("GIE_API_KEY", "")).strip()
+    if not key:
+        raise RuntimeError("GIE_API_KEY not set.")
+    r = requests.get(GIE_IIP_ENDPOINT, headers={"x-key": key}, params={"status": "active", "size": 100}, timeout=timeout)
+    r.raise_for_status()
+    rows = r.json().get("data") or []
+    unplanned_gwh_d = 0.0
+    planned_gwh_d = 0.0
+    unplanned_n = 0
+    for item in rows:
+        msg = item.get("message") or {}
+        utype = str(msg.get("unavailabilityType") or "").lower()
+        cap_obj = msg.get("unavailabilityCapacity") or msg.get("unavailableCapacity") or {}
+        cap_val = float(cap_obj.get("value") or 0.0) if isinstance(cap_obj, dict) else 0.0
+        unit = str(cap_obj.get("unit") or "").lower() if isinstance(cap_obj, dict) else ""
+        # Normalize kWh/d or MWh/d to GWh/d
+        if "kwh" in unit:
+            cap_gwh = cap_val / 1e6
+        elif "mwh" in unit:
+            cap_gwh = cap_val / 1e3
+        else:
+            cap_gwh = cap_val
+        if utype == "unplanned":
+            unplanned_n += 1
+            unplanned_gwh_d += cap_gwh
+        else:
+            planned_gwh_d += cap_gwh
+    return {
+        "active_umm_count": len(rows),
+        "unplanned_count": unplanned_n,
+        "unplanned_unavailable_gwh_d": round(unplanned_gwh_d, 2),
+        "planned_unavailable_gwh_d": round(planned_gwh_d, 2),
+        "attribution": "Gas Infrastructure Europe (GIE IIP REMIT Capacity Outages)",
+    }
+
+
+def fetch_electricity_maps_academic_deep(
+    *,
+    zones: tuple[str, ...] = ("DE", "GB", "US-TEX-ERCO"),
+    api_key: str | None = None,
+    cache_dir: Path | None = None,
+    timeout: int = 20,
+) -> dict[str, Any]:
+    """Fetch 24h power-breakdown & 24h+ carbon forecast (ACADEMIC LICENSE ONLY - phys-quant-engine research)."""
+    today_s = date.today().isoformat()
+    cf = cache_dir / f"electricity_maps_academic_deep_{today_s}.json" if cache_dir else None
+    if cf is not None and cf.exists():
+        return json.loads(cf.read_text(encoding="utf-8"))
+
+    key = (api_key or os.getenv("ELECTRICITY_MAPS_API_KEY", "")).strip()
+    if not key:
+        raise RuntimeError("ELECTRICITY_MAPS_API_KEY not set.")
+    hdr = {"auth-token": key}
+    out_z: dict[str, Any] = {}
+    for z in zones:
+        entry: dict[str, Any] = {}
+        try:
+            r_pb = requests.get("https://api.electricitymaps.com/v3/power-breakdown/history", headers=hdr, params={"zone": z}, timeout=timeout)
+            if r_pb.status_code == 200:
+                hist = r_pb.json().get("history") or []
+                if hist:
+                    last = hist[-1]
+                    entry["latest_renewable_pct"] = last.get("renewablePercentage")
+                    entry["latest_fossil_free_pct"] = last.get("fossilFreePercentage")
+                    entry["latest_import_mw"] = last.get("powerImportTotal")
+                    entry["latest_export_mw"] = last.get("powerExportTotal")
+                    entry["breakdown_hours"] = len(hist)
+            r_fc = requests.get("https://api.electricitymaps.com/v3/carbon-intensity/forecast", headers=hdr, params={"zone": z}, timeout=timeout)
+            if r_fc.status_code == 200:
+                fc = r_fc.json().get("forecast") or []
+                vals = [float(x["carbonIntensity"]) for x in fc if x.get("carbonIntensity") is not None]
+                if vals:
+                    entry["forecast_hours"] = len(vals)
+                    entry["forecast_min_gco2"] = round(min(vals), 1)
+                    entry["forecast_max_gco2"] = round(max(vals), 1)
+                    entry["forecast_spread_gco2"] = round(max(vals) - min(vals), 1)
+        except (requests.RequestException, ValueError):
+            continue
+        if entry:
+            out_z[z] = entry
+        time.sleep(0.25)
+
+    res = {
+        "zones": out_z,
+        "license": "academic_research_only_no_commercial_use_no_redistribution",
+        "attribution": "Electricity Maps Power Breakdown & Carbon Forecast (Academic License)",
+    }
+    if cf is not None:
+        cf.parent.mkdir(parents=True, exist_ok=True)
+        cf.write_text(json.dumps(res, indent=2), encoding="utf-8")
+    return res

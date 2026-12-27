@@ -1,0 +1,516 @@
+{
+  "edition": "Gen 4.4 Global Physical Chokepoints, Causal BESS & Full 23-Source Stack",
+  "rhine_kaub_chokepoint": {
+    "station": "Kaub (Middle Rhine km 546.3)",
+    "timestamp": "2026-12-27T18:15:00+01:00",
+    "current_cm": 151.0,
+    "barge_draft_regime": "NORMAL_FULL_DRAFT",
+    "critical_threshold_cm": 80.0,
+    "hist_30d_obs": 2880,
+    "hist_30d_min_cm": 74.0,
+    "hist_30d_mean_cm": 141.1,
+    "hist_30d_max_cm": 237.0,
+    "license": "Datenlizenz Deutschland Zero 2.0 (CC0 Public Domain)",
+    "attribution": "WSV PEGELONLINE (German Federal Waterways and Shipping Administration)"
+  },
+  "mississippi_river_gauges": {
+    "gauges": {
+      "MEMT1": {
+        "name": "Mississippi River at Memphis",
+        "observed_ft": 8.85,
+        "observed_kcfs": 443.0,
+        "observed_utc": "2026-12-27T16:00:00Z",
+        "forecast_ft": 9.0,
+        "forecast_utc": "2027-01-01T18:00:00Z",
+        "barge_regime": "NORMAL_BARGE_DRAFT"
+      },
+      "CIRI2": {
+        "name": "Ohio River at Cairo",
+        "observed_ft": 23.1,
+        "observed_kcfs": 404.0,
+        "observed_utc": "2026-12-27T16:00:00Z",
+        "forecast_ft": 24.0,
+        "forecast_utc": "2026-12-30T06:00:00Z",
+        "barge_regime": "NORMAL_BARGE_DRAFT"
+      },
+      "BTRL1": {
+        "name": "Mississippi River at Baton Rouge",
+        "observed_ft": 16.18,
+        "observed_kcfs": 418.0,
+        "observed_utc": "2026-12-27T16:00:00Z",
+        "forecast_ft": 16.0,
+        "forecast_utc": "2026-12-27T18:00:00Z",
+        "barge_regime": "NORMAL_BARGE_DRAFT"
+      }
+    },
+    "license": "US Federal Public Domain",
+    "attribution": "NOAA National Water Prediction Service (NWPS)"
+  },
+  "baltic_sea_digitraffic_ais": {
+    "total_baltic_locations": 891,
+    "tankers_total": 101,
+    "tankers_underway": 42,
+    "tankers_anchored": 58,
+    "anchored_ratio_pct": 57.4,
+    "median_underway_speed_kt": 10.3,
+    "cargo_bulk_total": 300,
+    "license": "CC BY 4.0 (Commercial-Safe)",
+    "attribution": "Fintraffic Digitraffic Marine AIS (Baltic Sea / Gulf of Finland)"
+  },
+  "noaa_nhc_hurricanes": {
+    "active_storm_count": 0,
+    "storms": [],
+    "usgc_threat_alert": false,
+    "license": "US Federal Public Domain",
+    "attribution": "NOAA National Hurricane Center (NHC)"
+  },
+  "europe_live_power_and_bess": {
+    "energinet": {
+      "zones": {
+        "DE": {
+          "n_hours": 384,
+          "mean_eur_mwh": 137.61,
+          "max_eur_mwh": 256.98,
+          "min_eur_mwh": 0.28,
+          "neg_hours": 0
+        },
+        "DK1": {
+          "n_hours": 384,
+          "mean_eur_mwh": 135.68,
+          "max_eur_mwh": 257.56,
+          "min_eur_mwh": -0.12,
+          "neg_hours": 4
+        },
+        "DK2": {
+          "n_hours": 384,
+          "mean_eur_mwh": 139.28,
+          "max_eur_mwh": 404.56,
+          "min_eur_mwh": -4.84,
+          "neg_hours": 8
+        }
+      },
+      "live_dk_co2_intensity": {
+        "DK1": {
+          "utc": "2026-12-27T17:15:00",
+          "co2_gco2_kwh": 29.0
+        },
+        "DK2": {
+          "utc": "2026-12-27T17:15:00",
+          "co2_gco2_kwh": 23.0
+        }
+      },
+      "license": "Energinet Open Commercial Data (zero API key)",
+      "attribution": "Energinet Energi Data Service (Denmark / DE-LU Day-Ahead & CO2)"
+    },
+    "elexon_uk": {
+      "n_half_hours": 336,
+      "days_requested": 7,
+      "license": "UK BMRS Open Data Licence (zero API key)",
+      "attribution": "Elexon BMRS Insights Solution (Great Britain Balancing Mechanism)",
+      "mean_ssp_gbp_mwh": 112.3,
+      "max_ssp_gbp_mwh": 266.0,
+      "min_ssp_gbp_mwh": -20.97,
+      "neg_price_periods": 10,
+      "mean_niv_mwh": -108.6
+    },
+    "bess_4h_live_eu_uk": {
+      "DE_DA": {
+        "currency": "EUR",
+        "n_hours": 384,
+        "revenue_per_kw_yr": 54.16,
+        "capture_spread": 82.22
+      },
+      "DK1_DA": {
+        "currency": "EUR",
+        "n_hours": 384,
+        "revenue_per_kw_yr": 52.69,
+        "capture_spread": 78.59
+      },
+      "DK2_DA": {
+        "currency": "EUR",
+        "n_hours": 384,
+        "revenue_per_kw_yr": 61.26,
+        "capture_spread": 88.18
+      },
+      "GB_Imbalance": {
+        "currency": "GBP",
+        "n_half_hours": 336,
+        "revenue_per_kw_yr": 119.75,
+        "capture_spread": 92.43
+      }
+    }
+  },
+  "us_3iso_causal_vs_perfect_bess": {
+    "ERCO": {
+      "n_eval_days": 173,
+      "lookback_days": 7,
+      "perfect_foresight_24h_usd_per_kw_yr": 22.19,
+      "causal_forecast_usd_per_kw_yr": 16.06,
+      "causal_capture_ratio_pct": 72.4,
+      "causal_annualized_net_musd": 1.606,
+      "causal_fce_per_day": 0.681
+    },
+    "CISO": {
+      "n_eval_days": 173,
+      "lookback_days": 7,
+      "perfect_foresight_24h_usd_per_kw_yr": 16.75,
+      "causal_forecast_usd_per_kw_yr": 12.59,
+      "causal_capture_ratio_pct": 75.2,
+      "causal_annualized_net_musd": 1.259,
+      "causal_fce_per_day": 0.48
+    },
+    "PJM": {
+      "n_eval_days": 173,
+      "lookback_days": 7,
+      "perfect_foresight_24h_usd_per_kw_yr": 106.26,
+      "causal_forecast_usd_per_kw_yr": 90.21,
+      "causal_capture_ratio_pct": 84.9,
+      "causal_annualized_net_musd": 9.021,
+      "causal_fce_per_day": 0.99
+    }
+  },
+  "ercot_net_load_and_west_congestion": {
+    "n_hours": 2085,
+    "mean_load_err_gw": -0.197,
+    "std_net_load_err_gw": 1.68,
+    "mean_rt_minus_da_tight_ge_1.5gw": -0.86,
+    "mean_rt_minus_da_loose_le_neg1.5gw": 0.25,
+    "hac_net_load_regression": {
+      "r2": 0.0016,
+      "coefficients": {
+        "intercept": {
+          "beta": 0.028,
+          "t_hac": 0.03,
+          "p_hac": 0.9727
+        },
+        "net_load_err_gw": {
+          "beta": -0.872,
+          "t_hac": -1.32,
+          "p_hac": 0.1875
+        },
+        "net_load_tight_sq": {
+          "beta": 0.099,
+          "t_hac": 1.34,
+          "p_hac": 0.1814
+        }
+      }
+    },
+    "attribution": "GridStatus.io / ERCOT Settled Load, Renewable Forecasts & SPP",
+    "houston_minus_west_congestion_basis": {
+      "n_hours": 4320,
+      "mean_basis_usd_mwh": 1.84,
+      "p95_basis_usd_mwh": 24.78,
+      "max_basis_usd_mwh": 51.48,
+      "west_neg_price_hours": 146,
+      "houston_neg_price_hours": 6
+    }
+  },
+  "eia_regional_salt_and_padd": {
+    "natgas_regional_period": "2026-12-18",
+    "natgas_regional_storage": {
+      "Pacific_Bcf": 281.0,
+      "Lower48_Total_Bcf": 3655.0,
+      "South_Central_Salt_Bcf": 356.0,
+      "East_Bcf": 872.0,
+      "Midwest_Bcf": 1025.0,
+      "South_Central_Total_Bcf": 1238.0,
+      "Mountain_Bcf": 239.0,
+      "South_Central_Nonsalt_Bcf": 882.0
+    },
+    "salt_share_of_south_central_pct": 28.8,
+    "padd_stocks_period": "2026-12-18",
+    "padd_stocks_mbbl": {
+      "PADD1_EastCoast_Crude_Mbbl": 7.67,
+      "PADD2_Midwest_Crude_Mbbl": 105.52,
+      "PADD3_USGC_Crude_Mbbl": 243.25,
+      "PADD1_EastCoast_Distillate_Mbbl": 27.49,
+      "PADD3_USGC_Distillate_Mbbl": 44.8
+    },
+    "attribution": "US Energy Information Administration (EIA v2 Weekly Regional Storage & PADD Stocks)"
+  },
+  "fred_extended_macro_fx_rail": {
+    "series": {
+      "tips_10y_real_yield_pct": {
+        "series_id": "DFII10",
+        "latest_date": "2026-12-22",
+        "latest": 2.86
+      },
+      "sofr_overnight_pct": {
+        "series_id": "SOFR",
+        "latest_date": "2026-12-23",
+        "latest": 4.19
+      },
+      "us_industrial_production_idx": {
+        "series_id": "INDPRO",
+        "latest_date": "2026-11-01",
+        "latest": 102.2902
+      },
+      "us_rail_freight_carloads": {
+        "series_id": "RAILFRTCARLOADSD11",
+        "latest_date": "2026-09-01",
+        "latest": 979835.0
+      },
+      "usd_cny_fx": {
+        "series_id": "DEXCHUS",
+        "latest_date": "2026-12-18",
+        "latest": 6.703
+      },
+      "usd_brl_fx": {
+        "series_id": "DEXBZUS",
+        "latest_date": "2026-12-18",
+        "latest": 5.6691
+      },
+      "eur_usd_fx": {
+        "series_id": "DEXUSEU",
+        "latest_date": "2026-12-18",
+        "latest": 1.0693
+      }
+    },
+    "attribution": "Federal Reserve Bank of St. Louis (FRED Extended Macro/FX/Freight)"
+  },
+  "un_comtrade_monthly_lng_2024": {
+    "year": 2024,
+    "hs_code": "271111 (Liquefied Natural Gas)",
+    "n_months": 12,
+    "total_usd_bn": 28.9,
+    "total_mmt": 45.01,
+    "monthly": [
+      {
+        "period": "202401",
+        "fob_usd_bn": 2.757,
+        "weight_mmt": 3.935
+      },
+      {
+        "period": "202402",
+        "fob_usd_bn": 2.483,
+        "weight_mmt": 3.544
+      },
+      {
+        "period": "202403",
+        "fob_usd_bn": 2.185,
+        "weight_mmt": 3.119
+      },
+      {
+        "period": "202404",
+        "fob_usd_bn": 1.796,
+        "weight_mmt": 2.564
+      },
+      {
+        "period": "202405",
+        "fob_usd_bn": 2.124,
+        "weight_mmt": 3.032
+      },
+      {
+        "period": "202406",
+        "fob_usd_bn": 2.38,
+        "weight_mmt": 3.396
+      },
+      {
+        "period": "202407",
+        "fob_usd_bn": 2.339,
+        "weight_mmt": 3.917
+      },
+      {
+        "period": "202408",
+        "fob_usd_bn": 2.136,
+        "weight_mmt": 3.577
+      },
+      {
+        "period": "202409",
+        "fob_usd_bn": 2.244,
+        "weight_mmt": 3.758
+      },
+      {
+        "period": "202410",
+        "fob_usd_bn": 2.614,
+        "weight_mmt": 4.379
+      },
+      {
+        "period": "202411",
+        "fob_usd_bn": 2.656,
+        "weight_mmt": 4.448
+      },
+      {
+        "period": "202412",
+        "fob_usd_bn": 3.186,
+        "weight_mmt": 5.336
+      }
+    ],
+    "attribution": "UN Comtrade Database Monthly HS-271111 LNG Flows"
+  },
+  "gie_iip_capacity_outages": {
+    "active_umm_count": 50,
+    "unplanned_count": 5,
+    "unplanned_unavailable_gwh_d": 0.0,
+    "planned_unavailable_gwh_d": 0.0,
+    "attribution": "Gas Infrastructure Europe (GIE IIP REMIT Capacity Outages)"
+  },
+  "academic_electricity_maps_deep": {
+    "zones": {
+      "DE": {
+        "latest_renewable_pct": 71,
+        "latest_fossil_free_pct": 74,
+        "latest_import_mw": 3599.87,
+        "latest_export_mw": 10658.511,
+        "breakdown_hours": 24,
+        "forecast_hours": 25,
+        "forecast_min_gco2": 159.0,
+        "forecast_max_gco2": 228.0,
+        "forecast_spread_gco2": 69.0
+      },
+      "GB": {
+        "latest_renewable_pct": 61,
+        "latest_fossil_free_pct": 81,
+        "latest_import_mw": 4399.807,
+        "latest_export_mw": 3256.189,
+        "breakdown_hours": 24,
+        "forecast_hours": 25,
+        "forecast_min_gco2": 90.0,
+        "forecast_max_gco2": 182.0,
+        "forecast_spread_gco2": 92.0
+      },
+      "US-TEX-ERCO": {
+        "latest_renewable_pct": 66,
+        "latest_fossil_free_pct": 75,
+        "latest_import_mw": 6,
+        "latest_export_mw": 201.457,
+        "breakdown_hours": 24,
+        "forecast_hours": 25,
+        "forecast_min_gco2": 214.0,
+        "forecast_max_gco2": 441.0,
+        "forecast_spread_gco2": 227.0
+      }
+    },
+    "license": "academic_research_only_no_commercial_use_no_redistribution",
+    "attribution": "Electricity Maps Power Breakdown & Carbon Forecast (Academic License)"
+  },
+  "nasa_power_public_weather": {
+    "window": [
+      "2026-11-24",
+      "2026-12-24"
+    ],
+    "hubs": {
+      "Houston_ERCOT_USGC": {
+        "n_days": 31,
+        "mean_temp_c": 13.51,
+        "mean_wind_50m_ms": 5.34,
+        "mean_solar_kwh_m2_d": 2.89,
+        "total_precip_mm": 122.0
+      },
+      "North_Sea_Hamburg_DE": {
+        "n_days": 31,
+        "mean_temp_c": 2.67,
+        "mean_wind_50m_ms": 6.07,
+        "mean_solar_kwh_m2_d": 0.39,
+        "total_precip_mm": 92.1
+      },
+      "Des_Moines_Corn_Belt": {
+        "n_days": 31,
+        "mean_temp_c": 1.85,
+        "mean_wind_50m_ms": 6.9,
+        "mean_solar_kwh_m2_d": 1.9,
+        "total_precip_mm": 60.7
+      }
+    },
+    "license": "US Federal Public Domain (commercial-safe)",
+    "attribution": "NASA Langley Research Center POWER Project"
+  },
+  "open_meteo_7d_forecasts": {
+    "forecast_days": 7,
+    "hubs": {
+      "North_Sea_DE": {
+        "forecast_hours": 168,
+        "mean_wind_100m_ms": 9.28,
+        "min_wind_100m_ms": 3.93,
+        "dunkelflaute_calm_hours_lt_4ms": 1,
+        "forecast_7d_hdd65": 159.8,
+        "peak_solar_wm2": 130.0
+      },
+      "Houston_ERCOT": {
+        "forecast_hours": 168,
+        "mean_wind_100m_ms": 5.8,
+        "min_wind_100m_ms": 0.7,
+        "dunkelflaute_calm_hours_lt_4ms": 43,
+        "forecast_7d_hdd65": 54.4,
+        "peak_solar_wm2": 667.0
+      },
+      "Chicago_Midwest": {
+        "forecast_hours": 168,
+        "mean_wind_100m_ms": 4.23,
+        "min_wind_100m_ms": 0.41,
+        "dunkelflaute_calm_hours_lt_4ms": 80,
+        "forecast_7d_hdd65": 193.1,
+        "peak_solar_wm2": 424.0
+      }
+    },
+    "license": "CC BY 4.0 Non-Commercial Research Tier (Open-Meteo)",
+    "attribution": "Open-Meteo Weather Forecast API (ECMWF/GFS)"
+  },
+  "sec_edgar_energy_fundamentals": {
+    "n_peers": 7,
+    "peers": {
+      "XOM": {
+        "name": "Exxon Mobil",
+        "latest_fy_end": "2025-12-31",
+        "capex_usd_bn": 28.36,
+        "ocf_usd_bn": 51.97,
+        "revenue_usd_bn": 276.69,
+        "capex_to_ocf_ratio": 0.546
+      },
+      "CVX": {
+        "name": "Chevron",
+        "latest_fy_end": "2025-12-31",
+        "capex_usd_bn": 17.35,
+        "ocf_usd_bn": 33.94,
+        "revenue_usd_bn": 184.43,
+        "capex_to_ocf_ratio": 0.511
+      },
+      "VLO": {
+        "name": "Valero Energy",
+        "latest_fy_end": "2017-12-31",
+        "capex_usd_bn": 1.35,
+        "ocf_usd_bn": 5.83,
+        "revenue_usd_bn": null,
+        "capex_to_ocf_ratio": 0.232
+      },
+      "MPC": {
+        "name": "Marathon Petroleum",
+        "latest_fy_end": "2025-12-31",
+        "capex_usd_bn": 3.49,
+        "ocf_usd_bn": 8.25,
+        "revenue_usd_bn": 132.7,
+        "capex_to_ocf_ratio": 0.423
+      },
+      "LNG": {
+        "name": "Cheniere Energy",
+        "latest_fy_end": "2025-12-31",
+        "capex_usd_bn": 3.08,
+        "ocf_usd_bn": 5.54,
+        "revenue_usd_bn": 19.46,
+        "capex_to_ocf_ratio": 0.556
+      },
+      "FCX": {
+        "name": "Freeport-McMoRan",
+        "latest_fy_end": "2025-12-31",
+        "capex_usd_bn": 4.49,
+        "ocf_usd_bn": 5.61,
+        "revenue_usd_bn": 25.19,
+        "capex_to_ocf_ratio": 0.8
+      },
+      "ADM": {
+        "name": "Archer-Daniels-Midland",
+        "latest_fy_end": "2025-12-31",
+        "capex_usd_bn": 1.25,
+        "ocf_usd_bn": 5.45,
+        "revenue_usd_bn": 24.96,
+        "capex_to_ocf_ratio": 0.229
+      }
+    },
+    "license": "US Federal Public Domain (SEC EDGAR XBRL)",
+    "attribution": "U.S. Securities and Exchange Commission EDGAR Company Facts API"
+  },
+  "figures": [
+    "fig_23_chokepoints_rivers_uk_dk_baltic.png",
+    "fig_24_causal_bess_netload_eia_padd_edgar.png"
+  ]
+}
