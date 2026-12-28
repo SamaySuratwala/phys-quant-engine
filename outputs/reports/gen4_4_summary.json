@@ -47,12 +47,12 @@
     "attribution": "NOAA National Water Prediction Service (NWPS)"
   },
   "baltic_sea_digitraffic_ais": {
-    "total_baltic_locations": 856,
+    "total_baltic_locations": 857,
     "tankers_total": 98,
     "tankers_underway": 39,
     "tankers_anchored": 59,
     "anchored_ratio_pct": 60.2,
-    "median_underway_speed_kt": 10.3,
+    "median_underway_speed_kt": 10.7,
     "cargo_bulk_total": 294,
     "license": "CC BY 4.0 (Commercial-Safe)",
     "attribution": "Fintraffic Digitraffic Marine AIS (Baltic Sea / Gulf of Finland)"
@@ -91,11 +91,11 @@
       },
       "live_dk_co2_intensity": {
         "DK1": {
-          "utc": "2026-12-28T02:05:00",
-          "co2_gco2_kwh": 108.0
+          "utc": "2026-12-28T02:15:00",
+          "co2_gco2_kwh": 109.0
         },
         "DK2": {
-          "utc": "2026-12-28T02:05:00",
+          "utc": "2026-12-28T02:15:00",
           "co2_gco2_kwh": 100.0
         }
       },
@@ -188,12 +188,12 @@
   "fingrid_nordic_power": {
     "ok": true,
     "metrics": {
-      "nuclear_mw": 4239.4,
-      "nuclear_mw_utc": "2026-12-28T02:06:00.000Z",
-      "wind_mw": 5184.7,
-      "wind_mw_utc": "2026-12-28T02:06:00.000Z",
-      "consumption_mw": 10123.2,
-      "consumption_mw_utc": "2026-12-28T02:06:00.000Z"
+      "nuclear_mw": 4240.0,
+      "nuclear_mw_utc": "2026-12-28T02:15:00.000Z",
+      "wind_mw": 5266.2,
+      "wind_mw_utc": "2026-12-28T02:15:00.000Z",
+      "consumption_mw": 10205.7,
+      "consumption_mw_utc": "2026-12-28T02:15:00.000Z"
     },
     "license": "CC BY 4.0 (Commercial-Safe)",
     "attribution": "Fingrid Oyj Open Data (Finland / Nordic TSO)"
@@ -260,21 +260,21 @@
       },
       "SA1": {
         "n_hours": 385,
-        "mean_aud_mwh": 87.23,
+        "mean_aud_mwh": 87.24,
         "max_aud_mwh": 4096.93,
         "min_aud_mwh": -75.8,
         "neg_hours": 99
       },
       "TAS1": {
         "n_hours": 385,
-        "mean_aud_mwh": 59.3,
+        "mean_aud_mwh": 59.31,
         "max_aud_mwh": 2051.0,
         "min_aud_mwh": -65.05,
         "neg_hours": 90
       },
       "VIC1": {
         "n_hours": 385,
-        "mean_aud_mwh": 50.95,
+        "mean_aud_mwh": 50.96,
         "max_aud_mwh": 710.38,
         "min_aud_mwh": -72.15,
         "neg_hours": 117
@@ -284,9 +284,27 @@
     "attribution": "OpenElectricity / AEMO Australian NEM"
   },
   "watttime_caiso_moer": {
-    "ok": false,
-    "status": 403,
-    "note": "Verify email link to activate WattTime login"
+    "ok": true,
+    "region": "CAISO_NORTH",
+    "payload": {
+      "data": [
+        {
+          "point_time": "2026-12-28T02:15:00+00:00",
+          "value": 98.0
+        }
+      ],
+      "meta": {
+        "data_point_period_seconds": 300,
+        "region": "CAISO_NORTH",
+        "signal_type": "co2_moer",
+        "units": "percentile",
+        "warnings": [],
+        "model": {
+          "date": "2026-03-01"
+        }
+      }
+    },
+    "attribution": "WattTime Free Preview API (CAISO_NORTH co2_moer)"
   },
   "us_3iso_causal_vs_perfect_bess": {
     "ERCO": {
