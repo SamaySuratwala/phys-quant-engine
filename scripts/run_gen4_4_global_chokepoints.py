@@ -40,12 +40,17 @@ from physquant.data.chokepoints_and_open_apis import (  # noqa: E402
     fetch_digitraffic_baltic_ais_tankers,
     fetch_elexon_uk_imbalance_prices,
     fetch_energinet_eu_power_and_co2,
+    fetch_fingrid_nordic_power,
     fetch_mississippi_river_gauges,
     fetch_nasa_power_hub_weather,
     fetch_noaa_nhc_hurricanes,
     fetch_open_meteo_hub_forecasts,
+    fetch_openelectricity_australia_nem,
+    fetch_ree_esios_european_spot,
     fetch_rhine_kaub_water_level,
+    fetch_rte_france_nuclear_flows_wholesale,
     fetch_sec_edgar_energy_fundamentals,
+    fetch_watttime_caiso_moer,
 )
 from physquant.data.live_physical_feeds import (  # noqa: E402
     fetch_eia_regional_gas_and_padd_stocks,
@@ -265,10 +270,15 @@ def main() -> int:
     gie_iip_cap = fetch_gie_iip_capacity_outages()
     em_deep = fetch_electricity_maps_academic_deep(cache_dir=cache_dir)
 
-    print("[5/5] Pulling NASA POWER, Open-Meteo 7D Forecasts, SEC EDGAR 7 Peers & Plotting Figs 23-24...")
+    print("[5/5] Pulling NASA POWER, Open-Meteo, SEC EDGAR, RTE France, Fingrid, ESIOS, OpenElectricity & Plotting...")
     nasa = fetch_nasa_power_hub_weather(days=30, cache_dir=cache_dir)
     open_meteo = fetch_open_meteo_hub_forecasts(forecast_days=7)
     edgar = fetch_sec_edgar_energy_fundamentals(cache_dir=cache_dir)
+    rte_fr = fetch_rte_france_nuclear_flows_wholesale()
+    fingrid_fi = fetch_fingrid_nordic_power()
+    esios_eu = fetch_ree_esios_european_spot()
+    openelec_au = fetch_openelectricity_australia_nem()
+    watttime_ca = fetch_watttime_caiso_moer()
 
     f23 = p.figures / "fig_23_chokepoints_rivers_uk_dk_baltic.png"
     f24 = p.figures / "fig_24_causal_bess_netload_eia_padd_edgar.png"
@@ -276,12 +286,17 @@ def main() -> int:
     _plot_fig24(causal_bess, eia_reg, edgar, f24)
 
     summary = {
-        "edition": "Gen 4.4 Global Physical Chokepoints, Causal BESS & Full 23-Source Stack",
+        "edition": "Gen 4.5 Global Physical Chokepoints, European/Australian TSO Stack & Causal BESS",
         "rhine_kaub_chokepoint": kaub,
         "mississippi_river_gauges": miss,
         "baltic_sea_digitraffic_ais": baltic,
         "noaa_nhc_hurricanes": nhc,
         "europe_live_power_and_bess": {"energinet": energinet_meta, "elexon_uk": uk_meta, "bess_4h_live_eu_uk": eu_bess},
+        "rte_france_nuclear_flows_wholesale": rte_fr,
+        "fingrid_nordic_power": fingrid_fi,
+        "ree_esios_6country_eu_spot": esios_eu,
+        "openelectricity_australia_nem_academic": openelec_au,
+        "watttime_caiso_moer": watttime_ca,
         "us_3iso_causal_vs_perfect_bess": causal_bess,
         "ercot_net_load_and_west_congestion": ercot_net_load,
         "eia_regional_salt_and_padd": eia_reg,

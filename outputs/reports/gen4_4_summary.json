@@ -1,5 +1,5 @@
 {
-  "edition": "Gen 4.4 Global Physical Chokepoints, Causal BESS & Full 23-Source Stack",
+  "edition": "Gen 4.5 Global Physical Chokepoints, European/Australian TSO Stack & Causal BESS",
   "rhine_kaub_chokepoint": {
     "station": "Kaub (Middle Rhine km 546.3)",
     "timestamp": "2026-12-27T18:15:00+01:00",
@@ -47,13 +47,13 @@
     "attribution": "NOAA National Water Prediction Service (NWPS)"
   },
   "baltic_sea_digitraffic_ais": {
-    "total_baltic_locations": 891,
-    "tankers_total": 101,
-    "tankers_underway": 42,
-    "tankers_anchored": 58,
-    "anchored_ratio_pct": 57.4,
+    "total_baltic_locations": 856,
+    "tankers_total": 98,
+    "tankers_underway": 39,
+    "tankers_anchored": 59,
+    "anchored_ratio_pct": 60.2,
     "median_underway_speed_kt": 10.3,
-    "cargo_bulk_total": 300,
+    "cargo_bulk_total": 294,
     "license": "CC BY 4.0 (Commercial-Safe)",
     "attribution": "Fintraffic Digitraffic Marine AIS (Baltic Sea / Gulf of Finland)"
   },
@@ -91,12 +91,12 @@
       },
       "live_dk_co2_intensity": {
         "DK1": {
-          "utc": "2026-12-27T17:15:00",
-          "co2_gco2_kwh": 29.0
+          "utc": "2026-12-28T02:05:00",
+          "co2_gco2_kwh": 108.0
         },
         "DK2": {
-          "utc": "2026-12-27T17:15:00",
-          "co2_gco2_kwh": 23.0
+          "utc": "2026-12-28T02:05:00",
+          "co2_gco2_kwh": 100.0
         }
       },
       "license": "Energinet Open Commercial Data (zero API key)",
@@ -139,6 +139,154 @@
         "capture_spread": 92.43
       }
     }
+  },
+  "rte_france_nuclear_flows_wholesale": {
+    "ok": true,
+    "generation_mw": {
+      "BIOMASS": 272.0,
+      "FOSSIL_GAS": 1083.0,
+      "FOSSIL_HARD_COAL": -1.0,
+      "FOSSIL_OIL": 38.0,
+      "HYDRO_PUMPED_STORAGE": -3285.0,
+      "HYDRO_RUN_OF_RIVER_AND_POUNDAGE": 3213.0,
+      "HYDRO_WATER_RESERVOIR": 441.0,
+      "NUCLEAR": 40237.0,
+      "SOLAR": 0.0,
+      "WASTE": 399.0,
+      "WIND_OFFSHORE": 2245.0,
+      "WIND_ONSHORE": 10629.0,
+      "TOTAL": 55271.0
+    },
+    "nuclear_mw": 40237.0,
+    "net_export_mw": 7750.0,
+    "flows_mw": {
+      "Germany->France": 0.0,
+      "Belgium->France": 0.0,
+      "Spain->France": 0.0,
+      "France->Germany": 1557.0,
+      "France->Belgium": 322.0,
+      "France->Spain": 2657.0,
+      "France->Italy": 1753.0,
+      "France->England-IFA": 0.0,
+      "France->England-IFA2": 0.0,
+      "France->Switzerland": 3159.0,
+      "Italy->France": 0.0,
+      "England-IFA->France": 1398.0,
+      "England-IFA2->France": 300.0,
+      "Switzerland->France": 0.0
+    },
+    "wholesale_eur_mwh": {
+      "n_intervals": 96,
+      "mean_eur_mwh": 52.48,
+      "max_eur_mwh": 118.99,
+      "min_eur_mwh": 4.3,
+      "latest_eur_mwh": 53.87
+    },
+    "license": "RTE France Open Data (Commercial-Safe)",
+    "attribution": "RTE (Reseau de Transport d'Electricite France)"
+  },
+  "fingrid_nordic_power": {
+    "ok": true,
+    "metrics": {
+      "nuclear_mw": 4239.4,
+      "nuclear_mw_utc": "2026-12-28T02:06:00.000Z",
+      "wind_mw": 5184.7,
+      "wind_mw_utc": "2026-12-28T02:06:00.000Z",
+      "consumption_mw": 10123.2,
+      "consumption_mw_utc": "2026-12-28T02:06:00.000Z"
+    },
+    "license": "CC BY 4.0 (Commercial-Safe)",
+    "attribution": "Fingrid Oyj Open Data (Finland / Nordic TSO)"
+  },
+  "ree_esios_6country_eu_spot": {
+    "ok": true,
+    "zones": {
+      "Portugal": {
+        "n_periods": 96,
+        "mean_eur_mwh": 69.86,
+        "max_eur_mwh": 129.75,
+        "min_eur_mwh": 20.79
+      },
+      "Francia": {
+        "n_periods": 96,
+        "mean_eur_mwh": 52.48,
+        "max_eur_mwh": 118.99,
+        "min_eur_mwh": 4.3
+      },
+      "Espa\u00f1a": {
+        "n_periods": 96,
+        "mean_eur_mwh": 69.86,
+        "max_eur_mwh": 129.75,
+        "min_eur_mwh": 20.79
+      },
+      "Alemania": {
+        "n_periods": 96,
+        "mean_eur_mwh": 32.85,
+        "max_eur_mwh": 84.91,
+        "min_eur_mwh": 0.0
+      },
+      "B\u00e9lgica": {
+        "n_periods": 96,
+        "mean_eur_mwh": 51.88,
+        "max_eur_mwh": 127.29,
+        "min_eur_mwh": 2.19
+      },
+      "Pa\u00edses Bajos": {
+        "n_periods": 96,
+        "mean_eur_mwh": 60.14,
+        "max_eur_mwh": 159.66,
+        "min_eur_mwh": 0.57
+      }
+    },
+    "license": "Red Electrica de Espana ESIOS Open Data (Commercial-Safe)",
+    "attribution": "REE Spain ESIOS Indicator #600 (European SPOT)"
+  },
+  "openelectricity_australia_nem_academic": {
+    "ok": true,
+    "regions": {
+      "NSW1": {
+        "n_hours": 385,
+        "mean_aud_mwh": 93.28,
+        "max_aud_mwh": 298.73,
+        "min_aud_mwh": -8.38,
+        "neg_hours": 8
+      },
+      "QLD1": {
+        "n_hours": 385,
+        "mean_aud_mwh": 89.85,
+        "max_aud_mwh": 289.35,
+        "min_aud_mwh": -9.41,
+        "neg_hours": 24
+      },
+      "SA1": {
+        "n_hours": 385,
+        "mean_aud_mwh": 87.23,
+        "max_aud_mwh": 4096.93,
+        "min_aud_mwh": -75.8,
+        "neg_hours": 99
+      },
+      "TAS1": {
+        "n_hours": 385,
+        "mean_aud_mwh": 59.3,
+        "max_aud_mwh": 2051.0,
+        "min_aud_mwh": -65.05,
+        "neg_hours": 90
+      },
+      "VIC1": {
+        "n_hours": 385,
+        "mean_aud_mwh": 50.95,
+        "max_aud_mwh": 710.38,
+        "min_aud_mwh": -72.15,
+        "neg_hours": 117
+      }
+    },
+    "license": "CC BY-NC 4.0 Academic Research ONLY (NEVER commercial)",
+    "attribution": "OpenElectricity / AEMO Australian NEM"
+  },
+  "watttime_caiso_moer": {
+    "ok": false,
+    "status": 403,
+    "note": "Verify email link to activate WattTime login"
   },
   "us_3iso_causal_vs_perfect_bess": {
     "ERCO": {
@@ -420,27 +568,27 @@
     "hubs": {
       "North_Sea_DE": {
         "forecast_hours": 168,
-        "mean_wind_100m_ms": 9.28,
-        "min_wind_100m_ms": 3.93,
+        "mean_wind_100m_ms": 9.63,
+        "min_wind_100m_ms": 3.49,
         "dunkelflaute_calm_hours_lt_4ms": 1,
-        "forecast_7d_hdd65": 159.8,
-        "peak_solar_wm2": 130.0
+        "forecast_7d_hdd65": 160.4,
+        "peak_solar_wm2": 174.0
       },
       "Houston_ERCOT": {
         "forecast_hours": 168,
-        "mean_wind_100m_ms": 5.8,
-        "min_wind_100m_ms": 0.7,
-        "dunkelflaute_calm_hours_lt_4ms": 43,
-        "forecast_7d_hdd65": 54.4,
-        "peak_solar_wm2": 667.0
+        "mean_wind_100m_ms": 5.88,
+        "min_wind_100m_ms": 0.6,
+        "dunkelflaute_calm_hours_lt_4ms": 37,
+        "forecast_7d_hdd65": 48.6,
+        "peak_solar_wm2": 683.0
       },
       "Chicago_Midwest": {
         "forecast_hours": 168,
-        "mean_wind_100m_ms": 4.23,
-        "min_wind_100m_ms": 0.41,
-        "dunkelflaute_calm_hours_lt_4ms": 80,
-        "forecast_7d_hdd65": 193.1,
-        "peak_solar_wm2": 424.0
+        "mean_wind_100m_ms": 5.33,
+        "min_wind_100m_ms": 1.56,
+        "dunkelflaute_calm_hours_lt_4ms": 52,
+        "forecast_7d_hdd65": 179.7,
+        "peak_solar_wm2": 422.0
       }
     },
     "license": "CC BY 4.0 Non-Commercial Research Tier (Open-Meteo)",

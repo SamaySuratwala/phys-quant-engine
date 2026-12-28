@@ -14,15 +14,18 @@ Connects 9 high-value zero-API-key primary public sources:
 
 from __future__ import annotations
 
+import base64
 import json
+import os
 import time
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 import pandas as pd
 import requests
+from requests.auth import HTTPBasicAuth
 
 PEGELONLINE_KAUB_BASE = "https://www.pegelonline.wsv.de/webservices/rest-api/v2/stations/KAUB/W"
 NOAA_NWPS_BASE = "https://api.water.noaa.gov/nwps/v1/gauges"
@@ -533,3 +536,243 @@ def fetch_open_meteo_hub_forecasts(*, forecast_days: int = 7, timeout: int = 15)
         "license": "CC BY 4.0 Non-Commercial Research Tier (Open-Meteo)",
         "attribution": "Open-Meteo Weather Forecast API (ECMWF/GFS)",
     }
+
+
+def fetch_rte_france_nuclear_flows_wholesale(*, timeout: int = 18) -> dict[str, Any]:
+    """Fetch live French Nuclear MW, generation mix, cross-border flows & wholesale prices via RTE OAuth2."""
+    def _token(tag: str) -> str | None:
+        cid = os.getenv(f"RTE_CLIENT_ID_{tag}", "").strip() or os.getenv("RTE_CLIENT_ID", "").strip()
+        csec = os.getenv(f"RTE_CLIENT_SECRET_{tag}", "").strip() or os.getenv("RTE_CLIENT_SECRET", "").strip()
+        if not cid or not csec:
+            return None
+        b64 = base64.b64encode(f"{cid}:{csec}".encode()).decode("ascii")
+        rt = requests.post(
+            "https://digital.iservices.rte-france.com/token/oauth/",
+            headers={"Authorization": f"Basic {b64}", "Content-Type": "application/x-www-form-urlencoded"},
+            timeout=timeout,
+        )
+        if rt.status_code != 200:
+            return None
+        return str(rt.json().get("access_token") or "") or None
+
+    out: dict[str, Any] = {
+        "ok": False,
+        "generation_mw": {},
+        "nuclear_mw": None,
+        "net_export_mw": None,
+        "flows_mw": {},
+        "wholesale_eur_mwh": {},
+        "license": "RTE France Open Data (Commercial-Safe)",
+        "attribution": "RTE (Reseau de Transport d'Electricite France)",
+    }
+    try:
+        t_gen = _token("ACTUAL_GENERATION")
+        if t_gen:
+            rg = requests.get(
+                "https://digital.iservices.rte-france.com/open_api/actual_generation/v1/actual_generations_per_production_type",
+                headers={"Authorization": f"Bearer {t_gen}", "Accept": "application/json"},
+                timeout=timeout,
+            )
+            if rg.status_code == 200:
+                gen_map: dict[str, float] = {}
+                for blk in rg.json().get("actual_generations_per_production_type") or []:
+                    pt = str(blk.get("production_type") or "")
+                    vals = blk.get("values") or []
+                    if pt and vals and vals[-1].get("value") is not None:
+                        gen_map[pt] = float(vals[-1]["value"])
+                out["generation_mw"] = gen_map
+                out["nuclear_mw"] = gen_map.get("NUCLEAR")
+                out["ok"] = bool(gen_map)
+    except (requests.RequestException, ValueError):
+        pass
+
+    try:
+        t_fl = _token("PHYSICAL_FLOWS")
+        if t_fl:
+            rf = requests.get(
+                "https://digital.iservices.rte-france.com/open_api/physical_flow/v1/physical_flows",
+                headers={"Authorization": f"Bearer {t_fl}", "Accept": "application/json"},
+                timeout=timeout,
+            )
+            if rf.status_code == 200:
+                net_exp = 0.0
+                flows: dict[str, float] = {}
+                for blk in rf.json().get("physical_flows") or []:
+                    snd = str(blk.get("sender_country_name") or "")
+                    rcv = str(blk.get("receiver_country_name") or "")
+                    vals = blk.get("values") or []
+                    if not vals or vals[-1].get("value") is None:
+                        continue
+                    mw = float(vals[-1]["value"])
+                    flows[f"{snd}->{rcv}"] = mw
+                    if snd == "France":
+                        net_exp += mw
+                    elif rcv == "France":
+                        net_exp -= mw
+                out["flows_mw"] = flows
+                out["net_export_mw"] = round(net_exp, 1)
+                if flows:
+                    out["ok"] = True
+    except (requests.RequestException, ValueError):
+        pass
+
+    try:
+        t_wh = _token("WHOLESALE_MARKETS")
+        if t_wh:
+            now_cet = datetime.now(timezone(timedelta(hours=1))).replace(minute=0, second=0, microsecond=0)
+            rw = requests.get(
+                "https://digital.iservices.rte-france.com/open_api/wholesale_market/v3/france_power_exchanges",
+                headers={"Authorization": f"Bearer {t_wh}", "Accept": "application/json"},
+                params={"start_date": (now_cet - timedelta(days=1)).isoformat(), "end_date": now_cet.isoformat()},
+                timeout=timeout,
+            )
+            if rw.status_code == 200:
+                blk = (rw.json().get("france_power_exchanges") or [{}])[0]
+                vals = blk.get("values") or []
+                pxs = [float(x["price"]) for x in vals if x.get("price") is not None]
+                if pxs:
+                    out["wholesale_eur_mwh"] = {
+                        "n_intervals": len(pxs),
+                        "mean_eur_mwh": round(float(np.mean(pxs)), 2),
+                        "max_eur_mwh": round(float(np.max(pxs)), 2),
+                        "min_eur_mwh": round(float(np.min(pxs)), 2),
+                        "latest_eur_mwh": round(pxs[-1], 2),
+                    }
+                    out["ok"] = True
+    except (requests.RequestException, ValueError):
+        pass
+    return out
+
+
+def fetch_fingrid_nordic_power(*, timeout: int = 15) -> dict[str, Any]:
+    """Fetch live Finnish Nuclear, Wind & Consumption MW via Fingrid Open Data (CC BY 4.0)."""
+    key = os.getenv("FINGRID_API_KEY", "").strip()
+    if not key:
+        return {"ok": False, "reason": "FINGRID_API_KEY unset"}
+    metrics: dict[str, Any] = {}
+    for idx, (ds_id, label) in enumerate(((188, "nuclear_mw"), (181, "wind_mw"), (193, "consumption_mw"))):
+        if idx > 0:
+            time.sleep(1.6)
+        try:
+            r = requests.get(
+                f"https://data.fingrid.fi/api/datasets/{ds_id}/data/latest",
+                headers={"x-api-key": key, "Accept": "application/json"},
+                timeout=timeout,
+            )
+            if r.status_code == 200:
+                jd = r.json()
+                metrics[label] = round(float(jd.get("value") or 0.0), 1)
+                metrics[f"{label}_utc"] = str(jd.get("endTime") or "")
+        except (requests.RequestException, ValueError):
+            continue
+    return {
+        "ok": len(metrics) > 0,
+        "metrics": metrics,
+        "license": "CC BY 4.0 (Commercial-Safe)",
+        "attribution": "Fingrid Oyj Open Data (Finland / Nordic TSO)",
+    }
+
+
+def fetch_ree_esios_european_spot(*, timeout: int = 15) -> dict[str, Any]:
+    """Fetch live 6-country Western European Day-Ahead SPOT prices via REE Spain ESIOS #600."""
+    tok = os.getenv("ESIOS_API_TOKEN", "").strip()
+    if not tok:
+        return {"ok": False, "reason": "ESIOS_API_TOKEN unset"}
+    try:
+        r = requests.get(
+            "https://api.esios.ree.es/indicators/600",
+            headers={"Accept": "application/json; application/vnd.esios-api-v1+json", "x-api-key": tok},
+            timeout=timeout,
+        )
+        if r.status_code != 200:
+            return {"ok": False, "status": r.status_code}
+        vals = (r.json().get("indicator") or {}).get("values") or []
+        by_geo: dict[str, list[float]] = {}
+        for v in vals:
+            gn = str(v.get("geo_name") or "")
+            if gn and v.get("value") is not None:
+                by_geo.setdefault(gn, []).append(float(v["value"]))
+        zones = {
+            gn: {
+                "n_periods": len(pxs),
+                "mean_eur_mwh": round(float(np.mean(pxs)), 2),
+                "max_eur_mwh": round(float(np.max(pxs)), 2),
+                "min_eur_mwh": round(float(np.min(pxs)), 2),
+            }
+            for gn, pxs in by_geo.items()
+        }
+        return {
+            "ok": len(zones) > 0,
+            "zones": zones,
+            "license": "Red Electrica de Espana ESIOS Open Data (Commercial-Safe)",
+            "attribution": "REE Spain ESIOS Indicator #600 (European SPOT)",
+        }
+    except (requests.RequestException, ValueError) as exc:
+        return {"ok": False, "error": type(exc).__name__}
+
+
+def fetch_openelectricity_australia_nem(*, timeout: int = 18) -> dict[str, Any]:
+    """Fetch Australian NEM hourly regional market prices (ACADEMIC CC BY-NC 4.0 ONLY - phys-quant-engine)."""
+    key = os.getenv("OPENELECTRICITY_API_KEY", "").strip()
+    if not key:
+        return {"ok": False, "reason": "OPENELECTRICITY_API_KEY unset"}
+    try:
+        r = requests.get(
+            "https://api.openelectricity.org.au/v4/market/network/NEM",
+            headers={"Authorization": f"Bearer {key}", "Accept": "application/json"},
+            params={"metrics": "price", "interval": "1h", "primary_grouping": "network_region"},
+            timeout=timeout,
+        )
+        if r.status_code != 200:
+            return {"ok": False, "status": r.status_code}
+        blocks = r.json().get("data") or []
+        regions: dict[str, Any] = {}
+        for blk in blocks:
+            for res in blk.get("results") or []:
+                reg = str((res.get("columns") or {}).get("region") or res.get("name") or "")
+                pts = [float(p[1]) for p in (res.get("data") or []) if len(p) >= 2 and p[1] is not None]
+                if reg and pts:
+                    regions[reg] = {
+                        "n_hours": len(pts),
+                        "mean_aud_mwh": round(float(np.mean(pts)), 2),
+                        "max_aud_mwh": round(float(np.max(pts)), 2),
+                        "min_aud_mwh": round(float(np.min(pts)), 2),
+                        "neg_hours": sum(1 for x in pts if x < 0.0),
+                    }
+        return {
+            "ok": len(regions) > 0,
+            "regions": regions,
+            "license": "CC BY-NC 4.0 Academic Research ONLY (NEVER commercial)",
+            "attribution": "OpenElectricity / AEMO Australian NEM",
+        }
+    except (requests.RequestException, ValueError) as exc:
+        return {"ok": False, "error": type(exc).__name__}
+
+
+def fetch_watttime_caiso_moer(*, timeout: int = 15) -> dict[str, Any]:
+    """Fetch live CAISO_NORTH marginal CO2 signal via WattTime free tier (fails gracefully if email unverified)."""
+    user = os.getenv("WATTTIME_USERNAME", "").strip()
+    pwd = os.getenv("WATTTIME_PASSWORD", "").strip()
+    if not user or not pwd:
+        return {"ok": False, "reason": "WATTTIME credentials unset"}
+    try:
+        rl = requests.get("https://api.watttime.org/login", auth=HTTPBasicAuth(user, pwd), timeout=timeout)
+        if rl.status_code != 200:
+            return {"ok": False, "status": rl.status_code, "note": "Verify email link to activate WattTime login"}
+        tok = str(rl.json().get("token") or "")
+        rs = requests.get(
+            "https://api.watttime.org/v3/signal-index",
+            headers={"Authorization": f"Bearer {tok}"},
+            params={"region": "CAISO_NORTH", "signal_type": "co2_moer"},
+            timeout=timeout,
+        )
+        if rs.status_code != 200:
+            return {"ok": False, "status": rs.status_code}
+        return {
+            "ok": True,
+            "region": "CAISO_NORTH",
+            "payload": rs.json(),
+            "attribution": "WattTime Free Preview API (CAISO_NORTH co2_moer)",
+        }
+    except (requests.RequestException, ValueError) as exc:
+        return {"ok": False, "error": type(exc).__name__}
