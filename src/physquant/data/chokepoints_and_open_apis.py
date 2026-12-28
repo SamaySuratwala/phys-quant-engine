@@ -541,8 +541,16 @@ def fetch_open_meteo_hub_forecasts(*, forecast_days: int = 7, timeout: int = 15)
 def fetch_rte_france_nuclear_flows_wholesale(*, timeout: int = 18) -> dict[str, Any]:
     """Fetch live French Nuclear MW, generation mix, cross-border flows & wholesale prices via RTE OAuth2."""
     def _token(tag: str) -> str | None:
-        cid = os.getenv(f"RTE_CLIENT_ID_{tag}", "").strip() or os.getenv("RTE_CLIENT_ID", "").strip()
-        csec = os.getenv(f"RTE_CLIENT_SECRET_{tag}", "").strip() or os.getenv("RTE_CLIENT_SECRET", "").strip()
+        cid = (
+            os.getenv("RTE_CLIENT_ID_ALL", "").strip()
+            or os.getenv(f"RTE_CLIENT_ID_{tag}", "").strip()
+            or os.getenv("RTE_CLIENT_ID", "").strip()
+        )
+        csec = (
+            os.getenv("RTE_CLIENT_SECRET_ALL", "").strip()
+            or os.getenv(f"RTE_CLIENT_SECRET_{tag}", "").strip()
+            or os.getenv("RTE_CLIENT_SECRET", "").strip()
+        )
         if not cid or not csec:
             return None
         b64 = base64.b64encode(f"{cid}:{csec}".encode()).decode("ascii")

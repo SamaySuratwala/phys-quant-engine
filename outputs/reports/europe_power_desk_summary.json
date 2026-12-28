@@ -1,0 +1,50 @@
+{
+  "mode": "live_entsoe",
+  "attribution": "ENTSO-E Transparency Platform (A44/A75/A69/A11)",
+  "eu_bess_4h_by_zone": {
+    "DE_LU": {
+      "n_hours": 1440,
+      "mean_da_eur_mwh": 140.96,
+      "p95_da_eur_mwh": 223.47,
+      "neg_price_hours": 0,
+      "bess_4h_eur_per_kw_yr": 31.26,
+      "bess_capture_spread_eur_mwh": 65.85
+    },
+    "FR": {
+      "n_hours": 1421,
+      "mean_da_eur_mwh": 126.28,
+      "p95_da_eur_mwh": 212.32,
+      "neg_price_hours": 0,
+      "bess_4h_eur_per_kw_yr": 26.77,
+      "bess_capture_spread_eur_mwh": 64.52
+    },
+    "NL": {
+      "n_hours": 1435,
+      "mean_da_eur_mwh": 139.19,
+      "p95_da_eur_mwh": 216.58,
+      "neg_price_hours": 0,
+      "bess_4h_eur_per_kw_yr": 18.2,
+      "bess_capture_spread_eur_mwh": 71.81
+    }
+  },
+  "de_500mw_ccgt_clean_spark": {
+    "ttf_eur_mwh": 65.95,
+    "eua_eur_tco2": 68.0,
+    "ccgt_srmc_eur_mwh": 148.07,
+    "mean_clean_spark_eur_mwh": -7.11,
+    "in_the_money_cf_pct": 51.5,
+    "annualized_500mw_gross_margin_meur": 84.33
+  },
+  "germany_dunkelflaute_regime": {
+    "n_hours_merged": 336,
+    "dunkelflaute_p15_ren_mw_threshold": 9911.0,
+    "mean_de_price_dunkelflaute_eur_mwh": 179.64,
+    "mean_de_price_normal_eur_mwh": 141.88,
+    "dunkelflaute_premium_eur_mwh": 37.76,
+    "mean_fr_to_de_flow_dunkelflaute_mw": 3087.3,
+    "mean_fr_to_de_flow_normal_mw": 2629.7
+  },
+  "de_load_actual_vs_forecast_hours": 336,
+  "fr_nuclear_outage_events": 71,
+  "fr_total_unavailable_mw_events": 67227.0
+}

@@ -17,8 +17,10 @@ box even before API keys are added to ``.env``.
 
 from __future__ import annotations
 
+import io
 import os
 import xml.etree.ElementTree as ET
+import zipfile
 from dataclasses import dataclass
 from datetime import date
 from typing import Any
@@ -492,6 +494,19 @@ def fetch_entsoe_generation_outages(
         timeout=timeout,
     )
     resp.raise_for_status()
+    raw_bytes = resp.content
+    if raw_bytes[:2] == b"PK":
+        frames: list[pd.DataFrame] = []
+        with zipfile.ZipFile(io.BytesIO(raw_bytes)) as zf:
+            for name in zf.namelist():
+                if name.lower().endswith(".xml"):
+                    try:
+                        df_i = parse_entsoe_outages_xml(zf.read(name).decode("utf-8", errors="ignore"), zone)
+                        if not df_i.empty:
+                            frames.append(df_i)
+                    except ET.ParseError:
+                        continue
+        return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()
     return parse_entsoe_outages_xml(resp.text, zone)
 
 

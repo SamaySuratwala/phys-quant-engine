@@ -1,0 +1,914 @@
+{
+  "edition": "Gen 5.0 Full-Stack Global Primary API Squeeze",
+  "generated_at_utc": "2026-12-28T17:32:01Z",
+  "rte_france_full_12ep": {
+    "ok": true,
+    "endpoints_succeeded": [
+      "actual_generation_v1",
+      "installed_capacities_v1",
+      "water_reserves_v1",
+      "unavailability_v7",
+      "consumption_v1",
+      "generation_forecast_v3",
+      "wholesale_market_v3",
+      "balancing_energy_v5",
+      "physical_flows_v1",
+      "ntc_v2",
+      "tempo_v1"
+    ],
+    "license": "RTE France Open Data (Commercial-Safe)",
+    "attribution": "RTE (Reseau de Transport d'Electricite France)",
+    "actual_generation_mw": {
+      "BIOMASS": 268.0,
+      "FOSSIL_GAS": 1112.0,
+      "FOSSIL_HARD_COAL": -1.0,
+      "FOSSIL_OIL": 38.0,
+      "HYDRO_PUMPED_STORAGE": 3268.0,
+      "HYDRO_RUN_OF_RIVER_AND_POUNDAGE": 4762.0,
+      "HYDRO_WATER_RESERVOIR": 1424.0,
+      "NUCLEAR": 48265.0,
+      "SOLAR": 269.0,
+      "WASTE": 406.0,
+      "WIND_OFFSHORE": 1093.0,
+      "WIND_ONSHORE": 5841.0,
+      "TOTAL": 66745.0
+    },
+    "installed_capacities_mw": {
+      "FOSSIL_HARD_COAL": 1810.71,
+      "FOSSIL_GAS": 11065.63,
+      "NUCLEAR": 62990.0,
+      "HYDRO_PUMPED_STORAGE": 5046.05,
+      "WIND_OFFSHORE": 2008.2,
+      "GEOTHERMAL": 1.85,
+      "OTHER": 1169.72,
+      "WASTE": 471.33,
+      "BIOMASS": 973.05,
+      "SOLAR": 23012.84,
+      "FOSSIL_OIL": 2454.51,
+      "HYDRO_WATER_RESERVOIR": 8692.0,
+      "HYDRO_RUN_OF_RIVER_AND_POUNDAGE": 9489.87,
+      "WIND_ONSHORE": 12871.96,
+      "MARINE": 240.54
+    },
+    "nuclear_fleet_availability_pct": 76.62,
+    "water_reserves_mwh": {
+      "latest_mwh": 1502255.0,
+      "latest_start": "2026-12-21T00:00:00+01:00",
+      "n_weeks": 1
+    },
+    "remit_unavailabilities_v7": {
+      "active_events": 21,
+      "unplanned_events": 9,
+      "nuclear_unavailable_mw_listed": 3652.0,
+      "top_outages": [
+        {
+          "unit": "NOGENT 2",
+          "fuel_type": "NUCLEAR",
+          "unavailability_type": "PLANNED",
+          "unavailable_mw": 780.0
+        },
+        {
+          "unit": "ST LAURENT 2",
+          "fuel_type": "NUCLEAR",
+          "unavailability_type": "PLANNED",
+          "unavailable_mw": 735.0
+        },
+        {
+          "unit": "ST LAURENT 2",
+          "fuel_type": "NUCLEAR",
+          "unavailability_type": "UNPLANNED",
+          "unavailable_mw": 619.0
+        },
+        {
+          "unit": "ST LAURENT 2",
+          "fuel_type": "NUCLEAR",
+          "unavailability_type": "UNPLANNED",
+          "unavailable_mw": 619.0
+        },
+        {
+          "unit": "ST LAURENT 2",
+          "fuel_type": "NUCLEAR",
+          "unavailability_type": "UNPLANNED",
+          "unavailable_mw": 619.0
+        },
+        {
+          "unit": "BLENOD 5",
+          "fuel_type": "FOSSIL_GAS",
+          "unavailability_type": "PLANNED",
+          "unavailable_mw": 427.0
+        }
+      ]
+    },
+    "consumption_short_term": {
+      "latest_realised_mw": 53838.0,
+      "n_matched_intervals": 96,
+      "mean_load_error_mw": 877.1,
+      "rmse_load_error_mw": 1287.8,
+      "max_abs_error_mw": 3029.0
+    },
+    "generation_forecast_d1_mw": {
+      "WIND_ONSHORE": {
+        "mean_mw": 8177.8,
+        "max_mw": 11417.4,
+        "min_mw": 5024.1
+      },
+      "WIND_OFFSHORE": {
+        "mean_mw": 1264.1,
+        "max_mw": 1616.0,
+        "min_mw": 628.4
+      },
+      "SOLAR": {
+        "mean_mw": 1031.8,
+        "max_mw": 5440.0,
+        "min_mw": 0.0
+      },
+      "AGGREGATED_CPC": {
+        "mean_mw": 6044.2,
+        "max_mw": 8810.0,
+        "min_mw": 3912.0
+      },
+      "MDSETRF": {
+        "mean_mw": 0.0,
+        "max_mw": 0.0,
+        "min_mw": 0.0
+      },
+      "MDSESTS": {
+        "mean_mw": 0.0,
+        "max_mw": 0.0,
+        "min_mw": 0.0
+      }
+    },
+    "wholesale_epex_fr_bess": {
+      "n_intervals": 96,
+      "dt_hours": 1.0,
+      "mean_eur_mwh": 64.55,
+      "max_eur_mwh": 108.23,
+      "min_eur_mwh": 24.94,
+      "neg_intervals": 0,
+      "mean_volume_mwh": 15863.8,
+      "bess_4h_eur_per_kw_yr": 19.5,
+      "bess_capture_spread_eur_mwh": 53.44
+    },
+    "balancing_imbalance_v5": {
+      "n_intervals": 192,
+      "mean_pos_isp_eur_mwh": 15.79,
+      "mean_neg_isp_eur_mwh": 22.12,
+      "max_isp_eur_mwh": 197.3,
+      "min_isp_eur_mwh": -270.0,
+      "mean_system_imbalance_mw": 144.7
+    },
+    "physical_flows_mw": {
+      "Germany->France": 547.0,
+      "Belgium->France": 1000.0,
+      "Spain->France": 0.0,
+      "France->Germany": 0.0,
+      "France->Belgium": 0.0,
+      "France->Spain": 2806.0,
+      "France->Italy": 1793.0,
+      "France->England-IFA": 1520.0,
+      "France->England-IFA2": 998.0,
+      "France->Switzerland": 933.0,
+      "Italy->France": 0.0,
+      "England-IFA->France": 0.0,
+      "England-IFA2->France": 0.0,
+      "Switzerland->France": 0.0
+    },
+    "net_export_mw": 6503.0,
+    "ntc_capacities_mw": {
+      "ENGLAND_IFA->FRANCE": 1500.0,
+      "FRANCE->ENGLAND_IFA": 1500.0,
+      "ENGLAND_IFA2->FRANCE": 1014.0,
+      "FRANCE->ENGLAND_IFA2": 1014.0,
+      "ENGLAND_ELK->FRANCE": 1014.0,
+      "FRANCE->ENGLAND_ELK": 1014.0,
+      "SPAIN->FRANCE": 2775.0,
+      "FRANCE->SPAIN": 2775.0,
+      "SWITZERLAND->FRANCE": 1271.0,
+      "FRANCE->SWITZERLAND": 3000.0,
+      "ITALY->FRANCE": 1934.0,
+      "FRANCE->ITALY": 4263.0
+    },
+    "tempo_v1": {
+      "color": "BLUE",
+      "start_date": "2026-12-29"
+    }
+  },
+  "entsoe_pan_europe": {
+    "ok": true,
+    "window_days": 7,
+    "zones": {
+      "DE_LU": {
+        "n_hours": 192,
+        "mean_eur_mwh": 116.68,
+        "max_eur_mwh": 227.98,
+        "min_eur_mwh": 1.0,
+        "neg_hours": 0,
+        "bess_4h_eur_per_kw_yr": 64.51,
+        "bess_capture_spread_eur_mwh": 78.2,
+        "bess_fce_per_day": 0.759
+      },
+      "FR": {
+        "n_hours": 192,
+        "mean_eur_mwh": 110.31,
+        "max_eur_mwh": 219.1,
+        "min_eur_mwh": 5.58,
+        "neg_hours": 0,
+        "bess_4h_eur_per_kw_yr": 65.06,
+        "bess_capture_spread_eur_mwh": 88.49,
+        "bess_fce_per_day": 0.658
+      },
+      "NL": {
+        "n_hours": 192,
+        "mean_eur_mwh": 118.76,
+        "max_eur_mwh": 225.95,
+        "min_eur_mwh": 1.13,
+        "neg_hours": 0,
+        "bess_4h_eur_per_kw_yr": 66.17,
+        "bess_capture_spread_eur_mwh": 91.36,
+        "bess_fce_per_day": 0.645
+      },
+      "BE": {
+        "n_hours": 192,
+        "mean_eur_mwh": 115.05,
+        "max_eur_mwh": 222.61,
+        "min_eur_mwh": 2.5,
+        "neg_hours": 0,
+        "bess_4h_eur_per_kw_yr": 61.55,
+        "bess_capture_spread_eur_mwh": 94.39,
+        "bess_fce_per_day": 0.572
+      },
+      "ES": {
+        "n_hours": 192,
+        "mean_eur_mwh": 110.03,
+        "max_eur_mwh": 217.58,
+        "min_eur_mwh": 5.78,
+        "neg_hours": 0,
+        "bess_4h_eur_per_kw_yr": 84.38,
+        "bess_capture_spread_eur_mwh": 72.59,
+        "bess_fce_per_day": 1.129
+      },
+      "IT_NORTH": {
+        "n_hours": 192,
+        "mean_eur_mwh": 181.05,
+        "max_eur_mwh": 228.61,
+        "min_eur_mwh": 73.08,
+        "neg_hours": 0,
+        "bess_4h_eur_per_kw_yr": 41.96,
+        "bess_capture_spread_eur_mwh": 65.07,
+        "bess_fce_per_day": 0.911
+      },
+      "NO2": {
+        "n_hours": 192,
+        "mean_eur_mwh": 138.75,
+        "max_eur_mwh": 211.79,
+        "min_eur_mwh": 26.89,
+        "neg_hours": 0,
+        "bess_4h_eur_per_kw_yr": 33.86,
+        "bess_capture_spread_eur_mwh": 68.45,
+        "bess_fce_per_day": 0.548
+      },
+      "FI": {
+        "n_hours": 190,
+        "mean_eur_mwh": 47.17,
+        "max_eur_mwh": 150.75,
+        "min_eur_mwh": 0.0,
+        "neg_hours": 0,
+        "bess_4h_eur_per_kw_yr": 23.79,
+        "bess_capture_spread_eur_mwh": 63.42,
+        "bess_fce_per_day": 0.342
+      }
+    },
+    "cross_border_spreads": {
+      "IT_NORTH_minus_FR": {
+        "n_hours": 192,
+        "mean_eur_mwh": 70.74,
+        "p95_eur_mwh": 156.14,
+        "max_eur_mwh": 194.43
+      },
+      "DE_LU_minus_FR": {
+        "n_hours": 192,
+        "mean_eur_mwh": 6.37,
+        "p95_eur_mwh": 40.16,
+        "max_eur_mwh": 54.58
+      },
+      "DE_LU_minus_NO2": {
+        "n_hours": 192,
+        "mean_eur_mwh": -22.07,
+        "p95_eur_mwh": 14.79,
+        "max_eur_mwh": 22.99
+      },
+      "NL_minus_DE_LU": {
+        "n_hours": 192,
+        "mean_eur_mwh": 2.08,
+        "p95_eur_mwh": 37.15,
+        "max_eur_mwh": 57.14
+      },
+      "ES_minus_FR": {
+        "n_hours": 192,
+        "mean_eur_mwh": -0.28,
+        "p95_eur_mwh": 90.96,
+        "max_eur_mwh": 121.77
+      },
+      "FI_minus_NO2": {
+        "n_hours": 190,
+        "mean_eur_mwh": -91.9,
+        "p95_eur_mwh": -40.08,
+        "max_eur_mwh": -26.89
+      }
+    },
+    "de_lu_net_load_study": {},
+    "license": "ENTSO-E Transparency Platform Open Data (Commercial-Safe with Attribution)",
+    "attribution": "ENTSO-E Transparency Platform"
+  },
+  "ercot_direct": {
+    "ok": true,
+    "window": [
+      "2026-12-21",
+      "2026-12-27"
+    ],
+    "hb_houston_n_hours": 168,
+    "hb_houston_mean_usd_mwh": 17.0,
+    "hb_houston_max_usd_mwh": 43.09,
+    "hb_houston_da_bess_usd_per_kw_yr": 12.23,
+    "houston_minus_west_basis": {
+      "n_hours": 168,
+      "mean_hou_minus_west_usd_mwh": 3.8,
+      "max_basis_usd_mwh": 24.37
+    },
+    "direct_da_plus_as_coopt": {
+      "coopt_usd_per_kw_yr": 13.53,
+      "as_uplift_multiple_vs_da": 1.11,
+      "ancillary_share_pct": 9.2,
+      "revenue_stack": {
+        "energy_arb_gross": 20.37,
+        "reg_up": 0.08,
+        "reg_down": 1.29,
+        "rrs": 0.0,
+        "ecrs": 0.68,
+        "degradation_wear": -8.89
+      }
+    },
+    "license": "ERCOT Public API (Commercial-Safe US ISO)",
+    "attribution": "Electric Reliability Council of Texas (ERCOT Public API)"
+  },
+  "miso_direct": {
+    "ok": true,
+    "hub": "INDIANA.HUB",
+    "lgi_real_time": {
+      "actual_demand_mean_mw": 23987.6,
+      "actual_demand_peak_mw": 37890.9,
+      "cleared_supply_mean_mw": 70681.9
+    },
+    "license": "MISO Data Exchange Public API (Commercial-Safe US ISO)",
+    "attribution": "Midcontinent Independent System Operator (MISO Data Exchange)",
+    "da_stats": {
+      "n_hours": 168,
+      "mean_usd_mwh": 26.58,
+      "max_usd_mwh": 49.3,
+      "min_usd_mwh": 6.18,
+      "bess_4h_usd_per_kw_yr": 6.85
+    },
+    "dart_spread": {
+      "n_hours": 168,
+      "mean_da_minus_rt_usd_mwh": 3.65,
+      "std_dart_usd_mwh": 4.6,
+      "rt_max_usd_mwh": 43.47,
+      "rt_bess_4h_usd_per_kw_yr": 4.92
+    }
+  },
+  "isone_direct": {
+    "ok": true,
+    "license": "ISO New England Web Services (Commercial-Safe US ISO)",
+    "attribution": "ISO New England (ISO Express Web Services v1.1)",
+    "internal_hub_rt_lmp": {
+      "begin_date": "2026-12-28T12:30:00.000-05:00",
+      "lmp_usd_mwh": 51.92,
+      "energy_component": 51.43,
+      "congestion_component": 0.0
+    },
+    "fuel_mix_mw": {
+      "Batteries": 140.0,
+      "Hydro": 1917.0,
+      "Natural Gas": 4788.0,
+      "Nuclear": 3357.0,
+      "Other": 0.0,
+      "Landfill Gas": 22.0,
+      "Refuse": 301.0,
+      "Solar": 30.0,
+      "Wind": 869.0,
+      "Wood": 290.0
+    },
+    "total_gen_mw": 11714.0,
+    "gas_share_pct": 40.9,
+    "oil_dual_fuel_mw": 0.0,
+    "load_forecast_24h": {
+      "mean_mw": 12722.1,
+      "peak_mw": 15640.0,
+      "min_mw": 11040.0
+    }
+  },
+  "pjm_direct": {
+    "ok": false,
+    "status": "awaiting_pjm_approval",
+    "note": "Pre-wired for https://api.pjm.com/api/v1/da_hrl_lmps; set PJM_SUBSCRIPTION_KEY once accountmanager@pjm.com approves."
+  },
+  "fingrid_nordic_deep": {
+    "ok": true,
+    "latest_snapshot": {
+      "nuclear_mw": 4238.6,
+      "wind_actual_mw": 4793.37,
+      "wind_fcst_mw": 4715.65,
+      "load_actual_mw": 11399.44,
+      "load_fcst_mw": 11308.65,
+      "hydro_mw": 1747.35,
+      "net_import_mw": 813.2,
+      "imbalance_eur_mwh": 3.98,
+      "frequency_hz": 50.008
+    },
+    "nordic_imbalance_study": {
+      "n_hours": 100,
+      "mean_imbalance_eur_mwh": 8.78,
+      "min_imbalance_eur_mwh": -15.41,
+      "max_imbalance_eur_mwh": 113.86,
+      "rmse_wind_err_mw": 278.7,
+      "rmse_load_err_mw": 424.2,
+      "hac_imbalance_r2": 0.4011,
+      "beta_net_load_surprise_gw": -14.61,
+      "t_net_load_surprise_gw": -2.26
+    },
+    "license": "CC BY 4.0 (Commercial-Safe)",
+    "attribution": "Fingrid Oyj Open Data (Finland / Nordic TSO)"
+  },
+  "ree_esios_iberian_deep": {
+    "ok": true,
+    "window_days": 7,
+    "eu_6country_spot_and_bess": {
+      "Portugal": {
+        "n_hours": 192,
+        "mean_eur_mwh": 112.54,
+        "max_eur_mwh": 236.93,
+        "min_eur_mwh": 4.83,
+        "bess_4h_eur_per_kw_yr": 83.6
+      },
+      "Francia": {
+        "n_hours": 192,
+        "mean_eur_mwh": 109.75,
+        "max_eur_mwh": 219.1,
+        "min_eur_mwh": 5.58,
+        "bess_4h_eur_per_kw_yr": 67.23
+      },
+      "Espa\u00f1a": {
+        "n_hours": 192,
+        "mean_eur_mwh": 112.54,
+        "max_eur_mwh": 236.93,
+        "min_eur_mwh": 4.83,
+        "bess_4h_eur_per_kw_yr": 83.6
+      },
+      "Alemania": {
+        "n_hours": 192,
+        "mean_eur_mwh": 110.78,
+        "max_eur_mwh": 227.56,
+        "min_eur_mwh": 0.28,
+        "bess_4h_eur_per_kw_yr": 60.66
+      },
+      "B\u00e9lgica": {
+        "n_hours": 192,
+        "mean_eur_mwh": 114.45,
+        "max_eur_mwh": 222.61,
+        "min_eur_mwh": 2.5,
+        "bess_4h_eur_per_kw_yr": 64.34
+      },
+      "Pa\u00edses Bajos": {
+        "n_hours": 192,
+        "mean_eur_mwh": 118.22,
+        "max_eur_mwh": 225.95,
+        "min_eur_mwh": 1.13,
+        "bess_4h_eur_per_kw_yr": 69.3
+      }
+    },
+    "iberian_fundamentals_and_spreads": {
+      "spain_minus_france_mean_eur_mwh": 2.79,
+      "intraday1_minus_da_mean_eur_mwh": -1.77,
+      "intraday1_minus_da_std_eur_mwh": 8.97,
+      "mean_imb_pos_eur_mwh": 59.51,
+      "mean_imb_neg_eur_mwh": 110.3,
+      "demand_forecast_rmse_mw": 361.6,
+      "wind_forecast_rmse_mw": 496.1,
+      "solar_peak_mw": 25613.8,
+      "spanish_nuclear_mean_mw": 6246.1
+    },
+    "license": "Red Electrica de Espana ESIOS Open Data (Commercial-Safe)",
+    "attribution": "REE Spain ESIOS Indicators (#600/#612/#686/#687/#1293/#460/#541/#551/#542/#549)"
+  },
+  "entsog_and_uk_gas": {
+    "ok": true,
+    "entsog_eu_gas": {
+      "ok": true,
+      "records_sampled": 60,
+      "top_pipeline_flows_kwh_d": [
+        {
+          "point": "Kipoi",
+          "flow_gwh_d": 392.99
+        },
+        {
+          "point": "Melendugno - IT / TAP",
+          "flow_gwh_d": 329.77
+        },
+        {
+          "point": "Oberkappel",
+          "flow_gwh_d": 103.9
+        },
+        {
+          "point": "Nea Mesimvria",
+          "flow_gwh_d": 30.36
+        },
+        {
+          "point": "Komotini - TAP / IGB",
+          "flow_gwh_d": 28.7
+        },
+        {
+          "point": "\u00dcberackern ABG (AT) / \u00dcberackern (DE)",
+          "flow_gwh_d": 2.57
+        },
+        {
+          "point": "Roskovec",
+          "flow_gwh_d": 0.0
+        }
+      ],
+      "attribution": "ENTSOG Transparency Platform"
+    },
+    "uk_national_gas": {
+      "ok": true,
+      "rows": 18,
+      "latest_item": "Calorific Value, LDZ(EM)",
+      "latest_value": "39.0",
+      "latest_gas_day": "23/12/2026",
+      "attribution": "National Gas Transmission UK Data Portal"
+    },
+    "license": "ENTSOG & UK National Gas Open Data (Commercial-Safe, zero API key)"
+  },
+  "usda_fas_global_ag": {
+    "ok": true,
+    "psd_global_balances": {
+      "Corn": {
+        "market_year": 2026,
+        "production_kmt": 1282082.0,
+        "domestic_consumption_kmt": 1304064.0,
+        "ending_stocks_kmt": 281358.0,
+        "stocks_to_use_pct": 21.58
+      },
+      "Soybeans": {
+        "market_year": 2026,
+        "production_kmt": 442824.0,
+        "domestic_consumption_kmt": 442688.0,
+        "ending_stocks_kmt": 124059.0,
+        "stocks_to_use_pct": 28.02
+      },
+      "Wheat": {
+        "market_year": 2026,
+        "production_kmt": 829158.0,
+        "domestic_consumption_kmt": 824818.0,
+        "ending_stocks_kmt": 282943.0,
+        "stocks_to_use_pct": 34.3
+      }
+    },
+    "esr_export_sales_commodities": 44,
+    "license": "US Federal Public Domain (Commercial-Safe)",
+    "attribution": "USDA Foreign Agricultural Service (PSD & ESR Open Data API)"
+  },
+  "nasa_firms_corridors": {
+    "ok": true,
+    "sensor": "VIIRS_NOAA20_NRT",
+    "window_days": 5,
+    "corridors": {
+      "Brazil_MatoGrosso_Parana_Ag": {
+        "hotspots": 1459,
+        "high_conf_hotspots": 53,
+        "total_frp_mw": 11689.9,
+        "max_frp_mw": 316.2,
+        "description": "Soybean/Corn/Sugarcane Export Belt"
+      },
+      "Alberta_Oil_Sands": {
+        "hotspots": 10,
+        "high_conf_hotspots": 0,
+        "total_frp_mw": 129.8,
+        "max_frp_mw": 38.6,
+        "description": "WCS Heavy Crude Production Belt"
+      },
+      "USGC_Refinery_LNG_Belt": {
+        "hotspots": 463,
+        "high_conf_hotspots": 13,
+        "total_frp_mw": 1695.7,
+        "max_frp_mw": 41.4,
+        "description": "PADD 3 Refining & LNG Export Corridor"
+      },
+      "California_ERCOT_Grid": {
+        "hotspots": 84,
+        "high_conf_hotspots": 0,
+        "total_frp_mw": 99.0,
+        "max_frp_mw": 2.6,
+        "description": "CAISO Transmission Wildfire Risk"
+      },
+      "Australia_East_Coal_Grid": {
+        "hotspots": 999,
+        "high_conf_hotspots": 34,
+        "total_frp_mw": 7333.4,
+        "max_frp_mw": 158.3,
+        "description": "NEM Coal/LNG & Transmission Corridor"
+      }
+    },
+    "license": "US Federal Public Domain (Commercial-Safe)",
+    "attribution": "NASA LANCE FIRMS (VIIRS NOAA-20 NRT 375m)"
+  },
+  "terna_italy": {
+    "ok": false,
+    "status": "oauth_http_401",
+    "note": "Terna OAuth returned invalid_client; verify app is Active with Public package on developer.terna.it (ENTSO-E IT_NORTH live in meantime)."
+  },
+  "openwaters_global_ais_academic": {
+    "ok": true,
+    "chokepoints": {
+      "Singapore_Malacca": {
+        "unique_vessels": 90,
+        "tankers_identified": 33,
+        "cargo_identified": 16,
+        "underway_count": 10,
+        "anchored_count": 77,
+        "anchored_ratio_pct": 85.6,
+        "median_sog_kt": 6.8,
+        "sample_tanker_names": [
+          "UNI SUPPLY 1",
+          "MERLION 20",
+          "WOOLIM DRAGON 3",
+          "YELLOW STARS",
+          "LAUREL"
+        ],
+        "description": "Asia Crude / LNG / Refined Products Gate"
+      },
+      "Rotterdam_ARA": {
+        "unique_vessels": 90,
+        "tankers_identified": 22,
+        "cargo_identified": 22,
+        "underway_count": 5,
+        "anchored_count": 83,
+        "anchored_ratio_pct": 92.2,
+        "median_sog_kt": 8.1,
+        "sample_tanker_names": [
+          "PAVINO",
+          "GALE",
+          "SAMU",
+          "ATLANTIS ALMERIA",
+          "KEY STREAM"
+        ],
+        "description": "Northwest Europe Gasoil / Crude / Coal Hub"
+      },
+      "Houston_USGC": {
+        "unique_vessels": 90,
+        "tankers_identified": 6,
+        "cargo_identified": 4,
+        "underway_count": 6,
+        "anchored_count": 82,
+        "anchored_ratio_pct": 91.1,
+        "median_sog_kt": 5.8,
+        "sample_tanker_names": [
+          "MINERVA ALKISTIS",
+          "HAFNIA EXPRESS",
+          "VASILIKO",
+          "INITIATOR",
+          "BEAGLE"
+        ],
+        "description": "US Crude / Products / LNG Export Channel"
+      },
+      "English_Channel_Dover": {
+        "unique_vessels": 68,
+        "tankers_identified": 10,
+        "cargo_identified": 22,
+        "underway_count": 34,
+        "anchored_count": 27,
+        "anchored_ratio_pct": 39.7,
+        "median_sog_kt": 12.1,
+        "sample_tanker_names": [
+          "KLEVER",
+          "PROTEUS RONG NA",
+          "ASKLIPIOS",
+          "CLIPPER EIRENE",
+          "ZHUANG YUAN AO"
+        ],
+        "description": "Atlantic-to-ARA Tanker Corridor"
+      },
+      "US_East_NY_NJ": {
+        "unique_vessels": 96,
+        "tankers_identified": 3,
+        "cargo_identified": 3,
+        "underway_count": 13,
+        "anchored_count": 64,
+        "anchored_ratio_pct": 66.7,
+        "median_sog_kt": 10.5,
+        "sample_tanker_names": [
+          "ARENDAL",
+          "INTEGRITY",
+          "SOCRATES"
+        ],
+        "description": "PADD 1 RBOB / ULSD Import Hub"
+      },
+      "Panama_Canal": {
+        "unique_vessels": 90,
+        "tankers_identified": 17,
+        "cargo_identified": 31,
+        "underway_count": 6,
+        "anchored_count": 83,
+        "anchored_ratio_pct": 92.2,
+        "median_sog_kt": 5.8,
+        "sample_tanker_names": [
+          "SUNNY BRIGHT",
+          "PERLAS TRADER",
+          "STAR GOETHALS",
+          "REDWOOD MARINER",
+          "KING DOLPHIN"
+        ],
+        "description": "USGC-to-Asia LNG & Grain Chokepoint"
+      }
+    },
+    "license": "Personal / Academic Non-Commercial Research ONLY (NEVER commercial)",
+    "attribution": "Open Waters AIS (ais.openwaters.io)"
+  },
+  "watttime_caiso_pareto_academic": {
+    "ok": true,
+    "region": "CAISO_NORTH",
+    "lmp_source": "GridStatus_CAISO_NP15_Settled_DA_LMP",
+    "n_hours_aligned": 336,
+    "moer_stats_lbs_mwh": {
+      "mean": 779.3,
+      "min": 0.0,
+      "max": 1237.3,
+      "corr_with_lmp": 0.446
+    },
+    "health_damage_stats_usd_mwh": {
+      "mean": 13.36,
+      "max": 26.38
+    },
+    "live_forecast_horizon_hours": 25,
+    "live_forecast_moer_range_lbs_mwh": [
+      857.4,
+      1173.0
+    ],
+    "live_forecast_health_mean_usd_mwh": 17.83,
+    "pareto_frontier": [
+      {
+        "regime": "carbon_$0_tCO2",
+        "shadow_carbon_usd_tco2": 0.0,
+        "health_weight": 0.0,
+        "market_revenue_usd_per_kw_yr": 4.12,
+        "net_co2_abated_tco2_per_yr": 21287.5,
+        "health_damage_avoided_usd_per_kw_yr": 8.52,
+        "fce_per_day": 0.349
+      },
+      {
+        "regime": "carbon_$25_tCO2",
+        "shadow_carbon_usd_tco2": 25.0,
+        "health_weight": 0.0,
+        "market_revenue_usd_per_kw_yr": 2.25,
+        "net_co2_abated_tco2_per_yr": 37593.2,
+        "health_damage_avoided_usd_per_kw_yr": 15.28,
+        "fce_per_day": 0.567
+      },
+      {
+        "regime": "carbon_$50_tCO2",
+        "shadow_carbon_usd_tco2": 50.0,
+        "health_weight": 0.0,
+        "market_revenue_usd_per_kw_yr": 0.62,
+        "net_co2_abated_tco2_per_yr": 42445.3,
+        "health_damage_avoided_usd_per_kw_yr": 17.79,
+        "fce_per_day": 0.648
+      },
+      {
+        "regime": "carbon_$100_tCO2",
+        "shadow_carbon_usd_tco2": 100.0,
+        "health_weight": 0.0,
+        "market_revenue_usd_per_kw_yr": -1.01,
+        "net_co2_abated_tco2_per_yr": 44726.2,
+        "health_damage_avoided_usd_per_kw_yr": 18.94,
+        "fce_per_day": 0.707
+      },
+      {
+        "regime": "carbon_$200_tCO2",
+        "shadow_carbon_usd_tco2": 200.0,
+        "health_weight": 0.0,
+        "market_revenue_usd_per_kw_yr": -3.0,
+        "net_co2_abated_tco2_per_yr": 46080.6,
+        "health_damage_avoided_usd_per_kw_yr": 19.73,
+        "fce_per_day": 0.749
+      },
+      {
+        "regime": "health_plus_carbon_$100",
+        "shadow_carbon_usd_tco2": 100.0,
+        "health_weight": 1.0,
+        "market_revenue_usd_per_kw_yr": -2.7,
+        "net_co2_abated_tco2_per_yr": 45666.2,
+        "health_damage_avoided_usd_per_kw_yr": 20.13,
+        "fce_per_day": 0.774
+      }
+    ],
+    "license": "WattTime Free Research Preview (CAISO_NORTH Academic ONLY)",
+    "attribution": "WattTime API v3 (co2_moer & health_damage historical + forecast)"
+  },
+  "openelectricity_nem_academic": {
+    "ok": true,
+    "nem_regions_bess_and_fleet": {
+      "NSW1": {
+        "n_hours": 385,
+        "mean_aud_mwh": 90.23,
+        "max_aud_mwh": 221.94,
+        "min_aud_mwh": -8.38,
+        "neg_hours": 8,
+        "bess_4h_aud_per_kw_yr": 57.51,
+        "bess_capture_spread_aud_mwh": 70.44,
+        "bess_fce_per_day": 0.834,
+        "real_aemo_battery_fleet_benchmark": {
+          "lp_vs_real_fleet_dispatch_corr": 0.493,
+          "real_fleet_peak_discharge_mw": 2083.4,
+          "real_fleet_avg_discharge_aud_mwh": 110.83,
+          "real_fleet_avg_charge_aud_mwh": 59.62,
+          "real_fleet_capture_spread_aud_mwh": 51.2
+        }
+      },
+      "QLD1": {
+        "n_hours": 385,
+        "mean_aud_mwh": 87.38,
+        "max_aud_mwh": 221.08,
+        "min_aud_mwh": -9.41,
+        "neg_hours": 24,
+        "bess_4h_aud_per_kw_yr": 67.5,
+        "bess_capture_spread_aud_mwh": 81.38,
+        "bess_fce_per_day": 0.789,
+        "real_aemo_battery_fleet_benchmark": {
+          "lp_vs_real_fleet_dispatch_corr": 0.553,
+          "real_fleet_peak_discharge_mw": 1726.6,
+          "real_fleet_avg_discharge_aud_mwh": 115.66,
+          "real_fleet_avg_charge_aud_mwh": 59.06,
+          "real_fleet_capture_spread_aud_mwh": 56.59
+        }
+      },
+      "SA1": {
+        "n_hours": 385,
+        "mean_aud_mwh": 79.13,
+        "max_aud_mwh": 4096.93,
+        "min_aud_mwh": -75.8,
+        "neg_hours": 102,
+        "bess_4h_aud_per_kw_yr": 251.42,
+        "bess_capture_spread_aud_mwh": 189.22,
+        "bess_fce_per_day": 1.005,
+        "real_aemo_battery_fleet_benchmark": {
+          "lp_vs_real_fleet_dispatch_corr": 0.525,
+          "real_fleet_peak_discharge_mw": 631.2,
+          "real_fleet_avg_discharge_aud_mwh": 128.32,
+          "real_fleet_avg_charge_aud_mwh": 29.62,
+          "real_fleet_capture_spread_aud_mwh": 98.7
+        }
+      },
+      "TAS1": {
+        "n_hours": 385,
+        "mean_aud_mwh": 56.9,
+        "max_aud_mwh": 2051.0,
+        "min_aud_mwh": -65.05,
+        "neg_hours": 88,
+        "bess_4h_aud_per_kw_yr": 196.67,
+        "bess_capture_spread_aud_mwh": 150.91,
+        "bess_fce_per_day": 0.994,
+        "real_aemo_battery_fleet_benchmark": {}
+      },
+      "VIC1": {
+        "n_hours": 385,
+        "mean_aud_mwh": 48.08,
+        "max_aud_mwh": 710.38,
+        "min_aud_mwh": -72.15,
+        "neg_hours": 115,
+        "bess_4h_aud_per_kw_yr": 163.46,
+        "bess_capture_spread_aud_mwh": 131.51,
+        "bess_fce_per_day": 0.954,
+        "real_aemo_battery_fleet_benchmark": {
+          "lp_vs_real_fleet_dispatch_corr": 0.481,
+          "real_fleet_peak_discharge_mw": 1441.1,
+          "real_fleet_avg_discharge_aud_mwh": 102.69,
+          "real_fleet_avg_charge_aud_mwh": 2.8,
+          "real_fleet_capture_spread_aud_mwh": 99.89
+        }
+      }
+    },
+    "wem_western_australia": {
+      "n_hours": 385,
+      "mean_aud_mwh": 87.93,
+      "max_aud_mwh": 270.08,
+      "min_aud_mwh": -10.51,
+      "neg_hours": 2,
+      "bess_4h_aud_per_kw_yr": 40.79
+    },
+    "license": "CC BY-NC 4.0 Academic Research ONLY (NEVER commercial)",
+    "attribution": "OpenElectricity / AEMO Australian NEM & WEM"
+  },
+  "figures": [
+    "fig_25_global_bess_league_table_eu_us_au.png",
+    "fig_26_watttime_pareto_and_nem_battery_benchmark.png",
+    "fig_27_rte_remit_firms_openwaters_chokepoints.png"
+  ]
+}
