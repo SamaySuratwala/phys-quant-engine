@@ -100,11 +100,12 @@ def _plot_fig25_global_bess(summary: dict) -> str:
         ax.set_yticks(y_pos)
         ax.set_yticklabels(labels, fontsize=9)
         for i, v in enumerate(vals):
-            ax.text(v + max(vals) * 0.01, i, f"{v:,.1f}", va="center", fontsize=8.5, fontweight="bold")
+            ax.text(v + max(vals) * 0.012, i, f"{v:,.1f}", va="center", fontsize=8.5, fontweight="bold")
+        ax.set_xlim(0, max(vals) * 1.12)
     ax.set_xlabel("Annualized 4-Hour BESS Net Revenue (Local Currency / kW-yr)", fontsize=10)
     ax.set_title(
-        "Gen 5.0 Global 4-Hour BESS Arbitrage League Table — Primary ISO/TSO Data (ENTSO-E, ERCOT, MISO, AEMO NEM)",
-        fontsize=11.5,
+        "Gen 5.0 Global 4-Hour BESS League Table (ENTSO-E, ERCOT, MISO, AEMO NEM)",
+        fontsize=11.0,
         fontweight="bold",
         pad=12,
     )
@@ -129,8 +130,13 @@ def _plot_fig26_watttime_and_nem(summary: dict) -> str:
         rev_vals = [float(x["market_revenue_usd_per_kw_yr"]) for x in pf]
         ax1.plot(co2_vals, rev_vals, marker="o", linewidth=2.2, color="#1D4ED8")
         for x, y, item in zip(co2_vals, rev_vals, pf, strict=False):
-            lbl = item["regime"].replace("carbon_", "").replace("_tCO2", "/t").replace("health_plus_carbon_", "+Health ")
-            ax1.annotate(lbl, (x, y), textcoords="offset points", xytext=(6, 4), fontsize=8)
+            raw_r = item["regime"]
+            if "health" in raw_r:
+                ax1.annotate("+Health+$100/t", (x, y), textcoords="offset points", xytext=(-76, -2), fontsize=8)
+            else:
+                lbl = raw_r.replace("carbon_", "").replace("_tCO2", "/t")
+                ax1.annotate(lbl, (x, y), textcoords="offset points", xytext=(6, 4), fontsize=8)
+        ax1.set_xlim(min(co2_vals) * 0.94, max(co2_vals) * 1.09)
     ax1.set_xlabel("Annual Net CO2 Abated (ktCO2/yr, 100 MW / 400 MWh BESS)", fontsize=9.5)
     ax1.set_ylabel("Realized Market Arbitrage Revenue (USD / kW-yr)", fontsize=9.5)
     ax1.set_title("CAISO_NORTH 3-Objective BESS Pareto Frontier (WattTime MOER + Health)", fontsize=10.5, fontweight="bold")
@@ -184,7 +190,8 @@ def _plot_fig27_physical_chokepoints(summary: dict) -> str:
         ax1.barh(y, anch, color="#EA580C", alpha=0.9, label="Anchored / Stationary")
         ax1.set_yticks(y)
         ax1.set_yticklabels(names, fontsize=8.5)
-        ax1.legend(fontsize=8.5, frameon=False)
+        ax1.set_ylim(-0.6, len(names) + 0.55)
+        ax1.legend(fontsize=8.5, frameon=False, loc="upper right")
     ax1.set_xlabel("Vessels Observed in Live SSE Snapshot", fontsize=9.5)
     ax1.set_title("Open Waters Global Maritime Chokepoints (Academic AIS)", fontsize=10.5, fontweight="bold")
     ax1.grid(axis="x", linestyle="--", alpha=0.35)
@@ -202,6 +209,7 @@ def _plot_fig27_physical_chokepoints(summary: dict) -> str:
         ax2.set_yticklabels(cnames, fontsize=8.5)
         for i, v in enumerate(spots):
             ax2.text(v + max(max(spots), 1) * 0.015, i, f"{v:,}", va="center", fontsize=8.5)
+        ax2.set_xlim(0, max(max(spots), 1) * 1.15)
     ax2.set_xlabel("5-Day VIIRS NOAA-20 Thermal Anomalies (375m)", fontsize=9.5)
     ax2.set_title("NASA FIRMS Commodity Corridor Thermal Risk (Public Domain)", fontsize=10.5, fontweight="bold")
     ax2.grid(axis="x", linestyle="--", alpha=0.35)
