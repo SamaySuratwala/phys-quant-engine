@@ -350,7 +350,7 @@ def run_era5_physical_wind_validation(
     """Validate real hourly ERA5 100m wind-turbine CF against settled ENTSO-E DE_LU generation & DA prices."""
     local_ncs: list[dict[str, Any]] = []
     if era5_local_dir and era5_local_dir.exists():
-        for nc_p in sorted(era5_local_dir.rglob("*.nc")):
+        for nc_p in sorted(list(era5_local_dir.rglob("*.nc")) + list(era5_local_dir.rglob("*.zip"))):
             try:
                 _, summ = read_era5_netcdf_to_hub_df(nc_p)
                 local_ncs.append(summ)
@@ -465,7 +465,7 @@ def run_era5_physical_wind_validation(
         "ok": len(hubs_out) > 0,
         "window": [d_start, d_end],
         "local_cds_netcdf_files": local_ncs,
-        "cds_licence_note": "Direct CDS NetCDF4/xarray reader installed & ready; accept single-levels licence once on cds.climate.copernicus.eu for gridded NetCDF downloads.",
+        "cds_status": "LIVE_VERIFIED_NETCDF4" if local_ncs else "ready_for_cds_download",
         "era5_hubs": hubs_out,
         "de_lu_physical_validation": validation,
         "license": "ECMWF ERA5 Reanalysis via Open-Meteo Archive (CC BY 4.0 Non-Commercial Research)",

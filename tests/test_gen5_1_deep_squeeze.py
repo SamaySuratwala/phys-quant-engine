@@ -136,3 +136,41 @@ def test_openwaters_parquet_persistence(tmp_path: Path, monkeypatch) -> None:
     assert len(df) == r2["history_rows_total"] == 2 * r1["chokepoints_logged"]
     assert len(MISO_8_HUBS) == 8 and len(FLAGSHIP_NEM_BATTERIES) == 4 and 5700 in FAS_COUNTRY_LABELS
     assert np.isfinite(df["unique_vessels"].sum())
+
+
+def test_era5_cds_v2_zip_bundle_merge(tmp_path: Path) -> None:
+    """Verify read_era5_netcdf_to_hub_df merges CDS v2 instant + accum NetCDF files inside a ZIP."""
+    import zipfile
+
+    from scipy.io import netcdf_file
+
+    from physquant.data.era5_weather import read_era5_netcdf_to_hub_df
+
+    inst_p = tmp_path / "data_stream-oper_stepType-instant.nc"
+    acc_p = tmp_path / "data_stream-oper_stepType-accum.nc"
+    with netcdf_file(str(inst_p), "w") as nc:
+        nc.createDimension("valid_time", 4)
+        nc.createDimension("lat", 2)
+        t = nc.createVariable("valid_time", "i", ("valid_time",))
+        t[:] = np.array([1765152000 + i * 3600 for i in range(4)], dtype=np.int32)
+        for nm, val in (("u100", 8.0), ("v100", 6.0), ("t2m", 275.15)):
+            v = nc.createVariable(nm, "f", ("valid_time", "lat"))
+            v[:] = np.full((4, 2), val, dtype=np.float32)
+    with netcdf_file(str(acc_p), "w") as nc:
+        nc.createDimension("valid_time", 4)
+        nc.createDimension("lat", 2)
+        t = nc.createVariable("valid_time", "i", ("valid_time",))
+        t[:] = np.array([1765152000 + i * 3600 for i in range(4)], dtype=np.int32)
+        v = nc.createVariable("ssrd", "f", ("valid_time", "lat"))
+        v[:] = np.full((4, 2), 360000.0, dtype=np.float32)  # 100 W/m2
+
+    zp = tmp_path / "era5_bundle.zip"
+    with zipfile.ZipFile(zp, "w") as zf:
+        zf.write(inst_p, inst_p.name)
+        zf.write(acc_p, acc_p.name)
+
+    df, summ = read_era5_netcdf_to_hub_df(zp)
+    assert len(df) == 4
+    assert summ["mean_wind_100m_ms"] == 10.0
+    assert summ["mean_solar_wm2"] == 100.0
+    assert summ["mean_hdd65"] is not None and summ["mean_hdd65"] > 20.0

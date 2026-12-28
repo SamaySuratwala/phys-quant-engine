@@ -431,8 +431,28 @@
       "2026-10-24",
       "2026-12-23"
     ],
-    "local_cds_netcdf_files": [],
-    "cds_licence_note": "Direct CDS NetCDF4/xarray reader installed & ready; accept single-levels licence once on cds.climate.copernicus.eu for gridded NetCDF downloads.",
+    "local_cds_netcdf_files": [
+      {
+        "file": "era5_ercot_west_dec2026_cds.zip",
+        "n_steps": 336,
+        "mean_wind_100m_ms": 6.35,
+        "mean_wind_cf_pct": 15.99,
+        "dunkelflaute_share_pct": 49.7,
+        "mean_hdd65": 17.78,
+        "mean_solar_wm2": 143.6,
+        "attribution": "Copernicus Climate Change Service (C3S) / ECMWF ERA5"
+      },
+      {
+        "file": "era5_north_sea_dec2026_cds.zip",
+        "n_steps": 336,
+        "mean_wind_100m_ms": 8.55,
+        "mean_wind_cf_pct": 35.58,
+        "dunkelflaute_share_pct": 20.54,
+        "mean_hdd65": 21.03,
+        "mean_solar_wm2": 15.5,
+        "attribution": "Copernicus Climate Change Service (C3S) / ECMWF ERA5"
+      }
+    ],
     "era5_hubs": {
       "North_Sea_Germany": {
         "n_hours": 1464,
@@ -528,7 +548,8 @@
       "corr_era5_wind_cf_vs_actual_entsoe_ren_mw": 0.881
     },
     "license": "ECMWF ERA5 Reanalysis via Open-Meteo Archive (CC BY 4.0 Non-Commercial Research)",
-    "attribution": "Copernicus Climate Change Service (C3S) / ECMWF ERA5"
+    "attribution": "Copernicus Climate Change Service (C3S) / ECMWF ERA5",
+    "cds_status": "LIVE_VERIFIED_NETCDF4"
   },
   "ercot_direct_30d": {
     "ok": true,

@@ -14,6 +14,8 @@ Primary Commodity Weather Use Cases:
 from __future__ import annotations
 
 import os
+import tempfile
+import zipfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -152,7 +154,7 @@ def submit_async_era5_job(spec: ERA5JobSpec, *, wait_and_download: Path | None =
 
 
 def read_era5_netcdf_to_hub_df(nc_path: Path | str) -> tuple[pd.DataFrame, dict[str, Any]]:
-    """Ingest a downloaded ERA5 NetCDF (NetCDF3 via SciPy or NetCDF4 via xarray/h5py) into hub-averaged metrics.
+    """Ingest a downloaded ERA5 NetCDF or CDS v2 ZIP bundle (instant + accum .nc) into hub-averaged metrics.
 
     Computes spatial hub averages across (lat, lon) for u100, v100, t2m, and ssrd ->
     hourly/daily 100m wind speed, cubic wind capacity factor, Dunkelflaute flag, and HDD65/CDD65.
@@ -160,6 +162,35 @@ def read_era5_netcdf_to_hub_df(nc_path: Path | str) -> tuple[pd.DataFrame, dict[
     p = Path(nc_path)
     if not p.exists():
         raise FileNotFoundError(f"ERA5 NetCDF file not found: {p}")
+
+    # Transparently handle Copernicus CDS v2 ZIP bundles (which split instant + accum stepTypes into separate .nc files)
+    if zipfile.is_zipfile(p):
+        with tempfile.TemporaryDirectory() as td:
+            with zipfile.ZipFile(p) as zf:
+                nc_members = [m for m in zf.namelist() if m.lower().endswith(".nc")]
+                if not nc_members:
+                    raise ValueError(f"ZIP archive contains no .nc files: {p}")
+                zf.extractall(td)
+            merged_df: pd.DataFrame | None = None
+            for m_name in sorted(nc_members):
+                sub_df, _ = read_era5_netcdf_to_hub_df(Path(td) / m_name)
+                if merged_df is None:
+                    merged_df = sub_df
+                else:
+                    new_cols = ["timestamp_utc"] + [c for c in sub_df.columns if c not in merged_df.columns]
+                    merged_df = merged_df.merge(sub_df[new_cols], on="timestamp_utc", how="outer").sort_values("timestamp_utc").reset_index(drop=True)
+            assert merged_df is not None
+            summary = {
+                "file": p.name,
+                "n_steps": int(len(merged_df)),
+                "mean_wind_100m_ms": round(float(merged_df["wind_speed_100m_ms"].mean()), 2) if "wind_speed_100m_ms" in merged_df else None,
+                "mean_wind_cf_pct": round(100.0 * float(merged_df["wind_cf"].mean()), 2) if "wind_cf" in merged_df else None,
+                "dunkelflaute_share_pct": round(100.0 * float(merged_df["dunkelflaute_flag"].mean()), 2) if "dunkelflaute_flag" in merged_df else None,
+                "mean_hdd65": round(float(merged_df["hdd65"].mean()), 2) if "hdd65" in merged_df else None,
+                "mean_solar_wm2": round(float(merged_df["solar_wm2"].mean()), 1) if "solar_wm2" in merged_df else None,
+                "attribution": "Copernicus Climate Change Service (C3S) / ECMWF ERA5",
+            }
+            return merged_df, summary
 
     time_vals: np.ndarray | None = None
     arrays: dict[str, np.ndarray] = {}
@@ -212,11 +243,16 @@ def read_era5_netcdf_to_hub_df(nc_path: Path | str) -> tuple[pd.DataFrame, dict[
     df = pd.DataFrame({"timestamp_utc": ts})
 
     if "u100" in arrays and "v100" in arrays:
-        u = _spatial_mean(arrays["u100"])
-        v = _spatial_mean(arrays["v100"])
-        w_res = compute_wind_power_capacity_factor(u, v)
-        df["wind_speed_100m_ms"] = np.hypot(u, v)
-        df["wind_cf"] = w_res["capacity_factor_series"]
+        # Compute wind speed and cubic turbine CF per grid cell FIRST to avoid vector-cancellation & Jensen's inequality bias
+        u_arr = arrays["u100"]
+        v_arr = arrays["v100"]
+        spd_grid = np.hypot(u_arr, v_arr)
+        cf_grid = np.zeros_like(spd_grid)
+        ramp = (spd_grid >= 3.0) & (spd_grid < 12.0)
+        cf_grid[ramp] = ((spd_grid[ramp] - 3.0) / 9.0) ** 3
+        cf_grid[(spd_grid >= 12.0) & (spd_grid <= 25.0)] = 1.0
+        df["wind_speed_100m_ms"] = _spatial_mean(spd_grid)
+        df["wind_cf"] = _spatial_mean(cf_grid)
         df["dunkelflaute_flag"] = (df["wind_cf"] < 0.10).astype(int)
     if "t2m" in arrays:
         dd = compute_era5_hdd_cdd_from_kelvin(_spatial_mean(arrays["t2m"]))
