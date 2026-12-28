@@ -211,7 +211,7 @@ def _plot_fig27_physical_chokepoints(summary: dict) -> str:
             ax2.text(v + max(max(spots), 1) * 0.015, i, f"{v:,}", va="center", fontsize=8.5)
         ax2.set_xlim(0, max(max(spots), 1) * 1.15)
     ax2.set_xlabel("5-Day VIIRS NOAA-20 Thermal Anomalies (375m)", fontsize=9.5)
-    ax2.set_title("NASA FIRMS Commodity Corridor Thermal Risk (Public Domain)", fontsize=10.5, fontweight="bold")
+    ax2.set_title("NASA FIRMS Commodity Thermal Risk (Public Domain)", fontsize=10.2, fontweight="bold")
     ax2.grid(axis="x", linestyle="--", alpha=0.35)
     ax2.spines["top"].set_visible(False)
     ax2.spines["right"].set_visible(False)

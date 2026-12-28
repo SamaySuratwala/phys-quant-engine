@@ -1,4 +1,4 @@
-"""Compile an 11-page vector-text Executive Whitepaper PDF (Gen 4.4 Full 23-Source Edition) via Matplotlib."""
+"""Compile a 14-page vector-text Executive Whitepaper PDF (Gen 5.1 Full 35-Source Edition) via Matplotlib."""
 
 from __future__ import annotations
 
@@ -28,6 +28,8 @@ def _add_cover_and_summary(
     g4: dict | None,
     g42: dict | None = None,
     g43: dict | None = None,
+    g50: dict | None = None,
+    g51: dict | None = None,
 ) -> None:
     fig = plt.figure(figsize=(8.5, 11.0))
     fig.patch.set_facecolor("white")
@@ -39,8 +41,8 @@ def _add_cover_and_summary(
     ax.text(
         0.0,
         0.972,
-        "PHYSICAL COMMODITIES QUANT PLATFORM  |  GEN 4 GLOBAL PHYSICAL EDITION",
-        fontsize=9.4,
+        "PHYSICAL COMMODITIES QUANT PLATFORM  |  GEN 5.1 GLOBAL ISO/TSO & PHYSICAL EDITION",
+        fontsize=9.2,
         color="#0E7C7B",
         fontweight="bold",
     )
@@ -48,15 +50,15 @@ def _add_cover_and_summary(
     ax.text(
         0.0,
         0.892,
-        "One indivisible architecture from primary physical data to real-options valuation, refinery LP, LNG arb, and risk.",
-        fontsize=8.9,
+        "One indivisible architecture from 35 primary physical data feeds to real-options valuation, refinery LP, LNG arb, and risk.",
+        fontsize=8.8,
         style="italic",
         color="#334155",
     )
     ax.text(
         0.0,
         0.858,
-        "Samay Suratwala  |  UNC Chapel Hill (B.S. Statistics & Analytics, B.S. Applied Math)  |  December 26, 2026",
+        "Samay Suratwala  |  UNC Chapel Hill (B.S. Statistics & Analytics, B.S. Applied Math)  |  December 28, 2026",
         fontsize=8.4,
         color="#5C6B7A",
     )
@@ -135,7 +137,7 @@ def _add_cover_and_summary(
                 False, "#0E7C7B", 7.8,
             ))
             lines.append((
-                f"  CBOT Board Crush USD {cr.get('latest_crush_usd_bu',0):.2f}/bu (5Y mean USD {cr.get('mean_crush_usd_bu',0):.2f}); GIE DE {de_f:.1f}% / NL {nl_f:.1f}%; ECMWF ERA5, NOAA 5-Hub, USDA FAS/NASS & Comtrade Bilateral live.",
+                f"  CBOT Crush USD {cr.get('latest_crush_usd_bu',0):.2f}/bu (5Y {cr.get('mean_crush_usd_bu',0):.2f}); GIE DE {de_f:.1f}% / NL {nl_f:.1f}%; ERA5, NOAA, USDA & Comtrade live.",
                 False, "#1E293B", 7.8,
             ))
         elif g42:
@@ -163,25 +165,56 @@ def _add_cover_and_summary(
                 False, "#1E293B", 8.1,
             ))
 
+    if g51:
+        pjm51 = g51.get("pjm_direct_45d") or {}
+        dom_b = (pjm51.get("congestion_spreads") or {}).get("DOMINION_minus_WESTERN_DataCenter_Basis") or {}
+        dom_h = (pjm51.get("hubs_bess_and_dart") or {}).get("DOMINION HUB") or {}
+        era51 = (g51.get("era5_60d_wind_validation") or {}).get("de_lu_physical_validation") or {}
+        ent51 = (g51.get("entsoe_60d_multi_regime") or {}).get("zones_60d") or {}
+        erc51 = g51.get("ercot_direct_30d") or {}
+        nem51 = (g51.get("openelectricity_flagship_batteries_academic") or {}).get("flagship_batteries") or {}
+        tib_sp = (nem51.get("TIB") or {}).get("realized_capture_spread_aud_mwh", 0.0)
+        wtahb_net = (nem51.get("WTAHB") or {}).get("window_net_energy_aud", 0.0) / 1e6
+        lines += [
+            ("", False, "#1E293B", 3.5),
+            ("4. GEN 5.0 & 5.1 GLOBAL ISO/TSO STACK, PJM DIRECT, ERA5 PHYSICS & FRONTIER", True, "#1B365D", 9.3),
+            (
+                f"- PJM Direct 45d (12 hubs, internal): Dominion-West basis +USD {dom_b.get('mean_usd_mwh', 0):.2f}/MWh (p95 +{dom_b.get('p95_usd_mwh', 0):.1f}); Dominion RT BESS USD {dom_h.get('rt_bess_4h_usd_per_kw_yr', 0):.1f}/kW-yr.",
+                False,
+                "#0E7C7B",
+                7.7,
+            ),
+            (
+                f"- 60d ERA5 Wind Physics + Live CDS NetCDF4: r(CF, ENTSO-E)={era51.get('corr_era5_wind_cf_vs_actual_entsoe_ren_mw', 0):+.2f}, r(CF, DE DA)={era51.get('corr_era5_wind_cf_vs_de_price', 0):+.2f} (t={era51.get('t_wind_cf', 0):.1f}, Dunkelflaute +EUR {era51.get('era5_dunkelflaute_premium_eur_mwh', 0):.1f}).",
+                False,
+                "#1E293B",
+                7.7,
+            ),
+            (
+                f"- Global Power & Frontier: ENTSO-E DE_LU EUR {(ent51.get('DE_LU') or {}).get('bess_4h_eur_per_kw_yr', 0):.1f}/kW-yr; ERCOT West Wind R2={(erc51.get('wind_stwpf_direct_hac_study') or {}).get('west_congestion_r2', 0):.2f}; AEMO TIB +AUD {tib_sp:.0f}/MWh, Waratah AUD {wtahb_net:.2f}M.",
+                False,
+                "#0E7C7B",
+                7.7,
+            ),
+        ]
+
     if g2:
         kr = g2["kuramoto_cross_commodity"]
         pf = g2["portfolio_frontier_and_basis"]["scorecard"]
         lines += [
-            ("", False, "#1E293B", 4.0),
-            ("4. SYSTEMATIC COUPLING, VALIDATION & TURNKEY INSTITUTIONAL GATES", True, "#1B365D", 9.5),
-            (f"- 7-Commodity Kuramoto R(t): {kr['surrogate_test']['observed_mean_R']:.3f} vs FFT null {kr['surrogate_test']['surrogate_mean_R']:.3f} (z={kr['surrogate_test']['z_vs_surrogate']:+.1f}, p={kr['surrogate_test']['p_value']:.4f}); HRP gate MDD {pf['HRP']['max_dd']*100:.1f}%->{pf['HRP_KuramotoGate']['max_dd']*100:.1f}%.", False, "#1E293B", 8.2),
-            (f"- Honest Validation (M={val['n_configs_tested']}): PBO={val['cscv_pbo']['pbo']*100:.1f}%, White RC p={val['whites_reality_check']['p_value']:.3f}, DSR(EW)={val['dsr_ew']['dsr']:.3f}; EW beats Min-CVaR95.", False, "#C04B2D", 8.2),
-            ("- Air-Gapped WRDS (3.26M rows, 0 Git leaks): TAQM UNG ~21x EIA burst; OptionMetrics USO VRP t=-4.14; Compustat Refining 4.9% margin.", False, "#1E293B", 8.2),
-            ("- Turnkey Adapters Ready: UNC Longleaf #526858 (128G Slurm), LSEG/Datastream M1-M36 puller, GIE AGSI+ EU gas & ENTSO-E power APIs.", False, "#1E293B", 8.2),
-            ("", False, "#1E293B", 4.0),
-            ("PAGES: P2 Fund. | P3 Storage | P4 Sys | P5 Kuramoto | P6 Hedge | P7 CCGT/LNG | P8 Ref/BESS | P9 Gen4.2 | P10 Gen4.3 | P11 Gen4.4 Chokepoints & Causal BESS", True, "#0E7C7B", 7.1),
+            ("", False, "#1E293B", 3.5),
+            ("5. SYSTEMATIC COUPLING, VALIDATION & TURNKEY INSTITUTIONAL GATES", True, "#1B365D", 9.3),
+            (f"- 7-Commodity Kuramoto R(t): {kr['surrogate_test']['observed_mean_R']:.3f} vs FFT null {kr['surrogate_test']['surrogate_mean_R']:.3f} (z={kr['surrogate_test']['z_vs_surrogate']:+.1f}, p={kr['surrogate_test']['p_value']:.4f}); HRP gate MDD {pf['HRP']['max_dd']*100:.1f}%->{pf['HRP_KuramotoGate']['max_dd']*100:.1f}%.", False, "#1E293B", 7.8),
+            (f"- Honest Validation (M={val['n_configs_tested']}): PBO={val['cscv_pbo']['pbo']*100:.1f}%, White RC p={val['whites_reality_check']['p_value']:.3f}, DSR={val['dsr_ew']['dsr']:.3f}; Air-Gapped WRDS (3.26M rows) + UNC Longleaf/LSEG ready.", False, "#C04B2D", 7.7),
+            ("", False, "#1E293B", 3.0),
+            ("PAGES: P2 Fund | P3 Storage | P4 Sys | P5-6 Kuramoto/Hedge | P7-8 CCGT/LNG/Ref/BESS | P9-11 Gen4.2-4.4 | P12-14 Gen5.0-5.1", True, "#0E7C7B", 7.2),
         ]
 
-    y = 0.822
+    y = 0.828
     for text, bold, color, size in lines:
         if text:
             ax.text(0.0, y, text, fontsize=size, fontweight="bold" if bold else "normal", color=color, va="top")
-        y -= 0.0225 if text else 0.009
+        y -= 0.0205 if text else 0.008
 
     ax.text(
         0.0,
@@ -197,7 +230,8 @@ def _add_cover_and_summary(
 def _add_figure_pair_page(pdf: PdfPages, title: str, img_a: Path, img_b: Path) -> None:
     fig = plt.figure(figsize=(8.5, 11.0))
     fig.patch.set_facecolor("white")
-    fig.text(0.5, 0.965, title, ha="center", fontsize=12.2, fontweight="bold", color="#1B365D")
+    t_sz = 10.6 if len(title) > 72 else 11.6
+    fig.text(0.5, 0.965, title, ha="center", fontsize=t_sz, fontweight="bold", color="#1B365D")
     for idx, img_path in enumerate([img_a, img_b]):
         top = 0.51 if idx == 0 else 0.05
         ax = fig.add_axes([0.04, top, 0.92, 0.43])
@@ -217,16 +251,20 @@ def main() -> None:
     g42_path = p.reports / "gen4_2_summary.json"
     g43_path = p.reports / "gen4_3_summary.json"
     g44_path = p.reports / "gen4_4_summary.json"
+    g50_path = p.reports / "gen5_0_full_api_squeeze.json"
+    g51_path = p.reports / "gen5_1_deep_squeeze.json"
     g2 = json.loads(g2_path.read_text(encoding="utf-8")) if g2_path.exists() else None
     g3 = json.loads(g3_path.read_text(encoding="utf-8")) if g3_path.exists() else None
     g4 = json.loads(g4_path.read_text(encoding="utf-8")) if g4_path.exists() else None
     g42 = json.loads(g42_path.read_text(encoding="utf-8")) if g42_path.exists() else None
     g43 = json.loads(g43_path.read_text(encoding="utf-8")) if g43_path.exists() else None
     g44 = json.loads(g44_path.read_text(encoding="utf-8")) if g44_path.exists() else None
+    g50 = json.loads(g50_path.read_text(encoding="utf-8")) if g50_path.exists() else None
+    g51 = json.loads(g51_path.read_text(encoding="utf-8")) if g51_path.exists() else None
     out_pdf = p.reports / "PhysQuant_Executive_Whitepaper.pdf"
 
     with PdfPages(out_pdf) as pdf:
-        _add_cover_and_summary(pdf, s12, s34, g2, g3, g4, g42, g43)
+        _add_cover_and_summary(pdf, s12, s34, g2, g3, g4, g42, g43, g50, g51)
         _add_figure_pair_page(
             pdf,
             "Stage 1B & 2: Physical Fundamentals and Mondrian Conformal Nowcasting",
@@ -292,7 +330,28 @@ def main() -> None:
                 p.figures / "fig_23_chokepoints_rivers_uk_dk_baltic.png",
                 p.figures / "fig_24_causal_bess_netload_eia_padd_edgar.png",
             )
-    print(f"Compiled 11-page Gen 4.4 PDF whitepaper -> {out_pdf} ({out_pdf.stat().st_size:,} bytes)")
+        if g50 and (p.figures / "fig_25_global_bess_league_table_eu_us_au.png").exists():
+            _add_figure_pair_page(
+                pdf,
+                "Gen 5.0: Global BESS League Table (EU / US / AU) & WattTime / AEMO Fleet",
+                p.figures / "fig_25_global_bess_league_table_eu_us_au.png",
+                p.figures / "fig_26_watttime_pareto_and_nem_battery_benchmark.png",
+            )
+        if g50 and g51 and (p.figures / "fig_27_rte_remit_firms_openwaters_chokepoints.png").exists() and (p.figures / "fig_28_pjm_direct_miso_8hub_isone_winter.png").exists():
+            _add_figure_pair_page(
+                pdf,
+                "Gen 5.0 & 5.1: Maritime / FIRMS Corridors & PJM 12-Hub / MISO / ERCOT / ISO-NE",
+                p.figures / "fig_27_rte_remit_firms_openwaters_chokepoints.png",
+                p.figures / "fig_28_pjm_direct_miso_8hub_isone_winter.png",
+            )
+        if g51 and (p.figures / "fig_29_era5_wind_validation_and_entsoe_60d.png").exists() and (p.figures / "fig_30_watttime_seasonal_pareto_and_hornsdale_vbb.png").exists():
+            _add_figure_pair_page(
+                pdf,
+                "Gen 5.1 Frontier: 60d ERA5 Wind Physics, ENTSO-E 60d, WattTime & AEMO Flagships",
+                p.figures / "fig_29_era5_wind_validation_and_entsoe_60d.png",
+                p.figures / "fig_30_watttime_seasonal_pareto_and_hornsdale_vbb.png",
+            )
+    print(f"Compiled 14-page Gen 5.1 PDF whitepaper -> {out_pdf} ({out_pdf.stat().st_size:,} bytes)")
 
 
 if __name__ == "__main__":
