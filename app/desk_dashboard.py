@@ -1,6 +1,6 @@
-"""Interactive 9-Tab Institutional Desk Dashboard for phys-quant-engine (Gen 4.4 Full Stack).
+"""Interactive 10-Tab Institutional Desk Dashboard for phys-quant-engine (Gen 5.1 Full Stack).
 
-Covers all 11 research generations:
+Covers all 13 research generations:
   1. Live Fundamentals & Inventories (EIA, CFTC, NOAA, World Bank)
   2. Nowcasting & Mondrian Conformal PIs
   3. Real-Options Lab (Interactive Gas Storage LSMC, Refinery Swing & 500 MW CCGT Clean Spark)
@@ -10,6 +10,7 @@ Covers all 11 research generations:
   7. Global Agriculture, Daily CBOT Board Crush & UN Comtrade Bilateral Trade
   8. Physical Chokepoints (Rhine Kaub, Mississippi NWPS, North Sea & Baltic AIS, Grid Carbon & SEC EDGAR)
   9. Systematic Engine, Kuramoto Coupling, Zero-Drift Hedging & Crisis Autopsies
+  10. Global ISO/TSO & Gen 5.1 Frontier (PJM 12-Hub, ENTSO-E 60d, ERA5 Physics, RTE, ERCOT/MISO/ISO-NE, Hornsdale/VBB, WattTime)
 
 Run locally:
     streamlit run app/desk_dashboard.py
@@ -51,10 +52,12 @@ def _show_figs(paths: Paths, names: list[str]) -> None:
 
 
 st.set_page_config(page_title="phys-quant-engine | Institutional Physical Commodities Desk", layout="wide")
-st.title("Physical Commodities Quant Desk (`phys-quant-engine` Gen 4.4)")
+st.title("Physical Commodities Quant Desk (`phys-quant-engine` Gen 5.1)")
 st.caption(
-    "23-source primary physical data stack (EIA, CFTC, NOAA, FRED, GIE AGSI+/ALSI/IIP, GridStatus.io, "
-    "BarentsWatch + Digitraffic AIS, WSV Kaub, NWPS, Elexon UK, Energinet DE/DK, USDA, UN Comtrade, NASA, SEC EDGAR) | Zero licensed leaks"
+    "35-source primary physical data stack (PJM, ERCOT, MISO, ISO-NE, ENTSO-E, RTE, Fingrid, REE ESIOS, "
+    "ERA5, EIA, CFTC, NOAA, FRED, GIE AGSI+/ALSI/IIP, ENTSOG, National Gas UK, GridStatus.io, "
+    "BarentsWatch + Digitraffic + Open Waters AIS, WSV Kaub, NWPS, Elexon, Energinet, USDA FAS/NASS, "
+    "UN Comtrade, NASA FIRMS, SEC EDGAR, WattTime, OpenElectricity) | Zero licensed leaks"
 )
 
 paths = Paths()
@@ -66,6 +69,9 @@ g4 = _load_json(paths.reports / "gen4_summary.json")
 g42 = _load_json(paths.reports / "gen4_2_summary.json")
 g43 = _load_json(paths.reports / "gen4_3_summary.json")
 g44 = _load_json(paths.reports / "gen4_4_summary.json")
+g50 = _load_json(paths.reports / "gen5_0_full_api_squeeze.json")
+g51 = _load_json(paths.reports / "gen5_1_deep_squeeze.json")
+eu_desk = _load_json(paths.reports / "europe_power_desk_summary.json")
 
 tabs = st.tabs(
     [
@@ -78,6 +84,7 @@ tabs = st.tabs(
         "7. Ags & Bilateral Trade",
         "8. Chokepoints & Carbon",
         "9. Systematic & Hedging",
+        "10. Global ISO/TSO & Gen 5.1",
     ]
 )
 
@@ -228,3 +235,59 @@ with tabs[8]:
     if g2.get("storage_hedging_and_greeks"):
         st.json(g2["storage_hedging_and_greeks"]["delta_hedge_scenarios"])
     _show_figs(paths, ["fig_09_systematic_backtest_and_cscv.png", "fig_10_five_crisis_autopsies.png", "fig_11_kuramoto_commodity_coupling.png", "fig_13_storage_delta_hedging_pnl.png", "fig_14_portfolio_frontier_and_basis.png"])
+
+with tabs[9]:
+    st.subheader("Global Primary ISO/TSO Stack & Gen 5.0 / 5.1 Institutional Frontier")
+    pjm51 = g51.get("pjm_direct_45d") or {}
+    ent51 = g51.get("entsoe_60d_multi_regime") or {}
+    era51 = (g51.get("era5_60d_wind_validation") or {}).get("de_lu_physical_validation") or {}
+    rte50 = g50.get("rte_france_full_12ep") or {}
+    uk51 = (g51.get("uk_gas_and_usda_fas") or {}).get("uk_national_gas_physical") or {}
+
+    c1, c2, c3, c4 = st.columns(4)
+    dom_basis = ((pjm51.get("congestion_spreads") or {}).get("DOMINION_minus_WESTERN_DataCenter_Basis") or {})
+    c1.metric(
+        "PJM Dominion-West Basis",
+        f"${dom_basis.get('mean_usd_mwh', 0):+.2f}/MWh" if dom_basis else "n/a",
+        f"p95 ${dom_basis.get('p95_usd_mwh', 0):+.1f}/MWh" if dom_basis else "",
+    )
+    c2.metric(
+        "ERA5 Wind CF vs DE DA",
+        f"r = {era51.get('corr_era5_wind_cf_vs_de_price', 0):+.2f}" if era51 else "n/a",
+        f"+EUR {era51.get('era5_dunkelflaute_premium_eur_mwh', 0):.1f} Dunkelflaute" if era51.get("era5_dunkelflaute_premium_eur_mwh") is not None else "",
+    )
+    c3.metric(
+        "France Nuclear (RTE)",
+        f"{(rte50.get('nuclear_availability') or {}).get('availability_pct', 0):.1f}%",
+        f"{(rte50.get('remit_unavailabilities_v7') or {}).get('active_outages', 0)} REMIT UMMs",
+    )
+    c4.metric(
+        "UK Gas SAP (National Gas)",
+        f"{uk51.get('sap_latest_p_kwh', 0):.2f} p/kWh" if uk51.get("sap_latest_p_kwh") is not None else "n/a",
+        f"SMP spread {uk51.get('smp_imbalance_spread_mean_p_kwh', 0):.2f} p/kWh" if uk51.get("smp_imbalance_spread_mean_p_kwh") is not None else "",
+    )
+
+    if pjm51.get("hubs_bess_and_dart"):
+        st.markdown("#### PJM Direct 45-Day 12-Hub DA/RT BESS & DART Table (Internal/Academic)")
+        st.dataframe(pd.DataFrame(pjm51["hubs_bess_and_dart"]).T, use_container_width=True)
+    if ent51.get("zones_60d"):
+        st.markdown("#### ENTSO-E 60-Day Pan-European 8-Zone BESS League Table")
+        st.dataframe(pd.DataFrame(ent51["zones_60d"]).T, use_container_width=True)
+    if (g51.get("openelectricity_flagship_batteries_academic") or {}).get("flagship_batteries"):
+        st.markdown("#### AEMO NEM Flagship Utility-Scale Batteries (Hornsdale / Torrens / VBB / Waratah — Academic)")
+        st.dataframe(pd.DataFrame(g51["openelectricity_flagship_batteries_academic"]["flagship_batteries"]).T, use_container_width=True)
+    if eu_desk.get("ccgt_500mw_de_clean_spark"):
+        st.markdown("#### Live German 500 MW CCGT Clean Spark & Dunkelflaute Desk")
+        st.json({"ccgt": eu_desk.get("ccgt_500mw_de_clean_spark"), "dunkelflaute": eu_desk.get("dunkelflaute_regime")})
+
+    _show_figs(
+        paths,
+        [
+            "fig_25_global_bess_league_table_eu_us_au.png",
+            "fig_26_watttime_pareto_and_nem_battery_benchmark.png",
+            "fig_27_rte_remit_firms_openwaters_chokepoints.png",
+            "fig_28_pjm_direct_miso_8hub_isone_winter.png",
+            "fig_29_era5_wind_validation_and_entsoe_60d.png",
+            "fig_30_watttime_seasonal_pareto_and_hornsdale_vbb.png",
+        ],
+    )

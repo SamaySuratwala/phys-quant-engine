@@ -12,8 +12,8 @@ def test_expanding_nowcast_is_strictly_causal_and_mondrian_adapts_width() -> Non
     rng = np.random.default_rng(7)
     n = 320
     dates = pd.date_range("2018-01-05", periods=n, freq="7D")
-    hdd = np.maximum(0.0, 20.0 + 18.0 * np.cos(2.0 * np.pi * dates.dayofyear / 365.0) + rng.normal(0, 4, n))
-    cdd = np.maximum(0.0, 10.0 - 10.0 * np.cos(2.0 * np.pi * dates.dayofyear / 365.0) + rng.normal(0, 2, n))
+    hdd = np.maximum(0.0, 20.0 + 18.0 * np.cos(2.0 * np.pi * dates.day_of_year / 365.0) + rng.normal(0, 4, n))
+    cdd = np.maximum(0.0, 10.0 - 10.0 * np.cos(2.0 * np.pi * dates.day_of_year / 365.0) + rng.normal(0, 2, n))
     season = np.where(dates.month.isin([11, 12, 1, 2, 3]), "withdrawal", "injection")
     # Heteroscedastic physical gas storage: winter withdrawal noise = 3x summer injection noise!
     noise = np.where(season == "withdrawal", rng.normal(0, 24.0, n), rng.normal(0, 8.0, n))

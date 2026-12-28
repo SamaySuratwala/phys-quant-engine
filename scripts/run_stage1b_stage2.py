@@ -535,7 +535,7 @@ def run_stage2_natgas_nowcast(con: duckdb.DuckDBPyConnection, fig_dir: Path) -> 
     panel["net_change_lag2"] = panel["lower48_net_change_bcf"].shift(2)
     panel["salt_lag1"] = panel["salt_net_change_bcf"].shift(1)
     panel["storage_lag1"] = panel["lower48_bcf"].shift(1)
-    doy = panel["week_ending"].dt.dayofyear.to_numpy(dtype=float)
+    doy = panel["week_ending"].dt.day_of_year.to_numpy(dtype=float)
     panel["sin_doy"] = np.sin(2.0 * np.pi * doy / 365.25)
     panel["cos_doy"] = np.cos(2.0 * np.pi * doy / 365.25)
     panel["season_group"] = np.where(panel["week_ending"].dt.month.isin([11, 12, 1, 2, 3]), "withdrawal", "injection")
@@ -693,7 +693,7 @@ def run_stage2_wpsr_crude_nowcast(wpsr: pd.DataFrame, fred: pd.DataFrame, fig_di
     panel["util_chg_lag1"] = panel["util_pct"].diff().shift(1)
     panel["net_imp_chg_lag1"] = panel["net_imp_mmbbl_wk"].diff().shift(1)
     panel["crack_chg_wk"] = panel["crack_321"].diff()
-    doy = pd.to_datetime(panel["period"]).dt.dayofyear.to_numpy(dtype=float)
+    doy = pd.to_datetime(panel["period"]).dt.day_of_year.to_numpy(dtype=float)
     panel["sin_doy"] = np.sin(2.0 * np.pi * doy / 365.25)
     panel["cos_doy"] = np.cos(2.0 * np.pi * doy / 365.25)
     panel["season_group"] = np.where(

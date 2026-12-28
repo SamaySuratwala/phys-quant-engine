@@ -23,7 +23,7 @@ from physquant.options.bess_arb import BESSSpec, optimize_bess_coopt_da_rt_as
 def test_eu_gas_causal_band_and_convexity_regression() -> None:
     # Build 7 years of synthetic daily EU storage (year 6 has a sharp deficit shock)
     dates = pd.date_range("2018-01-01", "2024-12-31", freq="D")
-    doy = dates.dayofyear.to_numpy(dtype=float)
+    doy = dates.day_of_year.to_numpy(dtype=float)
     base_full = 65.0 - 25.0 * np.cos(2.0 * np.pi * (doy - 90.0) / 365.0)
     deficit_shock = np.where(dates.year == 2023, -18.0, 0.0)
     agsi = pd.DataFrame(

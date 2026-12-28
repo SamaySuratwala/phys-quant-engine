@@ -19,7 +19,7 @@ def causal_daily_dd_anomaly(
     out = df[[date_col, value_col]].copy().sort_values(date_col).reset_index(drop=True)
     dt = pd.to_datetime(out[date_col])
     out["year"] = dt.dt.year
-    out["doy"] = dt.dt.dayofyear.clip(upper=365)
+    out["doy"] = dt.dt.day_of_year.clip(upper=365)
 
     vals = out[value_col].to_numpy(dtype=float)
     yrs = out["year"].to_numpy(dtype=int)

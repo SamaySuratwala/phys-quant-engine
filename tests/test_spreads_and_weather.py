@@ -61,7 +61,7 @@ def test_cftc_crowding_and_weather_causality() -> None:
     # Weather causal anomaly ignores future extreme cold wave
     d_w = pd.date_range("2015-01-01", periods=8 * 365, freq="D")
     rng = np.random.default_rng(5)
-    hdd = np.maximum(0.0, 20.0 + 18.0 * np.cos(2.0 * np.pi * d_w.dayofyear / 365.0) + rng.normal(0, 3, len(d_w)))
+    hdd = np.maximum(0.0, 20.0 + 18.0 * np.cos(2.0 * np.pi * d_w.day_of_year / 365.0) + rng.normal(0, 3, len(d_w)))
     w1 = pd.DataFrame({"d": d_w, "hdd": hdd})
     w2 = w1.copy()
     w2.loc[w2["d"] >= "2022-01-01", "hdd"] += 100.0

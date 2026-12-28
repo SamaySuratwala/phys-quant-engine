@@ -1,0 +1,1162 @@
+{
+  "edition": "Gen 5.1 Deep Multi-Season Global Power, PJM Direct, ERA5 Physics, Gas/Ag & Frontier Suite",
+  "generated_at_utc": "2026-12-28T19:10:44Z",
+  "pjm_direct_45d": {
+    "ok": true,
+    "window": [
+      "2026-11-13",
+      "2026-12-27"
+    ],
+    "n_hubs": 12,
+    "hubs_bess_and_dart": {
+      "AEP GEN HUB": {
+        "da_hours": 1080,
+        "da_mean_usd_mwh": 38.14,
+        "da_max_usd_mwh": 214.8,
+        "da_bess_4h_usd_per_kw_yr": 39.79,
+        "da_capture_spread_usd_mwh": 46.98,
+        "rt_hours": 1080,
+        "rt_mean_usd_mwh": 36.05,
+        "rt_max_usd_mwh": 941.41,
+        "rt_neg_hours": 0,
+        "rt_bess_4h_usd_per_kw_yr": 66.27,
+        "dart_mean_usd_mwh": 2.1,
+        "dart_std_usd_mwh": 34.25
+      },
+      "AEP-DAYTON HUB": {
+        "da_hours": 1080,
+        "da_mean_usd_mwh": 39.69,
+        "da_max_usd_mwh": 218.35,
+        "da_bess_4h_usd_per_kw_yr": 42.39,
+        "da_capture_spread_usd_mwh": 48.67,
+        "rt_hours": 1080,
+        "rt_mean_usd_mwh": 37.53,
+        "rt_max_usd_mwh": 986.85,
+        "rt_neg_hours": 0,
+        "rt_bess_4h_usd_per_kw_yr": 71.13,
+        "dart_mean_usd_mwh": 2.16,
+        "dart_std_usd_mwh": 34.94
+      },
+      "ATSI GEN HUB": {
+        "da_hours": 1080,
+        "da_mean_usd_mwh": 37.56,
+        "da_max_usd_mwh": 236.42,
+        "da_bess_4h_usd_per_kw_yr": 39.07,
+        "da_capture_spread_usd_mwh": 46.37,
+        "rt_hours": 1080,
+        "rt_mean_usd_mwh": 35.42,
+        "rt_max_usd_mwh": 940.12,
+        "rt_neg_hours": 0,
+        "rt_bess_4h_usd_per_kw_yr": 70.96,
+        "dart_mean_usd_mwh": 2.15,
+        "dart_std_usd_mwh": 37.45
+      },
+      "CHICAGO GEN HUB": {
+        "da_hours": 1080,
+        "da_mean_usd_mwh": 30.96,
+        "da_max_usd_mwh": 182.47,
+        "da_bess_4h_usd_per_kw_yr": 31.7,
+        "da_capture_spread_usd_mwh": 42.36,
+        "rt_hours": 1080,
+        "rt_mean_usd_mwh": 28.05,
+        "rt_max_usd_mwh": 808.32,
+        "rt_neg_hours": 43,
+        "rt_bess_4h_usd_per_kw_yr": 56.99,
+        "dart_mean_usd_mwh": 2.91,
+        "dart_std_usd_mwh": 31.26
+      },
+      "CHICAGO HUB": {
+        "da_hours": 1080,
+        "da_mean_usd_mwh": 31.49,
+        "da_max_usd_mwh": 184.74,
+        "da_bess_4h_usd_per_kw_yr": 32.5,
+        "da_capture_spread_usd_mwh": 42.53,
+        "rt_hours": 1080,
+        "rt_mean_usd_mwh": 28.76,
+        "rt_max_usd_mwh": 826.95,
+        "rt_neg_hours": 41,
+        "rt_bess_4h_usd_per_kw_yr": 58.33,
+        "dart_mean_usd_mwh": 2.73,
+        "dart_std_usd_mwh": 31.83
+      },
+      "DOMINION HUB": {
+        "da_hours": 1080,
+        "da_mean_usd_mwh": 64.78,
+        "da_max_usd_mwh": 636.27,
+        "da_bess_4h_usd_per_kw_yr": 104.44,
+        "da_capture_spread_usd_mwh": 90.42,
+        "rt_hours": 1080,
+        "rt_mean_usd_mwh": 64.71,
+        "rt_max_usd_mwh": 1929.55,
+        "rt_neg_hours": 1,
+        "rt_bess_4h_usd_per_kw_yr": 229.82,
+        "dart_mean_usd_mwh": 0.08,
+        "dart_std_usd_mwh": 80.41
+      },
+      "EASTERN HUB": {
+        "da_hours": 1080,
+        "da_mean_usd_mwh": 31.01,
+        "da_max_usd_mwh": 170.87,
+        "da_bess_4h_usd_per_kw_yr": 21.15,
+        "da_capture_spread_usd_mwh": 33.98,
+        "rt_hours": 1080,
+        "rt_mean_usd_mwh": 29.71,
+        "rt_max_usd_mwh": 1038.11,
+        "rt_neg_hours": 7,
+        "rt_bess_4h_usd_per_kw_yr": 51.48,
+        "dart_mean_usd_mwh": 1.31,
+        "dart_std_usd_mwh": 34.22
+      },
+      "N ILLINOIS HUB": {
+        "da_hours": 1080,
+        "da_mean_usd_mwh": 31.28,
+        "da_max_usd_mwh": 183.9,
+        "da_bess_4h_usd_per_kw_yr": 32.22,
+        "da_capture_spread_usd_mwh": 42.38,
+        "rt_hours": 1080,
+        "rt_mean_usd_mwh": 28.51,
+        "rt_max_usd_mwh": 820.17,
+        "rt_neg_hours": 43,
+        "rt_bess_4h_usd_per_kw_yr": 57.88,
+        "dart_mean_usd_mwh": 2.78,
+        "dart_std_usd_mwh": 31.63
+      },
+      "NEW JERSEY HUB": {
+        "da_hours": 1080,
+        "da_mean_usd_mwh": 30.44,
+        "da_max_usd_mwh": 137.65,
+        "da_bess_4h_usd_per_kw_yr": 16.57,
+        "da_capture_spread_usd_mwh": 30.91,
+        "rt_hours": 1080,
+        "rt_mean_usd_mwh": 30.22,
+        "rt_max_usd_mwh": 999.58,
+        "rt_neg_hours": 2,
+        "rt_bess_4h_usd_per_kw_yr": 46.84,
+        "dart_mean_usd_mwh": 0.22,
+        "dart_std_usd_mwh": 32.38
+      },
+      "OHIO HUB": {
+        "da_hours": 1080,
+        "da_mean_usd_mwh": 39.34,
+        "da_max_usd_mwh": 217.37,
+        "da_bess_4h_usd_per_kw_yr": 41.53,
+        "da_capture_spread_usd_mwh": 48.14,
+        "rt_hours": 1080,
+        "rt_mean_usd_mwh": 36.96,
+        "rt_max_usd_mwh": 972.32,
+        "rt_neg_hours": 0,
+        "rt_bess_4h_usd_per_kw_yr": 69.15,
+        "dart_mean_usd_mwh": 2.39,
+        "dart_std_usd_mwh": 34.47
+      },
+      "WEST INT HUB": {
+        "da_hours": 1080,
+        "da_mean_usd_mwh": 46.44,
+        "da_max_usd_mwh": 331.57,
+        "da_bess_4h_usd_per_kw_yr": 58.02,
+        "da_capture_spread_usd_mwh": 59.94,
+        "rt_hours": 1080,
+        "rt_mean_usd_mwh": 45.31,
+        "rt_max_usd_mwh": 1252.84,
+        "rt_neg_hours": 0,
+        "rt_bess_4h_usd_per_kw_yr": 110.83,
+        "dart_mean_usd_mwh": 1.13,
+        "dart_std_usd_mwh": 44.67
+      },
+      "WESTERN HUB": {
+        "da_hours": 1080,
+        "da_mean_usd_mwh": 56.69,
+        "da_max_usd_mwh": 460.2,
+        "da_bess_4h_usd_per_kw_yr": 72.97,
+        "da_capture_spread_usd_mwh": 71.3,
+        "rt_hours": 1080,
+        "rt_mean_usd_mwh": 55.42,
+        "rt_max_usd_mwh": 1496.9,
+        "rt_neg_hours": 0,
+        "rt_bess_4h_usd_per_kw_yr": 154.39,
+        "dart_mean_usd_mwh": 1.28,
+        "dart_std_usd_mwh": 56.74
+      }
+    },
+    "congestion_spreads": {
+      "DOMINION_minus_WESTERN_DataCenter_Basis": {
+        "n_hours": 1080,
+        "mean_usd_mwh": 8.09,
+        "p95_usd_mwh": 39.36,
+        "max_usd_mwh": 197.67,
+        "pct_hours_above_10usd": 30.0
+      },
+      "EASTERN_minus_CHICAGO_EastWest_Basis": {
+        "n_hours": 1080,
+        "mean_usd_mwh": -0.47,
+        "p95_usd_mwh": 23.14,
+        "max_usd_mwh": 91.98,
+        "pct_hours_above_10usd": 16.9
+      },
+      "NEW_JERSEY_minus_AEP_DAYTON": {
+        "n_hours": 1080,
+        "mean_usd_mwh": -9.26,
+        "p95_usd_mwh": 4.71,
+        "max_usd_mwh": 15.54,
+        "pct_hours_above_10usd": 1.1
+      }
+    },
+    "fuel_mix_summary": {
+      "Gas": {
+        "mean_mw": 40127.3,
+        "max_mw": 55212.0,
+        "share_pct": 41.5
+      },
+      "Nuclear": {
+        "mean_mw": 31078.6,
+        "max_mw": 31904.0,
+        "share_pct": 32.1
+      },
+      "Coal": {
+        "mean_mw": 13302.5,
+        "max_mw": 19017.0,
+        "share_pct": 13.8
+      },
+      "Wind": {
+        "mean_mw": 5153.6,
+        "max_mw": 11586.0,
+        "share_pct": 5.3
+      },
+      "Solar": {
+        "mean_mw": 2008.3,
+        "max_mw": 11400.0,
+        "share_pct": 2.1
+      },
+      "Hydro": {
+        "mean_mw": 1789.3,
+        "max_mw": 5080.0,
+        "share_pct": 1.9
+      },
+      "Oil": {
+        "mean_mw": 443.2,
+        "max_mw": 2323.0,
+        "share_pct": 0.5
+      },
+      "Storage": {
+        "mean_mw": 31.2,
+        "max_mw": 200.0,
+        "share_pct": 0.0
+      }
+    },
+    "merit_order_hac_regression": {
+      "n_hours": 1080,
+      "r2": 0.1575,
+      "beta_total_gen_gw": 1.537,
+      "t_total_gen_gw": 4.68,
+      "beta_wind_solar_gw": -4.105,
+      "t_wind_solar_gw": -6.11
+    },
+    "ancillary_services_prices": {
+      "MAD Non-Synchronized Reserve": {
+        "n_obs": 1080,
+        "mean_usd_mw": 1.92,
+        "max_usd_mw": 824.64
+      },
+      "MAD Secondary Reserve": {
+        "n_obs": 1080,
+        "mean_usd_mw": 0.0,
+        "max_usd_mw": 0.0
+      },
+      "MAD Synchronized Reserve": {
+        "n_obs": 1080,
+        "mean_usd_mw": 2.38,
+        "max_usd_mw": 1015.88
+      },
+      "RTO Non-Synchronized Reserve": {
+        "n_obs": 1080,
+        "mean_usd_mw": 1.58,
+        "max_usd_mw": 560.3
+      },
+      "RTO Regulation Capability": {
+        "n_obs": 432,
+        "mean_usd_mw": 50.06,
+        "max_usd_mw": 926.88
+      },
+      "RTO Regulation Down Capability": {
+        "n_obs": 648,
+        "mean_usd_mw": 20.51,
+        "max_usd_mw": 326.04
+      },
+      "RTO Regulation Down Mileage": {
+        "n_obs": 648,
+        "mean_usd_mw": 0.2,
+        "max_usd_mw": 4.5
+      },
+      "RTO Regulation Mileage": {
+        "n_obs": 432,
+        "mean_usd_mw": 0.41,
+        "max_usd_mw": 0.95
+      },
+      "RTO Regulation Up Capability": {
+        "n_obs": 648,
+        "mean_usd_mw": 39.79,
+        "max_usd_mw": 1203.83
+      },
+      "RTO Regulation Up Mileage": {
+        "n_obs": 648,
+        "mean_usd_mw": 0.08,
+        "max_usd_mw": 0.92
+      },
+      "RTO Secondary Reserve": {
+        "n_obs": 1080,
+        "mean_usd_mw": 0.0,
+        "max_usd_mw": 0.0
+      },
+      "RTO Synchronized Reserve": {
+        "n_obs": 1080,
+        "mean_usd_mw": 1.85,
+        "max_usd_mw": 560.3
+      }
+    },
+    "wind_direct": {
+      "records": 6480,
+      "mean_mw": 2099.3,
+      "max_mw": 10863.7
+    },
+    "solar_direct": {
+      "records": 6480,
+      "mean_mw": 807.8,
+      "max_mw": 11227.2
+    },
+    "license": "PJM Interconnection Data Miner 2 (Non-Member Internal Use Only \u2014 NEVER commercial redistribution)",
+    "attribution": "PJM Interconnection Data Miner 2 API"
+  },
+  "entsoe_60d_multi_regime": {
+    "ok": true,
+    "window_days": 60,
+    "zones_60d": {
+      "DE_LU": {
+        "n_hours": 1464,
+        "mean_eur_mwh": 221.24,
+        "p95_eur_mwh": 369.27,
+        "max_eur_mwh": 937.69,
+        "min_eur_mwh": 3.06,
+        "neg_hours": 0,
+        "bess_4h_eur_per_kw_yr": 112.13,
+        "bess_capture_spread_eur_mwh": 124.81
+      },
+      "FR": {
+        "n_hours": 1437,
+        "mean_eur_mwh": 203.49,
+        "p95_eur_mwh": 345.19,
+        "max_eur_mwh": 771.34,
+        "min_eur_mwh": -0.01,
+        "neg_hours": 3,
+        "bess_4h_eur_per_kw_yr": 110.84,
+        "bess_capture_spread_eur_mwh": 111.74
+      },
+      "NL": {
+        "n_hours": 1440,
+        "mean_eur_mwh": 219.11,
+        "p95_eur_mwh": 369.66,
+        "max_eur_mwh": 900.99,
+        "min_eur_mwh": 1.13,
+        "neg_hours": 0,
+        "bess_4h_eur_per_kw_yr": 106.5,
+        "bess_capture_spread_eur_mwh": 118.39
+      },
+      "BE": {
+        "n_hours": 1440,
+        "mean_eur_mwh": 217.15,
+        "p95_eur_mwh": 358.86,
+        "max_eur_mwh": 813.0,
+        "min_eur_mwh": 2.5,
+        "neg_hours": 0,
+        "bess_4h_eur_per_kw_yr": 97.18,
+        "bess_capture_spread_eur_mwh": 113.22
+      },
+      "ES": {
+        "n_hours": 1462,
+        "mean_eur_mwh": 171.98,
+        "p95_eur_mwh": 280.8,
+        "max_eur_mwh": 350.07,
+        "min_eur_mwh": -10.54,
+        "neg_hours": 34,
+        "bess_4h_eur_per_kw_yr": 110.67,
+        "bess_capture_spread_eur_mwh": 99.92
+      },
+      "IT_NORTH": {
+        "n_hours": 741,
+        "mean_eur_mwh": 258.23,
+        "p95_eur_mwh": 345.94,
+        "max_eur_mwh": 427.0,
+        "min_eur_mwh": 155.9,
+        "neg_hours": 0,
+        "bess_4h_eur_per_kw_yr": 66.87,
+        "bess_capture_spread_eur_mwh": 92.16
+      },
+      "NO2": {
+        "n_hours": 1463,
+        "mean_eur_mwh": 198.65,
+        "p95_eur_mwh": 291.15,
+        "max_eur_mwh": 568.89,
+        "min_eur_mwh": 26.89,
+        "neg_hours": 0,
+        "bess_4h_eur_per_kw_yr": 37.26,
+        "bess_capture_spread_eur_mwh": 90.23
+      },
+      "FI": {
+        "n_hours": 1459,
+        "mean_eur_mwh": 74.65,
+        "p95_eur_mwh": 249.7,
+        "max_eur_mwh": 404.47,
+        "min_eur_mwh": 0.0,
+        "neg_hours": 0,
+        "bess_4h_eur_per_kw_yr": 76.83,
+        "bess_capture_spread_eur_mwh": 124.0
+      }
+    },
+    "de_lu_net_load_study": {
+      "n_hours": 336,
+      "rmse_ren_err_gw": 6.168,
+      "rmse_load_err_gw": 2.019,
+      "mean_wind_solar_share_pct": 43.1,
+      "hac_r2": 0.3683,
+      "beta_wind_solar_gw": -2.735,
+      "t_wind_solar_gw": -5.27,
+      "beta_net_load_surprise_gw": -2.977,
+      "t_net_load_surprise_gw": -3.83
+    },
+    "de_lu_imbalance_a85": {},
+    "attribution": "ENTSO-E Transparency Platform (A44/A75/A69/A65/A85)"
+  },
+  "era5_60d_wind_validation": {
+    "ok": true,
+    "window": [
+      "2026-10-24",
+      "2026-12-23"
+    ],
+    "local_cds_netcdf_files": [],
+    "cds_licence_note": "Direct CDS NetCDF4/xarray reader installed & ready; accept single-levels licence once on cds.climate.copernicus.eu for gridded NetCDF downloads.",
+    "era5_hubs": {
+      "North_Sea_Germany": {
+        "n_hours": 1464,
+        "mean_wind_100m_ms": 7.62,
+        "mean_wind_cf_pct": 29.29,
+        "dunkelflaute_share_pct": 47.06,
+        "mean_hdd65": 22.74,
+        "mean_solar_wm2": 33.0
+      },
+      "ERCOT_West_Texas": {
+        "n_hours": 1464,
+        "mean_wind_100m_ms": 7.21,
+        "mean_wind_cf_pct": 24.84,
+        "dunkelflaute_share_pct": 49.59,
+        "mean_hdd65": 11.86,
+        "mean_solar_wm2": 139.3
+      }
+    },
+    "de_lu_physical_validation": {
+      "n_hours_matched": 1345,
+      "corr_era5_wind_cf_vs_de_price": -0.415,
+      "hac_r2": 0.1751,
+      "beta_wind_cf_eur_per_100pct": -116.45,
+      "t_wind_cf": -7.35,
+      "p_wind_cf": 0.0,
+      "beta_hdd65_eur_per_hdd": 0.95,
+      "t_hdd65": 0.94,
+      "era5_dunkelflaute_mean_eur_mwh": 272.26,
+      "era5_normal_mean_eur_mwh": 193.91,
+      "era5_dunkelflaute_premium_eur_mwh": 78.34,
+      "wind_cf_decile_curve": [
+        {
+          "cf_mid_pct": 2.0,
+          "mean_de_eur_mwh": 272.26,
+          "p90_de_eur_mwh": 373.09,
+          "n_hours": 682
+        },
+        {
+          "cf_mid_pct": 14.2,
+          "mean_de_eur_mwh": 226.8,
+          "p90_de_eur_mwh": 297.88,
+          "n_hours": 149
+        },
+        {
+          "cf_mid_pct": 24.5,
+          "mean_de_eur_mwh": 204.61,
+          "p90_de_eur_mwh": 285.4,
+          "n_hours": 101
+        },
+        {
+          "cf_mid_pct": 34.2,
+          "mean_de_eur_mwh": 197.92,
+          "p90_de_eur_mwh": 276.61,
+          "n_hours": 70
+        },
+        {
+          "cf_mid_pct": 44.5,
+          "mean_de_eur_mwh": 189.1,
+          "p90_de_eur_mwh": 229.47,
+          "n_hours": 58
+        },
+        {
+          "cf_mid_pct": 55.2,
+          "mean_de_eur_mwh": 184.29,
+          "p90_de_eur_mwh": 249.44,
+          "n_hours": 49
+        },
+        {
+          "cf_mid_pct": 65.1,
+          "mean_de_eur_mwh": 186.51,
+          "p90_de_eur_mwh": 247.17,
+          "n_hours": 35
+        },
+        {
+          "cf_mid_pct": 74.4,
+          "mean_de_eur_mwh": 189.68,
+          "p90_de_eur_mwh": 247.95,
+          "n_hours": 34
+        },
+        {
+          "cf_mid_pct": 85.3,
+          "mean_de_eur_mwh": 164.13,
+          "p90_de_eur_mwh": 218.51,
+          "n_hours": 35
+        },
+        {
+          "cf_mid_pct": 99.2,
+          "mean_de_eur_mwh": 163.13,
+          "p90_de_eur_mwh": 216.68,
+          "n_hours": 132
+        }
+      ],
+      "corr_era5_wind_cf_vs_actual_entsoe_ren_mw": 0.881
+    },
+    "license": "ECMWF ERA5 Reanalysis via Open-Meteo Archive (CC BY 4.0 Non-Commercial Research)",
+    "attribution": "Copernicus Climate Change Service (C3S) / ECMWF ERA5"
+  },
+  "ercot_direct_30d": {
+    "ok": true,
+    "window": [
+      "2026-11-28",
+      "2026-12-27"
+    ],
+    "da_n_hours": 720,
+    "da_mean_usd_mwh": 24.65,
+    "da_bess_usd_per_kw_yr": 10.47,
+    "direct_rt_15m": {
+      "n_intervals_15m": 2880,
+      "mean_usd_mwh": 24.51,
+      "max_spike_usd_mwh": 105.18,
+      "min_usd_mwh": -20.17,
+      "neg_intervals_15m": 110,
+      "rt_15m_bess_4h_usd_per_kw_yr": 15.39
+    },
+    "coopt_da_plus_as_usd_per_kw_yr": 12.78,
+    "as_uplift_multiple": 1.22,
+    "ancillary_share_pct": 17.8,
+    "houston_minus_west_30d": {
+      "n_hours": 720,
+      "mean_hou_minus_west_usd_mwh": 5.39,
+      "p95_usd_mwh": 26.47,
+      "max_usd_mwh": 47.81,
+      "west_neg_hours": 100
+    },
+    "wind_stwpf_direct_hac_study": {
+      "n_hours": 78,
+      "mean_sys_wind_gw": 18.8,
+      "max_sys_wind_gw": 29.77,
+      "rmse_stwpf_error_gw": 2.981,
+      "beta_stwpf_err_on_rt_minus_da": 1.035,
+      "t_stwpf_err_on_rt_minus_da": 4.15,
+      "beta_west_wind_gw_on_hou_west_basis": 0.4,
+      "t_west_wind_gw_on_hou_west_basis": 2.72,
+      "west_congestion_r2": 0.729
+    },
+    "attribution": "ERCOT Direct Public API (np4-190-cd, np6-905-cd, np4-188-cd, np4-732-cd)"
+  },
+  "miso_direct_8hub": {
+    "ok": true,
+    "window_days": 14,
+    "hubs_8_summary": {
+      "MINN.HUB": {
+        "n_hours": 336,
+        "mean_usd_mwh": 26.13,
+        "max_usd_mwh": 106.38,
+        "min_usd_mwh": 2.35,
+        "neg_hours": 0,
+        "bess_4h_usd_per_kw_yr": 18.42
+      },
+      "ILLINOIS.HUB": {
+        "n_hours": 336,
+        "mean_usd_mwh": 27.94,
+        "max_usd_mwh": 100.4,
+        "min_usd_mwh": 3.82,
+        "neg_hours": 0,
+        "bess_4h_usd_per_kw_yr": 15.22
+      },
+      "MICHIGAN.HUB": {
+        "n_hours": 336,
+        "mean_usd_mwh": 31.17,
+        "max_usd_mwh": 110.36,
+        "min_usd_mwh": 5.54,
+        "neg_hours": 0,
+        "bess_4h_usd_per_kw_yr": 14.55
+      },
+      "INDIANA.HUB": {
+        "n_hours": 336,
+        "mean_usd_mwh": 32.46,
+        "max_usd_mwh": 109.89,
+        "min_usd_mwh": 6.18,
+        "neg_hours": 0,
+        "bess_4h_usd_per_kw_yr": 15.88
+      },
+      "ARKANSAS.HUB": {
+        "n_hours": 336,
+        "mean_usd_mwh": 24.32,
+        "max_usd_mwh": 68.79,
+        "min_usd_mwh": 8.56,
+        "neg_hours": 0,
+        "bess_4h_usd_per_kw_yr": 7.58
+      },
+      "LOUISIANA.HUB": {
+        "n_hours": 336,
+        "mean_usd_mwh": 27.01,
+        "max_usd_mwh": 87.59,
+        "min_usd_mwh": 9.39,
+        "neg_hours": 0,
+        "bess_4h_usd_per_kw_yr": 9.97
+      },
+      "TEXAS.HUB": {
+        "n_hours": 336,
+        "mean_usd_mwh": 24.59,
+        "max_usd_mwh": 84.3,
+        "min_usd_mwh": 10.89,
+        "neg_hours": 0,
+        "bess_4h_usd_per_kw_yr": 10.1
+      },
+      "MS.HUB": {
+        "n_hours": 336,
+        "mean_usd_mwh": 25.99,
+        "max_usd_mwh": 83.35,
+        "min_usd_mwh": 8.05,
+        "neg_hours": 0,
+        "bess_4h_usd_per_kw_yr": 9.11
+      }
+    },
+    "north_to_gulf_spreads": {
+      "LOUISIANA_minus_MINN_NorthToGulf": {
+        "n_hours": 336,
+        "mean_usd_mwh": 0.87,
+        "p95_usd_mwh": 16.68,
+        "max_usd_mwh": 42.12
+      },
+      "TEXAS_minus_MINN_NorthToGulf": {
+        "n_hours": 336,
+        "mean_usd_mwh": -1.55,
+        "p95_usd_mwh": 12.38,
+        "max_usd_mwh": 38.83
+      },
+      "INDIANA_minus_MINN": {
+        "n_hours": 336,
+        "mean_usd_mwh": 6.33,
+        "p95_usd_mwh": 22.44,
+        "max_usd_mwh": 40.67
+      },
+      "MICHIGAN_minus_ILLINOIS": {
+        "n_hours": 336,
+        "mean_usd_mwh": 3.23,
+        "p95_usd_mwh": 9.31,
+        "max_usd_mwh": 17.49
+      }
+    },
+    "indiana_hub_dart": {
+      "n_hours": 336,
+      "mean_da_minus_rt_usd_mwh": 2.7,
+      "std_dart_usd_mwh": 9.63,
+      "rt_bess_4h_usd_per_kw_yr": 14.26
+    },
+    "attribution": "MISO Data Exchange Public API (8 Regional Hubs)"
+  },
+  "isone_direct_21d_winter": {
+    "ok": true,
+    "window_days": 21,
+    "da_hours": 504,
+    "da_mean_usd_mwh": 35.55,
+    "da_p95_usd_mwh": 49.71,
+    "da_max_usd_mwh": 66.53,
+    "da_bess_4h_usd_per_kw_yr": 6.3,
+    "rt_and_dart": {
+      "rt_hours": 504,
+      "rt_mean_usd_mwh": 34.44,
+      "rt_max_usd_mwh": 162.06,
+      "rt_bess_4h_usd_per_kw_yr": 21.1,
+      "dart_mean_usd_mwh": 1.11
+    },
+    "winter_fuel_switching": {
+      "n_hours_fuel_merged": 240,
+      "mean_gas_mw": 3949.1,
+      "max_oil_mw": 54.3,
+      "hours_oil_gt_50mw": 1,
+      "mean_lmp_when_oil_firing_usd_mwh": 33.0,
+      "mean_lmp_no_oil_usd_mwh": 32.61,
+      "corr_gas_mw_vs_da_lmp": 0.855
+    },
+    "attribution": "ISO New England Direct Web Services v1.1 (.H.INTERNAL_HUB)"
+  },
+  "fingrid_and_esios_21d": {
+    "fingrid_nordic_21d": {
+      "ok": true,
+      "latest_snapshot": {
+        "nuclear_mw": 4238.42,
+        "wind_actual_mw": 4577.01,
+        "wind_fcst_mw": 4624.68,
+        "load_actual_mw": 11107.4,
+        "load_fcst_mw": 11166.7,
+        "hydro_mw": 1573.28,
+        "net_import_mw": 643.28,
+        "imbalance_eur_mwh": 7.8,
+        "frequency_hz": 49.986
+      },
+      "nordic_imbalance_study": {
+        "n_hours": 100,
+        "mean_imbalance_eur_mwh": 7.72,
+        "min_imbalance_eur_mwh": -15.41,
+        "max_imbalance_eur_mwh": 103.11,
+        "rmse_wind_err_mw": 277.6,
+        "rmse_load_err_mw": 425.2,
+        "hac_imbalance_r2": 0.4073,
+        "beta_net_load_surprise_gw": -15.54,
+        "t_net_load_surprise_gw": -2.14
+      },
+      "license": "CC BY 4.0 (Commercial-Safe)",
+      "attribution": "Fingrid Oyj Open Data (Finland / Nordic TSO)"
+    },
+    "ree_esios_iberian_21d": {
+      "ok": true,
+      "window_days": 21,
+      "eu_6country_spot_and_bess": {
+        "Portugal": {
+          "n_hours": 528,
+          "mean_eur_mwh": 157.76,
+          "max_eur_mwh": 278.12,
+          "min_eur_mwh": 0.0,
+          "bess_4h_eur_per_kw_yr": 68.22
+        },
+        "Francia": {
+          "n_hours": 528,
+          "mean_eur_mwh": 155.01,
+          "max_eur_mwh": 465.26,
+          "min_eur_mwh": 5.58,
+          "bess_4h_eur_per_kw_yr": 72.46
+        },
+        "Espa\u00f1a": {
+          "n_hours": 528,
+          "mean_eur_mwh": 155.86,
+          "max_eur_mwh": 276.45,
+          "min_eur_mwh": 0.0,
+          "bess_4h_eur_per_kw_yr": 65.5
+        },
+        "Alemania": {
+          "n_hours": 504,
+          "mean_eur_mwh": 162.74,
+          "max_eur_mwh": 705.93,
+          "min_eur_mwh": 0.28,
+          "bess_4h_eur_per_kw_yr": 76.39
+        },
+        "B\u00e9lgica": {
+          "n_hours": 528,
+          "mean_eur_mwh": 161.7,
+          "max_eur_mwh": 567.88,
+          "min_eur_mwh": 2.5,
+          "bess_4h_eur_per_kw_yr": 69.3
+        },
+        "Pa\u00edses Bajos": {
+          "n_hours": 504,
+          "mean_eur_mwh": 163.42,
+          "max_eur_mwh": 650.23,
+          "min_eur_mwh": 1.13,
+          "bess_4h_eur_per_kw_yr": 75.1
+        }
+      },
+      "iberian_fundamentals_and_spreads": {
+        "spain_minus_france_mean_eur_mwh": 0.85,
+        "intraday1_minus_da_mean_eur_mwh": -1.73,
+        "intraday1_minus_da_std_eur_mwh": 7.88,
+        "mean_imb_pos_eur_mwh": 96.93,
+        "mean_imb_neg_eur_mwh": 151.47,
+        "demand_forecast_rmse_mw": 325.8,
+        "wind_forecast_rmse_mw": 491.0,
+        "solar_peak_mw": 25613.8,
+        "spanish_nuclear_mean_mw": 6159.7
+      },
+      "license": "Red Electrica de Espana ESIOS Open Data (Commercial-Safe)",
+      "attribution": "REE Spain ESIOS Indicators (#600/#612/#686/#687/#1293/#460/#541/#551/#542/#549)"
+    }
+  },
+  "uk_gas_and_usda_fas": {
+    "uk_national_gas_physical": {
+      "ok": true,
+      "n_obs": 121,
+      "sap_latest_p_kwh": 7.1705,
+      "sap_mean_p_kwh": 6.1311,
+      "smp_buy_latest_p_kwh": 7.2476,
+      "smp_sell_latest_p_kwh": 7.0934,
+      "smp_imbalance_spread_mean_p_kwh": 0.1739,
+      "nts_demand_forecast_mean_mcm": 266.1,
+      "attribution": "National Gas Transmission UK (SAP / SMP Buy-Sell / NTS Demand)"
+    },
+    "usda_fas_esr_and_psd": {
+      "ok": true,
+      "esr_weekly_sales": {
+        "Soybeans": {
+          "market_year": 2026,
+          "latest_week_ending": "2026-09-03",
+          "world_accumulated_mmt": 41.01,
+          "world_outstanding_mmt": 0.67,
+          "world_total_commitments_mmt": 41.68,
+          "by_destination": {
+            "China": {
+              "accumulated_kmt": 12357.1,
+              "outstanding_kmt": 5.0,
+              "share_of_world_pct": 29.7
+            },
+            "Mexico": {
+              "accumulated_kmt": 5101.8,
+              "outstanding_kmt": 0.6,
+              "share_of_world_pct": 12.2
+            },
+            "Japan": {
+              "accumulated_kmt": 2312.1,
+              "outstanding_kmt": 73.9,
+              "share_of_world_pct": 5.7
+            },
+            "South_Korea": {
+              "accumulated_kmt": 354.6,
+              "outstanding_kmt": 15.0,
+              "share_of_world_pct": 0.9
+            },
+            "Unknown_Destinations": {
+              "accumulated_kmt": 0.0,
+              "outstanding_kmt": 50.0,
+              "share_of_world_pct": 0.1
+            }
+          }
+        },
+        "Corn": {
+          "market_year": 2026,
+          "latest_week_ending": "2026-09-03",
+          "world_accumulated_mmt": 86.01,
+          "world_outstanding_mmt": 0.99,
+          "world_total_commitments_mmt": 87.01,
+          "by_destination": {
+            "China": {
+              "accumulated_kmt": 0.0,
+              "outstanding_kmt": 0.0,
+              "share_of_world_pct": 0.0
+            },
+            "Mexico": {
+              "accumulated_kmt": 24866.2,
+              "outstanding_kmt": 277.6,
+              "share_of_world_pct": 28.9
+            },
+            "Japan": {
+              "accumulated_kmt": 15829.9,
+              "outstanding_kmt": 147.2,
+              "share_of_world_pct": 18.4
+            },
+            "South_Korea": {
+              "accumulated_kmt": 8916.8,
+              "outstanding_kmt": 36.4,
+              "share_of_world_pct": 10.3
+            },
+            "Unknown_Destinations": {
+              "accumulated_kmt": 0.0,
+              "outstanding_kmt": 172.5,
+              "share_of_world_pct": 0.2
+            }
+          }
+        },
+        "Wheat_HRW": {
+          "market_year": 2026,
+          "latest_week_ending": "2026-06-04",
+          "world_accumulated_mmt": 8.24,
+          "world_outstanding_mmt": 0.18,
+          "world_total_commitments_mmt": 8.42,
+          "by_destination": {
+            "Mexico": {
+              "accumulated_kmt": 2123.7,
+              "outstanding_kmt": 120.5,
+              "share_of_world_pct": 26.6
+            },
+            "Japan": {
+              "accumulated_kmt": 844.1,
+              "outstanding_kmt": 0.0,
+              "share_of_world_pct": 10.0
+            },
+            "South_Korea": {
+              "accumulated_kmt": 327.0,
+              "outstanding_kmt": 4.2,
+              "share_of_world_pct": 3.9
+            },
+            "Unknown_Destinations": {
+              "accumulated_kmt": 0.0,
+              "outstanding_kmt": 0.0,
+              "share_of_world_pct": 0.0
+            }
+          }
+        }
+      },
+      "psd_6crop_stu": {
+        "Corn": {
+          "market_year": 2026,
+          "ending_stocks": 281358.0,
+          "consumption": 1304064.0,
+          "stocks_to_use_pct": 21.58
+        },
+        "Soybeans": {
+          "market_year": 2026,
+          "ending_stocks": 124059.0,
+          "consumption": 442688.0,
+          "stocks_to_use_pct": 28.02
+        },
+        "Wheat": {
+          "market_year": 2026,
+          "ending_stocks": 282943.0,
+          "consumption": 824818.0,
+          "stocks_to_use_pct": 34.3
+        },
+        "Soybean_Meal": {
+          "market_year": 2026,
+          "ending_stocks": 20053.0,
+          "consumption": 298134.0,
+          "stocks_to_use_pct": 6.73
+        },
+        "Soybean_Oil": {
+          "market_year": 2026,
+          "ending_stocks": 6507.0,
+          "consumption": 73858.0,
+          "stocks_to_use_pct": 8.81
+        }
+      }
+    }
+  },
+  "openelectricity_flagship_batteries_academic": {
+    "ok": true,
+    "flagship_batteries": {
+      "HORNSDPR": {
+        "name": "Hornsdale Power Reserve",
+        "region": "SA1",
+        "n_hours": 384,
+        "peak_discharge_mw": 62.0,
+        "total_discharged_mwh": 2509.6,
+        "total_charged_mwh": 7231.5,
+        "realized_discharge_aud_mwh": 218.85,
+        "realized_charge_aud_mwh": 11.46,
+        "realized_capture_spread_aud_mwh": 207.39,
+        "window_net_energy_aud": 466350.0
+      },
+      "TIB": {
+        "name": "Torrens Island Battery",
+        "region": "SA1",
+        "n_hours": 384,
+        "peak_discharge_mw": 158.8,
+        "total_discharged_mwh": 3913.7,
+        "total_charged_mwh": 13911.9,
+        "realized_discharge_aud_mwh": 218.29,
+        "realized_charge_aud_mwh": 7.69,
+        "realized_capture_spread_aud_mwh": 210.6,
+        "window_net_energy_aud": 747300.0
+      },
+      "VBB": {
+        "name": "Victorian Big Battery",
+        "region": "VIC1",
+        "n_hours": 384,
+        "peak_discharge_mw": 44.9,
+        "total_discharged_mwh": 3091.3,
+        "total_charged_mwh": 8886.4,
+        "realized_discharge_aud_mwh": 164.82,
+        "realized_charge_aud_mwh": 0.22,
+        "realized_capture_spread_aud_mwh": 164.61,
+        "window_net_energy_aud": 507585.0
+      },
+      "WTAHB": {
+        "name": "Waratah Super Battery",
+        "region": "NSW1",
+        "n_hours": 384,
+        "peak_discharge_mw": 528.5,
+        "total_discharged_mwh": 20938.3,
+        "total_charged_mwh": 63853.3,
+        "realized_discharge_aud_mwh": 183.57,
+        "realized_charge_aud_mwh": 19.28,
+        "realized_capture_spread_aud_mwh": 164.29,
+        "window_net_energy_aud": 2612524.0
+      }
+    },
+    "sa1_merit_order_hac_regression": {
+      "n_hours": 384,
+      "r2": 0.4502,
+      "beta_wind_gw": 6.75,
+      "t_wind_gw": 0.66,
+      "beta_solar_gw": -8.65,
+      "t_solar_gw": -0.93,
+      "beta_gas_gw": 155.6,
+      "t_gas_gw": 8.57
+    },
+    "license": "CC BY-NC 4.0 Academic Research ONLY (NEVER commercial)",
+    "attribution": "OpenElectricity / AEMO NEM Unit-Level Telemetry"
+  },
+  "watttime_multi_season_academic": {
+    "ok": true,
+    "summer_regime": {
+      "ok": true,
+      "season": "Summer_Jul2026_PeakSolar",
+      "window": [
+        "2026-07-10",
+        "2026-07-24"
+      ],
+      "lmp_source": "GridStatus_CAISO_NP15_Settled_DA",
+      "n_hours": 336,
+      "moer_mean_lbs_mwh": 860.4,
+      "moer_zero_curtailment_hours": 19,
+      "corr_moer_lmp": -0.025,
+      "pareto_frontier": [
+        {
+          "regime": "carbon_$0_tCO2",
+          "shadow_carbon_usd_tco2": 0.0,
+          "health_weight": 0.0,
+          "market_revenue_usd_per_kw_yr": 9.38,
+          "net_co2_abated_tco2_per_yr": -1710.8,
+          "health_damage_avoided_usd_per_kw_yr": 0.54,
+          "fce_per_day": 0.59
+        },
+        {
+          "regime": "carbon_$25_tCO2",
+          "shadow_carbon_usd_tco2": 25.0,
+          "health_weight": 0.0,
+          "market_revenue_usd_per_kw_yr": 8.01,
+          "net_co2_abated_tco2_per_yr": 16283.9,
+          "health_damage_avoided_usd_per_kw_yr": 8.21,
+          "fce_per_day": 0.549
+        },
+        {
+          "regime": "carbon_$50_tCO2",
+          "shadow_carbon_usd_tco2": 50.0,
+          "health_weight": 0.0,
+          "market_revenue_usd_per_kw_yr": 6.76,
+          "net_co2_abated_tco2_per_yr": 19571.6,
+          "health_damage_avoided_usd_per_kw_yr": 9.81,
+          "fce_per_day": 0.56
+        },
+        {
+          "regime": "carbon_$100_tCO2",
+          "shadow_carbon_usd_tco2": 100.0,
+          "health_weight": 0.0,
+          "market_revenue_usd_per_kw_yr": 5.49,
+          "net_co2_abated_tco2_per_yr": 21337.0,
+          "health_damage_avoided_usd_per_kw_yr": 10.55,
+          "fce_per_day": 0.538
+        },
+        {
+          "regime": "carbon_$200_tCO2",
+          "shadow_carbon_usd_tco2": 200.0,
+          "health_weight": 0.0,
+          "market_revenue_usd_per_kw_yr": 1.9,
+          "net_co2_abated_tco2_per_yr": 23931.5,
+          "health_damage_avoided_usd_per_kw_yr": 11.31,
+          "fce_per_day": 0.568
+        },
+        {
+          "regime": "health_plus_carbon_$100",
+          "shadow_carbon_usd_tco2": 100.0,
+          "health_weight": 1.0,
+          "market_revenue_usd_per_kw_yr": 3.35,
+          "net_co2_abated_tco2_per_yr": 23009.2,
+          "health_damage_avoided_usd_per_kw_yr": 11.48,
+          "fce_per_day": 0.573
+        }
+      ]
+    },
+    "winter_regime": {
+      "ok": true,
+      "season": "Winter_Dec2026",
+      "window": [
+        "2026-12-13",
+        "2026-12-27"
+      ],
+      "lmp_source": "GridStatus_CAISO_NP15_Settled_DA",
+      "n_hours": 336,
+      "moer_mean_lbs_mwh": 770.2,
+      "moer_zero_curtailment_hours": 51,
+      "corr_moer_lmp": 0.505,
+      "pareto_frontier": [
+        {
+          "regime": "carbon_$0_tCO2",
+          "shadow_carbon_usd_tco2": 0.0,
+          "health_weight": 0.0,
+          "market_revenue_usd_per_kw_yr": 4.81,
+          "net_co2_abated_tco2_per_yr": 23676.3,
+          "health_damage_avoided_usd_per_kw_yr": 9.48,
+          "fce_per_day": 0.402
+        },
+        {
+          "regime": "carbon_$25_tCO2",
+          "shadow_carbon_usd_tco2": 25.0,
+          "health_weight": 0.0,
+          "market_revenue_usd_per_kw_yr": 3.06,
+          "net_co2_abated_tco2_per_yr": 41155.6,
+          "health_damage_avoided_usd_per_kw_yr": 16.72,
+          "fce_per_day": 0.619
+        },
+        {
+          "regime": "carbon_$50_tCO2",
+          "shadow_carbon_usd_tco2": 50.0,
+          "health_weight": 0.0,
+          "market_revenue_usd_per_kw_yr": 1.54,
+          "net_co2_abated_tco2_per_yr": 45354.9,
+          "health_damage_avoided_usd_per_kw_yr": 18.88,
+          "fce_per_day": 0.707
+        },
+        {
+          "regime": "carbon_$100_tCO2",
+          "shadow_carbon_usd_tco2": 100.0,
+          "health_weight": 0.0,
+          "market_revenue_usd_per_kw_yr": 0.31,
+          "net_co2_abated_tco2_per_yr": 47209.5,
+          "health_damage_avoided_usd_per_kw_yr": 20.02,
+          "fce_per_day": 0.731
+        },
+        {
+          "regime": "carbon_$200_tCO2",
+          "shadow_carbon_usd_tco2": 200.0,
+          "health_weight": 0.0,
+          "market_revenue_usd_per_kw_yr": -1.61,
+          "net_co2_abated_tco2_per_yr": 48564.5,
+          "health_damage_avoided_usd_per_kw_yr": 20.9,
+          "fce_per_day": 0.752
+        },
+        {
+          "regime": "health_plus_carbon_$100",
+          "shadow_carbon_usd_tco2": 100.0,
+          "health_weight": 1.0,
+          "market_revenue_usd_per_kw_yr": -1.58,
+          "net_co2_abated_tco2_per_yr": 48346.0,
+          "health_damage_avoided_usd_per_kw_yr": 21.29,
+          "fce_per_day": 0.792
+        }
+      ]
+    },
+    "license": "WattTime Free Research Preview (CAISO_NORTH Academic ONLY)",
+    "attribution": "WattTime API v3 Multi-Season Historical MOER & Health Damage"
+  },
+  "openwaters_ais_parquet_academic": {
+    "ok": true,
+    "captured_at_utc": "2026-12-28T19:10:21Z",
+    "history_rows_total": 6,
+    "chokepoints_logged": 6,
+    "total_tankers_this_run": 119,
+    "total_cargo_this_run": 117,
+    "parquet_rel_path": "openwaters_chokepoint_history.parquet",
+    "license": "Personal / Academic Non-Commercial Research ONLY (NEVER commercial)"
+  },
+  "figures": [
+    "fig_28_pjm_direct_miso_8hub_isone_winter.png",
+    "fig_29_era5_wind_validation_and_entsoe_60d.png",
+    "fig_30_watttime_seasonal_pareto_and_hornsdale_vbb.png"
+  ]
+}

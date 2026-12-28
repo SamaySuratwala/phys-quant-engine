@@ -58,7 +58,7 @@ def compute_causal_seasonal_storage_band(
     df["gas_day"] = pd.to_datetime(df["gas_day"])
     df = df.dropna(subset=["gas_day", "full_pct"]).sort_values("gas_day").drop_duplicates("gas_day").reset_index(drop=True)
     df["year"] = df["gas_day"].dt.year
-    df["doy"] = df["gas_day"].dt.dayofyear.clip(upper=365)
+    df["doy"] = df["gas_day"].dt.day_of_year.clip(upper=365)
 
     med_arr = np.full(len(df), np.nan, dtype=float)
     p10_arr = np.full(len(df), np.nan, dtype=float)

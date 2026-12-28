@@ -38,6 +38,8 @@ data/lake/public/
 data/lake/*.duckdb
 data/lake/*.duckdb.wal
 data/lake/*.parquet
+data/ais/
+data/era5/
 
 # Python / IDE / Build Artifacts
 __pycache__/
