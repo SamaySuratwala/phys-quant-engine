@@ -1,9 +1,10 @@
-"""Compile a 14-page vector-text Executive Whitepaper PDF (Gen 5.1 Full 35-Source Edition) via Matplotlib."""
+"""Compile a 15-page vector-text Executive Whitepaper PDF (Gen 5.2 Full Stack + 4-Repo Fusion) via Matplotlib."""
 
 from __future__ import annotations
 
 import json
 import sys
+import textwrap
 from pathlib import Path
 
 import matplotlib as mpl
@@ -41,7 +42,7 @@ def _add_cover_and_summary(
     ax.text(
         0.0,
         0.972,
-        "PHYSICAL COMMODITIES QUANT PLATFORM  |  GEN 5.1 GLOBAL ISO/TSO & PHYSICAL EDITION",
+        "PHYSICAL COMMODITIES QUANT PLATFORM  |  GEN 5.2 GLOBAL ISO/TSO & 4-REPO FUSION",
         fontsize=9.2,
         color="#0E7C7B",
         fontweight="bold",
@@ -207,7 +208,7 @@ def _add_cover_and_summary(
             (f"- 7-Commodity Kuramoto R(t): {kr['surrogate_test']['observed_mean_R']:.3f} vs FFT null {kr['surrogate_test']['surrogate_mean_R']:.3f} (z={kr['surrogate_test']['z_vs_surrogate']:+.1f}, p={kr['surrogate_test']['p_value']:.4f}); HRP gate MDD {pf['HRP']['max_dd']*100:.1f}%->{pf['HRP_KuramotoGate']['max_dd']*100:.1f}%.", False, "#1E293B", 7.8),
             (f"- Honest Validation (M={val['n_configs_tested']}): PBO={val['cscv_pbo']['pbo']*100:.1f}%, White RC p={val['whites_reality_check']['p_value']:.3f}, DSR={val['dsr_ew']['dsr']:.3f}; Air-Gapped WRDS (3.26M rows) + UNC Longleaf/LSEG ready.", False, "#C04B2D", 7.7),
             ("", False, "#1E293B", 3.0),
-            ("PAGES: P2 Fund | P3 Storage | P4 Sys | P5-6 Kuramoto/Hedge | P7-8 CCGT/LNG/Ref/BESS | P9-11 Gen4.2-4.4 | P12-14 Gen5.0-5.1", True, "#0E7C7B", 7.2),
+            ("PAGES: P2 Fund | P3 Storage | P4 Sys | P5-6 Kuramoto/Hedge | P7-8 CCGT/LNG/Ref/BESS | P9-11 Gen4.2-4.4 | P12-15 Gen5.0-5.2", True, "#0E7C7B", 7.2),
         ]
 
     y = 0.828
@@ -253,6 +254,7 @@ def main() -> None:
     g44_path = p.reports / "gen4_4_summary.json"
     g50_path = p.reports / "gen5_0_full_api_squeeze.json"
     g51_path = p.reports / "gen5_1_deep_squeeze.json"
+    g52_path = p.reports / "gen5_2_cross_project_fusion.json"
     g2 = json.loads(g2_path.read_text(encoding="utf-8")) if g2_path.exists() else None
     g3 = json.loads(g3_path.read_text(encoding="utf-8")) if g3_path.exists() else None
     g4 = json.loads(g4_path.read_text(encoding="utf-8")) if g4_path.exists() else None
@@ -261,6 +263,7 @@ def main() -> None:
     g44 = json.loads(g44_path.read_text(encoding="utf-8")) if g44_path.exists() else None
     g50 = json.loads(g50_path.read_text(encoding="utf-8")) if g50_path.exists() else None
     g51 = json.loads(g51_path.read_text(encoding="utf-8")) if g51_path.exists() else None
+    g52 = json.loads(g52_path.read_text(encoding="utf-8")) if g52_path.exists() else None
     out_pdf = p.reports / "PhysQuant_Executive_Whitepaper.pdf"
 
     with PdfPages(out_pdf) as pdf:
@@ -351,7 +354,42 @@ def main() -> None:
                 p.figures / "fig_29_era5_wind_validation_and_entsoe_60d.png",
                 p.figures / "fig_30_watttime_seasonal_pareto_and_hornsdale_vbb.png",
             )
-    print(f"Compiled 14-page Gen 5.1 PDF whitepaper -> {out_pdf} ({out_pdf.stat().st_size:,} bytes)")
+        if g52 and (p.figures / "fig_31_cross_project_fusion_kuramoto_ev_macro.png").exists():
+            fig15 = plt.figure(figsize=(8.5, 11.0))
+            fig15.patch.set_facecolor("white")
+            fig15.suptitle(
+                "Gen 5.2 Cross-Project Fusion: 4-Repo Synthesis (Kuramoto x PJM, EPA x ERA5, Factors x CPI, EDGAR)",
+                fontsize=10.2,
+                fontweight="bold",
+                color="#1B365D",
+                y=0.972,
+            )
+            ax_img = fig15.add_axes([0.04, 0.30, 0.92, 0.63])
+            ax_img.imshow(mpimg.imread(p.figures / "fig_31_cross_project_fusion_kuramoto_ev_macro.png"))
+            ax_img.axis("off")
+            ax_txt = fig15.add_axes([0.06, 0.05, 0.88, 0.23])
+            ax_txt.axis("off")
+            erc_h = (g52.get("phase1_ercot_full_netload") or {}).get("full_netload_merit_order_hac") or {}
+            kp = (g52.get("fusion_a_kuramoto_power") or {}).get("pjm_12hub_kuramoto") or {}
+            fc = g52.get("fusion_c_factor_commodity_macro") or {}
+            sc_g = (fc.get("scorecard") or {}).get("CPI_Regime_Gated_MultiAsset") or {}
+            sc_a = (fc.get("scorecard") or {}).get("100pct_AVGV_Factor") or {}
+            rte_n = ((g52.get("phase1_rte_expansion_and_pjm_load") or {}).get("rte_france_15ep_expansion") or {}).get("nuclear_unit_registry") or {}
+            bullets = [
+                f"1. ERCOT Direct Full Net-Load HAC (n={erc_h.get('n_hours',0)}h): R2={erc_h.get('r2',0):.4f} (Load t={erc_h.get('t_load_gw',0):+.1f}, Wind t={erc_h.get('t_wind_gw',0):+.1f}, Solar t={erc_h.get('t_solar_gw',0):+.1f}); RTE 57 nuclear reactors ({rte_n.get('total_nuclear_installed_mw',0):,.0f} MW).",
+                f"2. kuramoto-v2 x PJM 12-Hub: Mean R={kp.get('observed_mean_R',0):.4f} (z={kp.get('z_vs_null',0):+.1f} vs FFT null); Dominion congestion >USD 15/MWh drops R from 0.8987 to {(kp.get('dominion_congestion_decoupling') or {}).get('mean_R_during_congestion_gt_15usd',0):.4f}.",
+                "3. epa-fuel-v2 x Live CDS ERA5 NetCDF4: Winter BEV beats 50.9 MPG HEV CO2 across all 7 global grids (France 14.1, UK 25.4, ERCOT 91.0, PJM 20F 157.2 vs 209.5 g/mi) and beats HEV cost in ERCOT/UK.",
+                f"4. factor-lifecycle-lab x Physical Commodities ({fc.get('n_months',0)} mos, 1997-2026): CPI-Gated Multi-Asset lifts Real Sharpe to {sc_g.get('real_sharpe',0):.3f} and slashes Max DD from {sc_a.get('max_dd_pct',0):.1f}% to {sc_g.get('max_dd_pct',0):.1f}%.",
+                "5. cqp-moat x Energy Majors Live SEC EDGAR XBRL: NVDA 49.7% / AAPL 35.9% / MSFT 24.1% (Capex 63.4% AI surge) vs COP 16.2% / EQT 12.3% / XOM 11.6% / CVX 10.5% / VLO 10.1% OCF/Assets.",
+            ]
+            y_b = 0.96
+            for b in bullets:
+                wrapped = textwrap.fill(b, width=104)
+                ax_txt.text(0.0, y_b, wrapped, fontsize=7.5, color="#1E293B", va="top", linespacing=1.28)
+                y_b -= 0.195
+            pdf.savefig(fig15)
+            plt.close(fig15)
+    print(f"Compiled 15-page Gen 5.2 PDF whitepaper -> {out_pdf} ({out_pdf.stat().st_size:,} bytes)")
 
 
 if __name__ == "__main__":

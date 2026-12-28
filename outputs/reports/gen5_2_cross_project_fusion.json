@@ -1,0 +1,672 @@
+{
+  "edition": "Gen 5.2 Final API Squeeze & 4-Repo Cross-Project Fusion",
+  "generated_at_utc": "2026-12-28T21:22:30Z",
+  "phase1_ercot_full_netload": {
+    "ok": true,
+    "window": [
+      "2026-12-14",
+      "2026-12-27"
+    ],
+    "solar_stppf_direct": {
+      "n_hours": 114,
+      "peak_solar_gw": 30.45,
+      "mean_solar_gw": 8.11,
+      "rmse_stppf_error_gw": 2.965,
+      "geo_solar_records": 3000
+    },
+    "load_8zone_forecast_direct": {
+      "n_hours": 96,
+      "mean_sys_load_fcst_gw": 53.52,
+      "peak_sys_load_fcst_gw": 63.54,
+      "peak_coast_houston_gw": 15.9,
+      "peak_far_west_permian_gw": 8.55
+    },
+    "full_netload_merit_order_hac": {
+      "n_hours": 79,
+      "r2": 0.9511,
+      "beta_load_gw": 0.548,
+      "t_load_gw": 8.6,
+      "beta_wind_gw": -0.935,
+      "t_wind_gw": -14.07,
+      "beta_solar_gw": -0.896,
+      "t_solar_gw": -19.93
+    },
+    "attribution": "ERCOT Direct Public API (np4-737-cd, np4-745-cd, np3-565-cd, np4-732-cd, np4-190-cd)"
+  },
+  "phase1_rte_expansion_and_pjm_load": {
+    "rte_france_15ep_expansion": {
+      "ok": true,
+      "consolidated_consumption_v1": {
+        "n_obs": 1488,
+        "mean_mw": 45996.6,
+        "peak_mw": 58398.0
+      },
+      "demand_response_v2": {
+        "status": "LIVE",
+        "payload_bytes": 396
+      },
+      "nuclear_unit_registry": {
+        "total_units_registered": 179,
+        "nuclear_reactors_count": 57,
+        "total_nuclear_installed_mw": 62970.0,
+        "largest_units": [
+          [
+            "FLAMANVILLE 3",
+            1600.0
+          ],
+          [
+            "CHOOZ 1",
+            1500.0
+          ],
+          [
+            "CHOOZ 2",
+            1500.0
+          ],
+          [
+            "CIVAUX 1",
+            1495.0
+          ],
+          [
+            "CIVAUX 2",
+            1495.0
+          ]
+        ]
+      }
+    },
+    "pjm_7d_forward_load": {
+      "ok": true,
+      "n_areas": 25,
+      "areas_7d_forecast": {
+        "AE/MIDATL": {
+          "n_hours": 168,
+          "mean_gw": 1.09,
+          "peak_gw": 1.35,
+          "trough_gw": 0.81
+        },
+        "AEP": {
+          "n_hours": 168,
+          "mean_gw": 18.79,
+          "peak_gw": 21.85,
+          "trough_gw": 16.86
+        },
+        "AP": {
+          "n_hours": 168,
+          "mean_gw": 6.41,
+          "peak_gw": 7.53,
+          "trough_gw": 5.75
+        },
+        "ATSI": {
+          "n_hours": 168,
+          "mean_gw": 7.83,
+          "peak_gw": 8.85,
+          "trough_gw": 6.68
+        },
+        "BG&E/MIDATL": {
+          "n_hours": 168,
+          "mean_gw": 3.68,
+          "peak_gw": 4.85,
+          "trough_gw": 3.06
+        },
+        "COMED": {
+          "n_hours": 168,
+          "mean_gw": 10.57,
+          "peak_gw": 12.27,
+          "trough_gw": 9.08
+        },
+        "DAYTON": {
+          "n_hours": 168,
+          "mean_gw": 2.02,
+          "peak_gw": 2.46,
+          "trough_gw": 1.64
+        },
+        "DEOK": {
+          "n_hours": 168,
+          "mean_gw": 2.95,
+          "peak_gw": 3.57,
+          "trough_gw": 2.45
+        },
+        "DOMINION": {
+          "n_hours": 168,
+          "mean_gw": 17.86,
+          "peak_gw": 21.33,
+          "trough_gw": 16.02
+        },
+        "DP&L/MIDATL": {
+          "n_hours": 168,
+          "mean_gw": 2.18,
+          "peak_gw": 2.73,
+          "trough_gw": 1.75
+        },
+        "DUQUESNE": {
+          "n_hours": 168,
+          "mean_gw": 1.39,
+          "peak_gw": 1.53,
+          "trough_gw": 1.14
+        },
+        "EKPC": {
+          "n_hours": 168,
+          "mean_gw": 1.91,
+          "peak_gw": 2.6,
+          "trough_gw": 1.6
+        },
+        "JCP&L/MIDATL": {
+          "n_hours": 168,
+          "mean_gw": 2.48,
+          "peak_gw": 3.07,
+          "trough_gw": 1.96
+        },
+        "METED/MIDATL": {
+          "n_hours": 168,
+          "mean_gw": 1.83,
+          "peak_gw": 2.14,
+          "trough_gw": 1.49
+        },
+        "MID_ATLANTIC_REGION": {
+          "n_hours": 168,
+          "mean_gw": 31.0,
+          "peak_gw": 36.26,
+          "trough_gw": 25.56
+        },
+        "PECO/MIDATL": {
+          "n_hours": 168,
+          "mean_gw": 4.49,
+          "peak_gw": 5.17,
+          "trough_gw": 3.64
+        },
+        "PENELEC/MIDATL": {
+          "n_hours": 168,
+          "mean_gw": 2.01,
+          "peak_gw": 2.33,
+          "trough_gw": 1.63
+        },
+        "PEPCO/MIDATL": {
+          "n_hours": 168,
+          "mean_gw": 3.41,
+          "peak_gw": 4.15,
+          "trough_gw": 2.91
+        },
+        "PPL/MIDATL": {
+          "n_hours": 168,
+          "mean_gw": 5.15,
+          "peak_gw": 6.05,
+          "trough_gw": 4.22
+        },
+        "PSE&G/MIDATL": {
+          "n_hours": 168,
+          "mean_gw": 4.71,
+          "peak_gw": 5.59,
+          "trough_gw": 3.92
+        },
+        "RECO/MIDATL": {
+          "n_hours": 168,
+          "mean_gw": 0.16,
+          "peak_gw": 0.19,
+          "trough_gw": 0.14
+        },
+        "RTO_COMBINED": {
+          "n_hours": 168,
+          "mean_gw": 100.74,
+          "peak_gw": 117.36,
+          "trough_gw": 87.5
+        },
+        "SOUTHERN_REGION": {
+          "n_hours": 168,
+          "mean_gw": 17.86,
+          "peak_gw": 21.33,
+          "trough_gw": 16.02
+        },
+        "UGI/MIDATL": {
+          "n_hours": 168,
+          "mean_gw": 0.13,
+          "peak_gw": 0.16,
+          "trough_gw": 0.1
+        },
+        "WESTERN_REGION": {
+          "n_hours": 168,
+          "mean_gw": 51.87,
+          "peak_gw": 59.97,
+          "trough_gw": 45.9
+        }
+      },
+      "attribution": "PJM Data Miner 2 load_frcstd_7_day (Internal Use Only)"
+    }
+  },
+  "phase1_cds_netcdf4_market_validation": {
+    "ok": true,
+    "north_sea_cds_netcdf4": {
+      "cds_summary": {
+        "file": "era5_north_sea_dec2026_cds.zip",
+        "n_steps": 336,
+        "mean_wind_100m_ms": 8.55,
+        "mean_wind_cf_pct": 35.58,
+        "dunkelflaute_share_pct": 20.54,
+        "mean_hdd65": 21.03,
+        "mean_solar_wm2": 15.5,
+        "attribution": "Copernicus Climate Change Service (C3S) / ECMWF ERA5"
+      },
+      "de_lu_cds_validation": {
+        "n_hours": 336,
+        "corr_cds_wind_cf_vs_de_da": -0.468,
+        "hac_r2": 0.2288,
+        "beta_cds_wind_cf": -107.99,
+        "t_cds_wind_cf": -3.38
+      }
+    },
+    "ercot_west_cds_netcdf4": {
+      "cds_summary": {
+        "file": "era5_ercot_west_dec2026_cds.zip",
+        "n_steps": 336,
+        "mean_wind_100m_ms": 6.35,
+        "mean_wind_cf_pct": 15.99,
+        "dunkelflaute_share_pct": 49.7,
+        "mean_hdd65": 17.78,
+        "mean_solar_wm2": 143.6,
+        "attribution": "Copernicus Climate Change Service (C3S) / ECMWF ERA5"
+      },
+      "ercot_west_cds_validation": {
+        "n_hours": 192,
+        "corr_cds_wind_cf_vs_hou_west_basis": 0.337,
+        "corr_cds_wind_cf_vs_west_lmp": -0.24,
+        "hac_r2": 0.115,
+        "t_cds_wind_cf": 1.92
+      }
+    }
+  },
+  "fusion_a_kuramoto_power": {
+    "ok": true,
+    "pjm_12hub_kuramoto": {
+      "ok": true,
+      "n_nodes": 12,
+      "n_steps": 503,
+      "nodes": [
+        "AEP GEN HUB",
+        "AEP-DAYTON HUB",
+        "ATSI GEN HUB",
+        "CHICAGO GEN HUB",
+        "CHICAGO HUB",
+        "DOMINION HUB",
+        "EASTERN HUB",
+        "N ILLINOIS HUB",
+        "NEW JERSEY HUB",
+        "OHIO HUB",
+        "WEST INT HUB",
+        "WESTERN HUB"
+      ],
+      "observed_mean_R": 0.8946,
+      "observed_min_R": 0.1577,
+      "observed_p10_R": 0.6998,
+      "observed_p90_R": 0.997,
+      "offdiag_plv": 0.8087,
+      "fft_null_mean_R": 0.2561,
+      "fft_null_std_R": 0.0154,
+      "z_vs_null": 41.36,
+      "p_value": 0.0244,
+      "changepoints_R": {
+        "n": 503,
+        "n_breaks": 0,
+        "changepoints": [],
+        "segment_means": [
+          0.895
+        ]
+      },
+      "dominion_congestion_decoupling": {
+        "corr_R_vs_abs_dominion_basis": -0.105,
+        "mean_R_during_congestion_gt_15usd": 0.8059,
+        "mean_R_normal_hours": 0.8987
+      },
+      "daily_R_curve": [
+        {
+          "date": "2026-12-07",
+          "R": 0.9524
+        },
+        {
+          "date": "2026-12-08",
+          "R": 0.9445
+        },
+        {
+          "date": "2026-12-09",
+          "R": 0.914
+        },
+        {
+          "date": "2026-12-10",
+          "R": 0.8817
+        },
+        {
+          "date": "2026-12-11",
+          "R": 0.8932
+        },
+        {
+          "date": "2026-12-12",
+          "R": 0.8982
+        },
+        {
+          "date": "2026-12-13",
+          "R": 0.8574
+        },
+        {
+          "date": "2026-12-14",
+          "R": 0.8551
+        },
+        {
+          "date": "2026-12-15",
+          "R": 0.9011
+        },
+        {
+          "date": "2026-12-16",
+          "R": 0.8631
+        },
+        {
+          "date": "2026-12-17",
+          "R": 0.8415
+        },
+        {
+          "date": "2026-12-18",
+          "R": 0.8715
+        },
+        {
+          "date": "2026-12-19",
+          "R": 0.931
+        },
+        {
+          "date": "2026-12-20",
+          "R": 0.8315
+        },
+        {
+          "date": "2026-12-21",
+          "R": 0.9511
+        },
+        {
+          "date": "2026-12-22",
+          "R": 0.8731
+        },
+        {
+          "date": "2026-12-23",
+          "R": 0.8875
+        },
+        {
+          "date": "2026-12-24",
+          "R": 0.9041
+        },
+        {
+          "date": "2026-12-25",
+          "R": 0.9011
+        },
+        {
+          "date": "2026-12-26",
+          "R": 0.9009
+        },
+        {
+          "date": "2026-12-27",
+          "R": 0.9301
+        },
+        {
+          "date": "2026-12-28",
+          "R": 0.9758
+        }
+      ]
+    }
+  },
+  "fusion_b_epa_ev_era5_grids": {
+    "ok": true,
+    "era5_live_winter_temps_f": {
+      "North_Sea_EU": 44.0,
+      "ERCOT_Texas": 47.2,
+      "Cold_Snap_20F": 20.0
+    },
+    "epa_dyno_anchors": {
+      "bev_kwh_100mi": 26.64,
+      "ice_mpg": 30.2,
+      "hev_mpg": 50.9,
+      "cold_20f_mult": 1.563
+    },
+    "grid_breakeven_matrix": [
+      {
+        "grid": "France_RTE_Nuclear",
+        "temp_f": 44.0,
+        "cold_energy_mult": 1.281,
+        "grid_gco2_kwh": 35.0,
+        "bev_wtw_gco2_mi_mild": 11.0,
+        "bev_wtw_gco2_mi_winter": 14.1,
+        "hev_wtw_gco2_mi": 209.5,
+        "ice_wtw_gco2_mi": 353.1,
+        "bev_beats_hev_co2_in_winter": true,
+        "bev_cost_cents_mi_winter": 14.5,
+        "hev_cost_cents_mi": 13.95,
+        "ice_cost_cents_mi": 23.51,
+        "bev_beats_hev_cost_in_winter": false,
+        "source": "RTE 76.8% Nuclear + CDS ERA5"
+      },
+      {
+        "grid": "UK_NESO_Live",
+        "temp_f": 44.0,
+        "cold_energy_mult": 1.281,
+        "grid_gco2_kwh": 63.0,
+        "bev_wtw_gco2_mi_mild": 19.8,
+        "bev_wtw_gco2_mi_winter": 25.4,
+        "hev_wtw_gco2_mi": 209.5,
+        "ice_wtw_gco2_mi": 353.1,
+        "bev_beats_hev_co2_in_winter": true,
+        "bev_cost_cents_mi_winter": 12.49,
+        "hev_cost_cents_mi": 13.36,
+        "ice_cost_cents_mi": 22.52,
+        "bev_beats_hev_cost_in_winter": true,
+        "source": "UK NESO CC BY + CDS ERA5"
+      },
+      {
+        "grid": "US_ERCOT_West",
+        "temp_f": 47.2,
+        "cold_energy_mult": 1.244,
+        "grid_gco2_kwh": 232.7,
+        "bev_wtw_gco2_mi_mild": 73.1,
+        "bev_wtw_gco2_mi_winter": 91.0,
+        "hev_wtw_gco2_mi": 209.5,
+        "ice_wtw_gco2_mi": 353.1,
+        "bev_beats_hev_co2_in_winter": true,
+        "bev_cost_cents_mi_winter": 4.89,
+        "hev_cost_cents_mi": 5.8,
+        "ice_cost_cents_mi": 9.77,
+        "bev_beats_hev_cost_in_winter": true,
+        "source": "ERCOT Direct + EIA-930 + CDS ERA5"
+      },
+      {
+        "grid": "US_PJM_Dominion",
+        "temp_f": 38.0,
+        "cold_energy_mult": 1.352,
+        "grid_gco2_kwh": 289.1,
+        "bev_wtw_gco2_mi_mild": 90.9,
+        "bev_wtw_gco2_mi_winter": 122.9,
+        "hev_wtw_gco2_mi": 209.5,
+        "ice_wtw_gco2_mi": 353.1,
+        "bev_beats_hev_co2_in_winter": true,
+        "bev_cost_cents_mi_winter": 7.01,
+        "hev_cost_cents_mi": 6.39,
+        "ice_cost_cents_mi": 10.76,
+        "bev_beats_hev_cost_in_winter": false,
+        "source": "PJM Direct + EIA-930"
+      },
+      {
+        "grid": "Germany_DE_LU_Winter",
+        "temp_f": 44.0,
+        "cold_energy_mult": 1.281,
+        "grid_gco2_kwh": 345.0,
+        "bev_wtw_gco2_mi_mild": 108.5,
+        "bev_wtw_gco2_mi_winter": 139.0,
+        "hev_wtw_gco2_mi": 209.5,
+        "ice_wtw_gco2_mi": 353.1,
+        "bev_beats_hev_co2_in_winter": true,
+        "bev_cost_cents_mi_winter": 16.07,
+        "hev_cost_cents_mi": 13.65,
+        "ice_cost_cents_mi": 23.01,
+        "bev_beats_hev_cost_in_winter": false,
+        "source": "ENTSO-E 60d + CDS ERA5"
+      },
+      {
+        "grid": "US_CAISO_Marginal_MOER",
+        "temp_f": 55.0,
+        "cold_energy_mult": 1.152,
+        "grid_gco2_kwh": 349.4,
+        "bev_wtw_gco2_mi_mild": 109.8,
+        "bev_wtw_gco2_mi_winter": 126.6,
+        "hev_wtw_gco2_mi": 209.5,
+        "ice_wtw_gco2_mi": 353.1,
+        "bev_beats_hev_co2_in_winter": true,
+        "bev_cost_cents_mi_winter": 10.14,
+        "hev_cost_cents_mi": 9.14,
+        "ice_cost_cents_mi": 15.4,
+        "bev_beats_hev_cost_in_winter": false,
+        "source": "WattTime CAISO_NORTH MOER (Academic)"
+      },
+      {
+        "grid": "US_PJM_20F_ColdSnap",
+        "temp_f": 20.0,
+        "cold_energy_mult": 1.563,
+        "grid_gco2_kwh": 320.0,
+        "bev_wtw_gco2_mi_mild": 100.6,
+        "bev_wtw_gco2_mi_winter": 157.2,
+        "hev_wtw_gco2_mi": 209.5,
+        "ice_wtw_gco2_mi": 353.1,
+        "bev_beats_hev_co2_in_winter": true,
+        "bev_cost_cents_mi_winter": 8.11,
+        "hev_cost_cents_mi": 6.39,
+        "ice_cost_cents_mi": 10.76,
+        "bev_beats_hev_cost_in_winter": false,
+        "source": "EPA 20F Cold Dyno + PJM Winter"
+      }
+    ]
+  },
+  "fusion_c_factor_commodity_macro": {
+    "ok": true,
+    "n_months": 350,
+    "span": [
+      "1997-08",
+      "2026-10"
+    ],
+    "high_inflation_months": 69,
+    "corr_avgv_vs_comm_tsmom_full": -0.045,
+    "corr_avgv_vs_comm_tsmom_high_cpi": 0.127,
+    "scorecard": {
+      "100pct_VOO_Real": {
+        "real_cagr_pct": 6.3,
+        "ann_vol_pct": 15.55,
+        "real_sharpe": 0.472,
+        "max_dd_pct": -53.38,
+        "high_cpi_ann_pct": -13.2,
+        "anchored_cpi_ann_pct": 12.38
+      },
+      "100pct_AVGV_Factor": {
+        "real_cagr_pct": 8.49,
+        "ann_vol_pct": 15.18,
+        "real_sharpe": 0.616,
+        "max_dd_pct": -52.41,
+        "high_cpi_ann_pct": -10.66,
+        "anchored_cpi_ann_pct": 14.26
+      },
+      "Commodity_TSMOM_Real": {
+        "real_cagr_pct": -2.45,
+        "ann_vol_pct": 15.34,
+        "real_sharpe": -0.084,
+        "max_dd_pct": -71.82,
+        "high_cpi_ann_pct": -6.99,
+        "anchored_cpi_ann_pct": 0.11
+      },
+      "Blend_80AVGV_20CommTSMOM": {
+        "real_cagr_pct": 6.63,
+        "ann_vol_pct": 12.39,
+        "real_sharpe": 0.583,
+        "max_dd_pct": -42.95,
+        "high_cpi_ann_pct": -9.92,
+        "anchored_cpi_ann_pct": 11.43
+      },
+      "CPI_Regime_Gated_MultiAsset": {
+        "real_cagr_pct": 7.31,
+        "ann_vol_pct": 12.73,
+        "real_sharpe": 0.62,
+        "max_dd_pct": -41.0,
+        "high_cpi_ann_pct": -9.37,
+        "anchored_cpi_ann_pct": 12.13
+      }
+    }
+  },
+  "fusion_d_edgar_moat_vs_energy": {
+    "ok": true,
+    "n_peers": 8,
+    "peers": {
+      "AAPL": {
+        "sector": "Tech_Moat",
+        "fy_end": "2026-09-26",
+        "assets_bn": 404.5,
+        "ocf_bn": 145.1,
+        "ocf_to_assets_pct": 35.87,
+        "capex_to_ocf_pct": 6.2,
+        "rnd_to_assets_pct": 11.31
+      },
+      "NVDA": {
+        "sector": "Tech_Moat",
+        "fy_end": "2026-01-25",
+        "assets_bn": 206.8,
+        "ocf_bn": 102.72,
+        "ocf_to_assets_pct": 49.67,
+        "capex_to_ocf_pct": 0.1,
+        "rnd_to_assets_pct": 8.94
+      },
+      "MSFT": {
+        "sector": "Tech_Moat",
+        "fy_end": "2026-06-30",
+        "assets_bn": 758.4,
+        "ocf_bn": 182.94,
+        "ocf_to_assets_pct": 24.12,
+        "capex_to_ocf_pct": 63.4,
+        "rnd_to_assets_pct": 4.69
+      },
+      "XOM": {
+        "sector": "Energy_Major",
+        "fy_end": "2025-12-31",
+        "assets_bn": 449.0,
+        "ocf_bn": 51.97,
+        "ocf_to_assets_pct": 11.58,
+        "capex_to_ocf_pct": 54.6,
+        "rnd_to_assets_pct": 0.27
+      },
+      "CVX": {
+        "sector": "Energy_Major",
+        "fy_end": "2025-12-31",
+        "assets_bn": 324.0,
+        "ocf_bn": 33.94,
+        "ocf_to_assets_pct": 10.47,
+        "capex_to_ocf_pct": 51.1,
+        "rnd_to_assets_pct": 0.13
+      },
+      "COP": {
+        "sector": "Energy_Major",
+        "fy_end": "2025-12-31",
+        "assets_bn": 121.9,
+        "ocf_bn": 19.8,
+        "ocf_to_assets_pct": 16.23,
+        "capex_to_ocf_pct": 51.3,
+        "rnd_to_assets_pct": 0.06
+      },
+      "VLO": {
+        "sector": "Refining_Major",
+        "fy_end": "2025-12-31",
+        "assets_bn": 58.0,
+        "ocf_bn": 5.83,
+        "ocf_to_assets_pct": 10.05,
+        "capex_to_ocf_pct": 23.2,
+        "rnd_to_assets_pct": 0.0
+      },
+      "EQT": {
+        "sector": "Gas_Producer",
+        "fy_end": "2025-12-31",
+        "assets_bn": 41.8,
+        "ocf_bn": 5.13,
+        "ocf_to_assets_pct": 12.27,
+        "capex_to_ocf_pct": 44.6,
+        "rnd_to_assets_pct": 0.0
+      }
+    },
+    "attribution": "US SEC EDGAR XBRL CompanyFacts API (Public Domain)"
+  },
+  "figures": [
+    "fig_31_cross_project_fusion_kuramoto_ev_macro.png"
+  ]
+}
