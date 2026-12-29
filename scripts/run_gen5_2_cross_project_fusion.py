@@ -47,26 +47,39 @@ def _plot_fig31_cross_project_fusion(summary: dict) -> str:
     """Figure 31: 4-Panel Cross-Project Fusion (Kuramoto PJM, EPAxERA5 EV Breakeven, FactorxComm Macro, EDGAR)."""
     fig, ((ax1, ax2), (ax3, ax4)) = plt.subplots(2, 2, figsize=(14.0, 9.2), dpi=160)
 
-    # Panel 1: Kuramoto-v2 x PJM 12-Hub Synchronization R(t)
-    kp = (summary.get("fusion_a_kuramoto_power") or {}).get("pjm_12hub_kuramoto") or {}
+    # Panel 1: Kuramoto-v2 x 3 Continental Power Grids (PJM 12-Hub, ENTSO-E 8-Zone EU, MISO 8-Hub)
+    fus_a = summary.get("fusion_a_kuramoto_power") or {}
+    kp = fus_a.get("pjm_12hub_kuramoto") or {}
+    ke = fus_a.get("entsoe_8zone_kuramoto") or {}
+    km = fus_a.get("miso_8hub_kuramoto") or {}
     curve = kp.get("daily_R_curve") or []
     if curve:
-        xs = np.arange(len(curve))
-        ys = [c["R"] for c in curve]
-        ax1.plot(xs, ys, marker="o", linewidth=2.2, color="#1D4ED8", label="Daily Mean PJM 12-Hub R(t)")
+        pjm_map = {c["date"]: c["R"] for c in curve}
+        eu_map = {c["date"]: c["R"] for c in (ke.get("daily_R_curve") or [])}
+        miso_map = {c["date"]: c["R"] for c in (km.get("daily_R_curve") or [])}
+        dates = sorted(set(pjm_map) | set(eu_map) | set(miso_map))
+        xs = np.arange(len(dates))
+        ax1.plot(xs, [pjm_map.get(d, np.nan) for d in dates], marker="o", linewidth=2.1, markersize=3.8, color="#1D4ED8", label=f"PJM 12-Hub (R={kp.get('observed_mean_R',0):.2f})")
+        if eu_map:
+            ax1.plot(xs, [eu_map.get(d, np.nan) for d in dates], marker="s", linewidth=2.0, markersize=3.6, color="#059669", label=f"ENTSO-E 8-Zone EU (R={ke.get('observed_mean_R',0):.2f})")
+        if miso_map:
+            ax1.plot(xs, [miso_map.get(d, np.nan) for d in dates], marker="^", linewidth=1.9, markersize=3.6, color="#D97706", label=f"MISO 8-Hub (R={km.get('observed_mean_R',0):.2f})")
         if kp.get("fft_null_mean_R") is not None:
-            ax1.axhline(float(kp["fft_null_mean_R"]), color="#DC2626", linestyle="--", linewidth=1.4, label=f"FFT Null R={kp['fft_null_mean_R']:.2f}")
-        step = max(1, len(curve) // 5)
+            ax1.axhline(float(kp["fft_null_mean_R"]), color="#DC2626", linestyle="--", linewidth=1.3, label=f"FFT Null R={kp['fft_null_mean_R']:.2f}")
+        step = max(1, len(dates) // 5)
         ax1.set_xticks(xs[::step])
-        ax1.set_xticklabels([curve[i]["date"][5:] for i in range(0, len(curve), step)], fontsize=8)
+        ax1.set_xticklabels([dates[i][5:] for i in range(0, len(dates), step)], fontsize=8)
         dec = kp.get("dominion_congestion_decoupling") or {}
-        txt = f"Mean R={kp.get('observed_mean_R',0):.3f} (z={kp.get('z_vs_null',0):+.1f}, PLV={kp.get('offdiag_plv',0):.2f})"
-        if dec.get("corr_R_vs_abs_dominion_basis") is not None:
-            txt += f"\nr(R, |Dom-West Basis|)={dec['corr_R_vs_abs_dominion_basis']:+.2f}"
-        ax1.text(0.03, 0.08, txt, transform=ax1.transAxes, fontsize=8.0, bbox={"boxstyle": "round,pad=0.3", "facecolor": "#F8FAFC", "edgecolor": "#CBD5E1"})
-        ax1.legend(fontsize=8.0, frameon=False, loc="upper right")
+        txt = f"PJM z={kp.get('z_vs_null',0):+.1f} | Dom>$15 R={dec.get('mean_R_during_congestion_gt_15usd',0):.2f}"
+        if ke.get("z_vs_null") is not None:
+            txt += f"\nEU z={ke['z_vs_null']:+.1f} (PLV={ke.get('offdiag_plv',0):.2f})"
+        if km.get("z_vs_null") is not None:
+            txt += f" | MISO z={km['z_vs_null']:+.1f}"
+        ax1.text(0.03, 0.06, txt, transform=ax1.transAxes, fontsize=7.6, bbox={"boxstyle": "round,pad=0.28", "facecolor": "#F8FAFC", "edgecolor": "#CBD5E1"})
+        ax1.set_ylim(0.18, 1.14)
+        ax1.legend(fontsize=7.2, frameon=False, loc="upper right", ncol=2)
     ax1.set_ylabel("Kuramoto Order Parameter R(t)", fontsize=9)
-    ax1.set_title("A. kuramoto-v2 x PJM 12-Hub Synchronization", fontsize=10.2, fontweight="bold")
+    ax1.set_title("A. kuramoto-v2 x Global Power Grids (PJM, EU, MISO)", fontsize=10.2, fontweight="bold")
     ax1.grid(True, linestyle="--", alpha=0.35)
     ax1.spines["top"].set_visible(False)
     ax1.spines["right"].set_visible(False)
@@ -85,9 +98,9 @@ def _plot_fig31_cross_project_fusion(summary: dict) -> str:
         ax2.axvline(hev_ref, color="#DC2626", linestyle="--", linewidth=1.6, label=f"50.9 MPG HEV ({hev_ref:.0f} g/mi)")
         ax2.set_yticks(y)
         ax2.set_yticklabels(labels, fontsize=8.0)
-        ax2.set_xlim(0, 245)
-        ax2.set_ylim(-0.6, len(labels) + 0.55)
-        ax2.legend(fontsize=7.6, frameon=False, loc="upper right", ncol=1)
+        ax2.set_xlim(0, 260)
+        ax2.set_ylim(-0.6, len(labels) + 0.65)
+        ax2.legend(fontsize=7.4, frameon=True, facecolor="white", framealpha=0.95, edgecolor="#CBD5E1", loc="upper right", ncol=1)
     ax2.set_xlabel("Well-to-Wheels Emissions (gCO2 / mile)", fontsize=9)
     ax2.set_title("B. epa-fuel-v2 x CDS ERA5 Winter BEV vs HEV Carbon", fontsize=10.2, fontweight="bold")
     ax2.grid(axis="x", linestyle="--", alpha=0.35)
@@ -158,9 +171,14 @@ def main() -> None:
     cds_val = validate_live_cds_netcdf4_against_markets(ERA5_DIR, ercot_px_df=erc_px_df)
     print(f"      CDS NetCDF4 ok={cds_val.get('ok')}", flush=True)
 
-    print("[4/6] Phase 2A: kuramoto-v2 x PJM 12-Hub Synchronization & Exact L2 Changepoints...", flush=True)
-    fus_a = run_fusion_kuramoto_global_power(days_pjm=21)
-    print(f"      Kuramoto PJM ok={fus_a.get('ok')} | mean_R={fus_a.get('pjm_12hub_kuramoto',{}).get('observed_mean_R')}", flush=True)
+    print("[4/6] Phase 2A: kuramoto-v2 x 3 Global Power Grids (PJM 12-Hub, ENTSO-E 8-Zone EU, MISO 8-Hub)...", flush=True)
+    fus_a = run_fusion_kuramoto_global_power(days_pjm=21, days_eu=14, days_miso=10)
+    print(
+        f"      Kuramoto ok={fus_a.get('ok')} | PJM R={fus_a.get('pjm_12hub_kuramoto',{}).get('observed_mean_R')} "
+        f"| EU R={fus_a.get('entsoe_8zone_kuramoto',{}).get('observed_mean_R')} "
+        f"| MISO R={fus_a.get('miso_8hub_kuramoto',{}).get('observed_mean_R')}",
+        flush=True,
+    )
 
     print("[5/6] Phase 2B & 2C: epa-fuel-v2 x CDS ERA5 EV Matrix & factor-lifecycle-lab x Commodity CPI Regimes...", flush=True)
     fus_b = run_fusion_epa_ev_era5_grid_matrix(era5_dir=ERA5_DIR)

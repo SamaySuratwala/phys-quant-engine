@@ -358,8 +358,8 @@ def main() -> None:
             fig15 = plt.figure(figsize=(8.5, 11.0))
             fig15.patch.set_facecolor("white")
             fig15.suptitle(
-                "Gen 5.2 Cross-Project Fusion: 4-Repo Synthesis (Kuramoto x PJM, EPA x ERA5, Factors x CPI, EDGAR)",
-                fontsize=10.2,
+                "Gen 5.2 Cross-Project Fusion: 4-Repo Synthesis (Kuramoto x 3 Grids, EPA x ERA5, Factors x CPI, EDGAR)",
+                fontsize=10.0,
                 fontweight="bold",
                 color="#1B365D",
                 y=0.972,
@@ -371,15 +371,18 @@ def main() -> None:
             ax_txt.axis("off")
             erc_h = (g52.get("phase1_ercot_full_netload") or {}).get("full_netload_merit_order_hac") or {}
             kp = (g52.get("fusion_a_kuramoto_power") or {}).get("pjm_12hub_kuramoto") or {}
+            ke = (g52.get("fusion_a_kuramoto_power") or {}).get("entsoe_8zone_kuramoto") or {}
+            km = (g52.get("fusion_a_kuramoto_power") or {}).get("miso_8hub_kuramoto") or {}
             fc = g52.get("fusion_c_factor_commodity_macro") or {}
-            sc_g = (fc.get("scorecard") or {}).get("CPI_Regime_Gated_MultiAsset") or {}
-            sc_a = (fc.get("scorecard") or {}).get("100pct_AVGV_Factor") or {}
+            sc_map = fc.get("scorecard") or {}
+            sc_g = sc_map.get("CPI_Gated_MultiAsset_AfterTax") or sc_map.get("CPI_Regime_Gated_MultiAsset") or {}
+            sc_a = sc_map.get("100pct_AVGV_AfterTax") or sc_map.get("100pct_AVGV_Factor") or {}
             rte_n = ((g52.get("phase1_rte_expansion_and_pjm_load") or {}).get("rte_france_15ep_expansion") or {}).get("nuclear_unit_registry") or {}
             bullets = [
                 f"1. ERCOT Direct Full Net-Load HAC (n={erc_h.get('n_hours',0)}h): R2={erc_h.get('r2',0):.4f} (Load t={erc_h.get('t_load_gw',0):+.1f}, Wind t={erc_h.get('t_wind_gw',0):+.1f}, Solar t={erc_h.get('t_solar_gw',0):+.1f}); RTE 57 nuclear reactors ({rte_n.get('total_nuclear_installed_mw',0):,.0f} MW).",
-                f"2. kuramoto-v2 x PJM 12-Hub: Mean R={kp.get('observed_mean_R',0):.4f} (z={kp.get('z_vs_null',0):+.1f} vs FFT null); Dominion congestion >USD 15/MWh drops R from 0.8987 to {(kp.get('dominion_congestion_decoupling') or {}).get('mean_R_during_congestion_gt_15usd',0):.4f}.",
-                "3. epa-fuel-v2 x Live CDS ERA5 NetCDF4: Winter BEV beats 50.9 MPG HEV CO2 across all 7 global grids (France 14.1, UK 25.4, ERCOT 91.0, PJM 20F 157.2 vs 209.5 g/mi) and beats HEV cost in ERCOT/UK.",
-                f"4. factor-lifecycle-lab x Physical Commodities ({fc.get('n_months',0)} mos, 1997-2026): CPI-Gated Multi-Asset lifts Real Sharpe to {sc_g.get('real_sharpe',0):.3f} and slashes Max DD from {sc_a.get('max_dd_pct',0):.1f}% to {sc_g.get('max_dd_pct',0):.1f}%.",
+                f"2. kuramoto-v2 x 3 Global Power Grids: PJM 12-Hub R={kp.get('observed_mean_R',0):.3f} (z={kp.get('z_vs_null',0):+.1f}, Dom>$15 R={(kp.get('dominion_congestion_decoupling') or {}).get('mean_R_during_congestion_gt_15usd',0):.3f}), ENTSO-E 8-Zone EU R={ke.get('observed_mean_R',0):.3f} (z={ke.get('z_vs_null',0):+.1f}), MISO 8-Hub R={km.get('observed_mean_R',0):.3f}.",
+                "3. epa-fuel-v2 x Live CDS ERA5 & EIA Retail Tariffs: Winter BEV beats 50.9 MPG HEV CO2 across all 7 grids (France 14.1, UK 25.4, ERCOT 91.0, PJM 20F 157.2 vs 209.5 g/mi) benchmarked on live EIA TX/VA/CA retail rates + FRED GASREGW.",
+                f"4. factor-lifecycle-lab x Stage-4 InvVol Commodities ({fc.get('n_months',0)} mos, IRS HIFO + Section 1256 60/40 after-tax): CPI-Gated Multi-Asset achieves Real Sharpe {sc_g.get('real_sharpe',0):.3f} and slashes Max DD from {sc_a.get('max_dd_pct',0):.1f}% to {sc_g.get('max_dd_pct',0):.1f}%.",
                 "5. cqp-moat x Energy Majors Live SEC EDGAR XBRL: NVDA 49.7% / AAPL 35.9% / MSFT 24.1% (Capex 63.4% AI surge) vs COP 16.2% / EQT 12.3% / XOM 11.6% / CVX 10.5% / VLO 10.1% OCF/Assets.",
             ]
             y_b = 0.96

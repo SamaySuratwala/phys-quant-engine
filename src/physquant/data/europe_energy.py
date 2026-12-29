@@ -36,8 +36,12 @@ ENTSOE_ZONES: dict[str, str] = {
     "DE_LU": "10Y1001A1001A82H",
     "FR": "10YFR-RTE------C",
     "NL": "10YNL----------L",
+    "BE": "10YBE----------2",
     "GB": "10YGB----------A",
     "ES": "10YES-REE------0",
+    "IT_NORTH": "10Y1001A1001A73I",
+    "NO2": "10YNO-2--------T",
+    "FI": "10YFI-1--------U",
 }
 
 # Official ENTSO-E Production / Generation Type (MktPSRType) codes

@@ -88,6 +88,30 @@ MOTOMACHI_CSS = """
 """
 
 
+@st.cache_data(show_spinner=False)
+def _cached_era5(path_str: str):
+    return read_era5_netcdf_to_hub_df(Path(path_str))
+
+
+@st.cache_data(show_spinner=False)
+def _cached_refinery_lp(wti: float, crack: float, wcs_disc: float, max_sulf: float) -> dict[str, Any]:
+    deck = ProductPriceDeck(
+        wti_bbl=wti,
+        brent_bbl=wti + 3.4,
+        rbob_bbl=wti + crack * 0.96,
+        ulsd_bbl=wti + crack * 1.12,
+        jet_bbl=wti + crack * 1.05,
+        resid_bbl=wti - 9.5,
+        lpg_bbl=wti * 0.48,
+    )
+    return solve_refinery_slate_lp(
+        deck,
+        assays=DEFAULT_USGC_ASSAYS,
+        limits=RefineryUnitLimits(max_blend_sulfur_wt_pct=max_sulf),
+        crude_price_overrides={"WCS_Heavy_Sour": wti + wcs_disc},
+    )
+
+
 def _load_json(path: Path) -> dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
 
@@ -99,12 +123,12 @@ def _show_figs(paths: Paths, names: list[str], *, cols: int = 1) -> None:
     if cols == 2 and len(existing) >= 2:
         for i in range(0, len(existing), 2):
             c1, c2 = st.columns(2)
-            c1.image(str(existing[i]), use_container_width=True)
+            c1.image(str(existing[i]), width="stretch")
             if i + 1 < len(existing):
-                c2.image(str(existing[i + 1]), use_container_width=True)
+                c2.image(str(existing[i + 1]), width="stretch")
     else:
         for fp in existing:
-            st.image(str(fp), use_container_width=True)
+            st.image(str(fp), width="stretch")
 
 
 def _style_fig(fig: go.Figure, title: str = "", height: int = 380) -> go.Figure:
@@ -147,7 +171,7 @@ with st.sidebar:
             data=wp_path.read_bytes(),
             file_name="PhysQuant_Executive_Whitepaper.pdf",
             mime="application/pdf",
-            use_container_width=True,
+            width="stretch",
         )
     st.divider()
     era5_dir = REPO_ROOT / "data" / "era5"
@@ -193,14 +217,14 @@ with tabs[0]:
     c1.metric("Lower-48 Gas (Bcf)", f"{ng.get('lower48_bcf', 0):,.0f}", f"{ng.get('z_5y_l48', 0):+.2f} sigma vs 5Y")
     c2.metric("Cushing Crude (MMbbl)", f"{cr.get('latest_cushing_mmbbl', 0):.2f}", f"{cr.get('latest_cushing_z5y', 0):+.2f} sigma vs 5Y")
     c3.metric("South Central Salt (Bcf)", f"{(eia44.get('natgas_regional_storage') or {}).get('South_Central_Salt_Bcf', 0):,.0f}", f"{eia44.get('salt_share_of_south_central_pct', 0)}% of SC")
-    c4.metric("NYH 3:2:1 Crack ($/bbl)", f"${cr.get('latest_crack_321_usd_bbl', 0):.2f}")
+    c4.metric("NYH 3:2:1 Crack ($/bbl)", f"${cr.get('latest_crack_321_usd_bbl', 0):.2f}", "USGC / NYH 3:2:1", delta_color="off")
 
     padd = eia44.get("padd_stocks_mbbl") or {}
     if padd:
         padd_df = pd.DataFrame([{"PADD District": k.replace("_", " "), "Stocks (MMbbl)": float(v) / 1000.0} for k, v in padd.items() if isinstance(v, (int, float))])
         if not padd_df.empty:
             fig_padd = px.bar(padd_df, x="PADD District", y="Stocks (MMbbl)", color="Stocks (MMbbl)", color_continuous_scale="YlOrBr")
-            st.plotly_chart(_style_fig(fig_padd, "US EIA Regional PADD Crude & Product Stocks (MMbbl)", height=340), use_container_width=True)
+            st.plotly_chart(_style_fig(fig_padd, "US EIA Regional PADD Crude & Product Stocks (MMbbl)", height=340), width="stretch")
     _show_figs(paths, ["fig_01_natgas_storage_and_working_proxy.png", "fig_02_crude_cushing_and_crack.png", "fig_03_cftc_crowding_forward_returns.png", "fig_04_metals_macro_and_climate_regimes.png"], cols=2)
 
 # ---------------------------------------------------------------------------
@@ -223,7 +247,7 @@ with tabs[1]:
                         textposition="outside",
                     )
                 )
-                st.plotly_chart(_style_fig(fig_rmse, "OOS Weekly EIA Gas Storage Nowcast RMSE (Bcf)", height=340), use_container_width=True)
+                st.plotly_chart(_style_fig(fig_rmse, "OOS Weekly EIA Gas Storage Nowcast RMSE (Bcf)", height=340), width="stretch")
         with col_b:
             if "coverage" in cf_df.columns:
                 fig_cov = go.Figure(
@@ -236,9 +260,9 @@ with tabs[1]:
                     )
                 )
                 fig_cov.add_hline(y=90.0, line_dash="dash", line_color="#D4A853", annotation_text="90% Target")
-                st.plotly_chart(_style_fig(fig_cov, "Global vs Mondrian Regime-Conditional Conformal Coverage (%)", height=340), use_container_width=True)
-        st.dataframe(sc_df, use_container_width=True)
-        st.dataframe(cf_df, use_container_width=True)
+                st.plotly_chart(_style_fig(fig_cov, "Global vs Mondrian Regime-Conditional Conformal Coverage (%)", height=340), width="stretch")
+        st.dataframe(sc_df, width="stretch")
+        st.dataframe(cf_df, width="stretch")
     _show_figs(paths, ["fig_05_natgas_storage_nowcast_conformal.png", "fig_06_wpsr_crude_nowcast.png"], cols=2)
 
 # ---------------------------------------------------------------------------
@@ -251,7 +275,7 @@ with tabs[2]:
         st.markdown("#### 1. 1-Bcf Natural Gas Storage LSMC")
         hh_vol = st.slider("Annualized Gas Vol (%)", 20, 120, 65, step=5) / 100.0
         winter_prem = st.slider("Winter-Summer Spread ($/MMBtu)", 0.2, 2.5, 1.1, step=0.1)
-        if st.button("Solve Salt vs Depleted LSMC", use_container_width=True):
+        if st.button("Solve Salt vs Depleted LSMC", width="stretch"):
             t = np.linspace(0.0, 1.0, 181)
             fwd = 3.2 - 0.5 * winter_prem * np.cos(2.0 * np.pi * t)
             sv = value_gas_storage_lsmc(salt_cavern_preset(), fwd, kappa=4.0, sigma=hh_vol, n_paths=3_000, n_grid=19)
@@ -263,7 +287,7 @@ with tabs[2]:
         st.markdown("#### 2. 100 kbpd 3:2:1 Refinery Swing")
         cr_lvl = st.slider("Flat Forward 3:2:1 Crack ($/bbl)", 6.0, 40.0, 20.0, step=1.0)
         cr_vol = st.slider("Annualized Crack Vol ($/bbl)", 5.0, 35.0, 18.0, step=1.0)
-        if st.button("Solve Refinery Swing Option", use_container_width=True):
+        if st.button("Solve Refinery Swing Option", width="stretch"):
             rv = value_refinery_crack_swing(RefinerySpec(op_cost_per_bbl=12.0), np.full(181, cr_lvl), kappa=3.0, sigma_usd=cr_vol, n_paths=3_000)
             st.success(f"OOS PV: **${rv.total_oos_usd/1e6:.2f}M** | Intrinsic ${rv.intrinsic_usd/1e6:.2f}M | Util {rv.mean_utilization*100:.1f}%")
 
@@ -272,7 +296,7 @@ with tabs[2]:
         p_fwd = st.slider("Power Forward ($/MWh)", 25.0, 120.0, 52.0, step=2.0)
         g_fwd = st.slider("Gas Forward ($/MMBtu)", 1.5, 10.0, 3.6, step=0.2)
         c_px = st.slider("Carbon Shadow Price ($/tCO2)", 0, 120, 35, step=5)
-        if st.button("Solve CCGT Bellman + CRN Greeks", use_container_width=True):
+        if st.button("Solve CCGT Bellman + CRN Greeks", width="stretch"):
             cc = value_ccgt_spark_real_option(
                 CCGTPlantSpec(carbon_price_usd_tco2=float(c_px)),
                 power_fwd_usd_mwh=float(p_fwd),
@@ -296,7 +320,7 @@ with tabs[2]:
             yaxis={"title": "Bellman PV ($M)"},
             yaxis2={"title": "Capacity Factor (%)", "overlaying": "y", "side": "right"},
         )
-        st.plotly_chart(fig_cs, use_container_width=True)
+        st.plotly_chart(fig_cs, width="stretch")
     _show_figs(paths, ["fig_07_gas_storage_real_options.png", "fig_08_refinery_crack_swing.png", "fig_15_ccgt_spark_real_options.png"], cols=2)
 
 # ---------------------------------------------------------------------------
@@ -310,9 +334,9 @@ with tabs[3]:
     jkm_in = c3.number_input("Asia JKM ($/MMBtu)", value=14.20, step=0.50)
     charter_in = c4.number_input("LNG Charter ($k/day)", value=85.0, step=10.0)
     spec_lng = LNGVoyageSpec(charter_rate_usd_day=charter_in * 1000.0)
-    c_eu = float(compute_voyage_unit_cost(spec_lng, route="nwe", hh_price_usd_mmbtu=hh_in)["unit_shipping_and_regas_usd_mmbtu"])
-    c_pan = float(compute_voyage_unit_cost(spec_lng, route="asia_panama", hh_price_usd_mmbtu=hh_in)["unit_shipping_and_regas_usd_mmbtu"])
-    c_cap = float(compute_voyage_unit_cost(spec_lng, route="asia_cape", hh_price_usd_mmbtu=hh_in)["unit_shipping_and_regas_usd_mmbtu"])
+    c_eu = float(compute_voyage_unit_cost(spec_lng, route="nwe", hh_price_usd_mmbtu=hh_in)["total_logistics_usd_mmbtu"])
+    c_pan = float(compute_voyage_unit_cost(spec_lng, route="asia_panama", hh_price_usd_mmbtu=hh_in)["total_logistics_usd_mmbtu"])
+    c_cap = float(compute_voyage_unit_cost(spec_lng, route="asia_cape", hh_price_usd_mmbtu=hh_in)["total_logistics_usd_mmbtu"])
     srmc_fob = spec_lng.feedgas_multiplier * hh_in + spec_lng.srmc_variable_liq_usd_mmbtu
     nb_eu, nb_pan, nb_cap = ttf_in - c_eu - srmc_fob, jkm_in - c_pan - srmc_fob, jkm_in - c_cap - srmc_fob
     best_nb = max(nb_eu, nb_pan, nb_cap)
@@ -332,31 +356,17 @@ with tabs[3]:
     wcs_disc = rc3.slider("WCS Heavy-Sour Discount ($/bbl)", -25.0, -4.0, -13.5, step=0.5)
     max_sulf = rc4.slider("Hydrotreater Max Blend Sulfur (%)", 1.0, 2.4, 1.65, step=0.05)
 
-    deck = ProductPriceDeck(
-        wti_bbl=wti_s,
-        brent_bbl=wti_s + 3.4,
-        rbob_bbl=wti_s + crack_s * 0.96,
-        ulsd_bbl=wti_s + crack_s * 1.12,
-        jet_bbl=wti_s + crack_s * 1.05,
-        resid_bbl=wti_s - 9.5,
-        lpg_bbl=wti_s * 0.48,
-    )
-    lp_sol = solve_refinery_slate_lp(
-        deck,
-        assays=DEFAULT_USGC_ASSAYS,
-        limits=RefineryUnitLimits(max_blend_sulfur_wt_pct=max_sulf),
-        crude_price_overrides={"WCS_Heavy_Sour": wti_s + wcs_disc},
-    )
+    lp_sol = _cached_refinery_lp(wti_s, crack_s, wcs_disc, max_sulf)
     k1, k2, k3, k4 = st.columns(4)
-    k1.metric("Optimal LP Margin", f"${lp_sol['margin_usd_per_bbl']:.2f}/bbl", f"${lp_sol['annual_ebitda_musd']:.1f}M/yr EBITDA")
-    k2.metric("CDU Utilization", f"{lp_sol['total_intake_kbpd']:.0f} / 250 kbpd")
-    k3.metric("Sulfur SRU Shadow Price", f"${lp_sol['dual_shadow_prices']['sulfur_sru_usd_per_pct_bbl']:.2f}/%S-bbl")
-    k4.metric("Coker Resid Shadow Price", f"${lp_sol['dual_shadow_prices']['coker_resid_usd_per_bbl']:.2f}/bbl")
+    k1.metric("Optimal LP Margin", f"${lp_sol['net_margin_usd_bbl']:.2f}/bbl", f"${lp_sol['annual_margin_musd']:.1f}M/yr EBITDA")
+    k2.metric("CDU Utilization", f"{lp_sol['total_throughput_kbpd']:.0f} / 250 kbpd")
+    k3.metric("Sulfur SRU Shadow Price", f"${lp_sol['shadow_prices']['sulfur_sru_usd_per_pct_bbl']:.2f}/%S-bbl")
+    k4.metric("Coker Resid Shadow Price", f"${lp_sol['shadow_prices']['coker_resid_usd_bbl']:.2f}/bbl")
 
     grades_df = pd.DataFrame(lp_sol["grades"])
-    fig_ref = px.bar(grades_df, x="grade", y="intake_kbpd", color="net_margin_usd_bbl", color_continuous_scale="Viridis", text="intake_kbpd")
+    fig_ref = px.bar(grades_df, x="crude", y="intake_kbpd", color="unconstrained_margin_usd_bbl", color_continuous_scale="Viridis", text="intake_kbpd")
     fig_ref.update_traces(texttemplate="%{text:.1f} kbpd", textposition="outside")
-    st.plotly_chart(_style_fig(fig_ref, "Optimal Physical Crude Intake Slate (kbpd) Colored by Unit Net Margin ($/bbl)", height=360), use_container_width=True)
+    st.plotly_chart(_style_fig(fig_ref, "Optimal Physical Crude Intake Slate (kbpd) Colored by Unit Net Margin ($/bbl)", height=360), width="stretch")
 
     hb = (g4.get("refinery_crude_blending_lp") or {}).get("historical_backtest") or {}
     if hb:
@@ -395,8 +405,8 @@ with tabs[4]:
             if col_n in b_df.columns:
                 fig_b.add_trace(go.Bar(name=col_n, x=b_df["ISO"], y=b_df[col_n], marker_color=clr))
         fig_b.update_layout(barmode="group")
-        st.plotly_chart(_style_fig(fig_b, "US 3-ISO Utility-Scale BESS Revenue Stacking & Causal Capture ($/kW-yr)", height=360), use_container_width=True)
-        st.dataframe(b_df, use_container_width=True)
+        st.plotly_chart(_style_fig(fig_b, "US 3-ISO Utility-Scale BESS Revenue Stacking & Causal Capture ($/kW-yr)", height=360), width="stretch")
+        st.dataframe(b_df, width="stretch")
 
     st.divider()
     st.subheader("Live 100 MW BESS Dispatch LP Sandbox (Sparse HiGHS Solver)")
@@ -412,7 +422,7 @@ with tabs[4]:
     bm1, bm2, bm3 = st.columns(3)
     bm1.metric("Annualized Arbitrage Rev", f"${b_res['revenue_usd_per_kw_yr']:.1f}/kW-yr")
     bm2.metric("Annual Gross EBITDA (100 MW)", f"${b_res['revenue_usd_per_kw_yr'] * 100.0 / 1000.0:.2f}M/yr")
-    bm3.metric("Mean Daily Cycles (FCE)", f"{b_res['mean_daily_fce']:.2f} FCE/d")
+    bm3.metric("Mean Daily Cycles (FCE)", f"{b_res['fce_per_day']:.2f} FCE/d")
 
     enw = g44.get("ercot_net_load_and_west_congestion") or {}
     if enw:
@@ -435,12 +445,12 @@ with tabs[5]:
         if "full_pct" in euc_df.columns:
             fig_eug = px.bar(euc_df, x="Country", y="full_pct", color="full_pct", color_continuous_scale="Tealgrn", text="full_pct")
             fig_eug.update_traces(texttemplate="%{text:.1f}%", textposition="outside")
-            st.plotly_chart(_style_fig(fig_eug, "European Underground Gas Storage Fill Levels (% Full — GIE AGSI+)", height=340), use_container_width=True)
-        st.dataframe(euc_df, use_container_width=True)
+            st.plotly_chart(_style_fig(fig_eug, "European Underground Gas Storage Fill Levels (% Full — GIE AGSI+)", height=340), width="stretch")
+        st.dataframe(euc_df, width="stretch")
     eu_p = (g44.get("europe_live_power_and_bess") or {}).get("bess_4h_live_eu_uk") or {}
     if eu_p:
         st.markdown("#### Live Settled European 4h BESS LP (Energinet DE/DK1/DK2 + Elexon UK Balancing)")
-        st.dataframe(pd.DataFrame(eu_p).T, use_container_width=True)
+        st.dataframe(pd.DataFrame(eu_p).T, width="stretch")
     _show_figs(paths, ["fig_19_eu_gas_storage_and_lng_regime.png", "fig_23_chokepoints_rivers_uk_dk_baltic.png"], cols=2)
 
 # ---------------------------------------------------------------------------
@@ -457,14 +467,14 @@ with tabs[6]:
         a3.metric("5Y Min / Max", f"${cr_ag.get('min_crush_usd_bu', 0):.2f} / ${cr_ag.get('max_crush_usd_bu', 0):.2f}")
         a4.metric("Daily Obs (5Y)", f"{cr_ag.get('n_days', 0):,}")
     if ag.get("usda_fas_global_psd_balances"):
-        st.dataframe(pd.DataFrame(ag["usda_fas_global_psd_balances"]).T, use_container_width=True)
+        st.dataframe(pd.DataFrame(ag["usda_fas_global_psd_balances"]).T, width="stretch")
     if g44.get("un_comtrade_monthly_lng_2024"):
         lng_m = pd.DataFrame(g44["un_comtrade_monthly_lng_2024"].get("monthly") or [])
         if not lng_m.empty and "period" in lng_m.columns:
             ycol = next((c for c in lng_m.columns if "usd" in c.lower() or "val" in c.lower() or "qty" in c.lower()), lng_m.columns[-1])
             fig_cm = px.bar(lng_m, x="period", y=ycol, color_discrete_sequence=["#D4A853"])
-            st.plotly_chart(_style_fig(fig_cm, "UN Comtrade Monthly US LNG Exports (HS 271111, 2024)", height=330), use_container_width=True)
-        st.dataframe(lng_m, use_container_width=True)
+            st.plotly_chart(_style_fig(fig_cm, "UN Comtrade Monthly US LNG Exports (HS 271111, 2024)", height=330), width="stretch")
+        st.dataframe(lng_m, width="stretch")
     _show_figs(paths, ["fig_20_bess_coopt_agri_maritime.png", "fig_22_agri_bilateral_noaa_chokepoints_carbon.png"], cols=2)
 
 # ---------------------------------------------------------------------------
@@ -490,13 +500,13 @@ with tabs[7]:
             fig_ed.add_trace(go.Bar(name="Operating Cash Flow ($B)", x=pe_df["Ticker"], y=pe_df["ocf_usd_bn"], marker_color="#34D399"))
             fig_ed.add_trace(go.Bar(name="Capex ($B)", x=pe_df["Ticker"], y=pe_df["capex_usd_bn"], marker_color="#D4A853"))
             fig_ed.update_layout(barmode="group")
-            st.plotly_chart(_style_fig(fig_ed, "SEC EDGAR XBRL Live 10-K Energy Majors OCF vs Capex ($B)", height=350), use_container_width=True)
-        st.dataframe(pe_df, use_container_width=True)
+            st.plotly_chart(_style_fig(fig_ed, "SEC EDGAR XBRL Live 10-K Energy Majors OCF vs Capex ($B)", height=350), width="stretch")
+        st.dataframe(pe_df, width="stretch")
 
     gc_p = ((g43.get("macro_weather_and_grid_carbon") or {}).get("grid_carbon_analytics") or {}).get("commercial_vs_academic_parity_checks")
     if gc_p:
         st.markdown("#### Grid Carbon Parity (Open Commercial Feeds vs Academic Benchmark)")
-        st.dataframe(pd.DataFrame(gc_p).T if isinstance(gc_p, dict) else pd.DataFrame(gc_p), use_container_width=True)
+        st.dataframe(pd.DataFrame(gc_p).T if isinstance(gc_p, dict) else pd.DataFrame(gc_p), width="stretch")
 
 # ---------------------------------------------------------------------------
 # TAB 9: SYSTEMATIC & ZERO-DRIFT HEDGING
@@ -505,15 +515,15 @@ with tabs[8]:
     st.subheader("Systematic Engine, Kuramoto Coupling, Zero-Drift Hedging & Crisis Autopsies")
     if s34.get("stage_4_systematic"):
         st.warning(s34["stage_4_systematic"]["caveat"])
-        st.dataframe(pd.DataFrame(s34["stage_4_systematic"]["scorecard"]).T.round(4), use_container_width=True)
+        st.dataframe(pd.DataFrame(s34["stage_4_systematic"]["scorecard"]).T.round(4), width="stretch")
     hd = (g2.get("storage_hedging_and_greeks") or {}).get("delta_hedge_scenarios") or {}
     if hd:
         hd_df = pd.DataFrame(hd).T.reset_index().rename(columns={"index": "Scenario"})
         if "std_reduction_pct" in hd_df.columns:
             fig_hd = px.bar(hd_df, x="Scenario", y="std_reduction_pct", color_discrete_sequence=["#34D399"], text="std_reduction_pct")
             fig_hd.update_traces(texttemplate="%{text:.1f}%", textposition="outside")
-            st.plotly_chart(_style_fig(fig_hd, "Zero-Drift Forward Delta Hedge Volatility Reduction (%)", height=330), use_container_width=True)
-        st.dataframe(hd_df, use_container_width=True)
+            st.plotly_chart(_style_fig(fig_hd, "Zero-Drift Forward Delta Hedge Volatility Reduction (%)", height=330), width="stretch")
+        st.dataframe(hd_df, width="stretch")
     _show_figs(paths, ["fig_09_systematic_backtest_and_cscv.png", "fig_10_five_crisis_autopsies.png", "fig_11_kuramoto_commodity_coupling.png", "fig_13_storage_delta_hedging_pnl.png", "fig_14_portfolio_frontier_and_basis.png"], cols=2)
 
 # ---------------------------------------------------------------------------
@@ -540,13 +550,13 @@ with tabs[9]:
             pj_df = pd.DataFrame(pjm51["hubs_bess_and_dart"]).T.reset_index().rename(columns={"index": "Hub"})
             if "rt_bess_4h_usd_kw_yr" in pj_df.columns:
                 fig_pj = px.bar(pj_df.sort_values("rt_bess_4h_usd_kw_yr"), x="rt_bess_4h_usd_kw_yr", y="Hub", orientation="h", color="rt_bess_4h_usd_kw_yr", color_continuous_scale="YlOrBr")
-                st.plotly_chart(_style_fig(fig_pj, "PJM 45-Day 12-Hub RT 4h BESS ($/kW-yr)", height=390), use_container_width=True)
+                st.plotly_chart(_style_fig(fig_pj, "PJM 45-Day 12-Hub RT 4h BESS ($/kW-yr)", height=390), width="stretch")
     with col_p2:
         if ent51.get("zones_60d"):
             en_df = pd.DataFrame(ent51["zones_60d"]).T.reset_index().rename(columns={"index": "Zone"})
             if "bess_4h_eur_kw_yr" in en_df.columns:
                 fig_en = px.bar(en_df.sort_values("bess_4h_eur_kw_yr"), x="bess_4h_eur_kw_yr", y="Zone", orientation="h", color="bess_4h_eur_kw_yr", color_continuous_scale="Tealgrn")
-                st.plotly_chart(_style_fig(fig_en, "ENTSO-E 60-Day Pan-European 8-Zone 4h BESS (EUR/kW-yr)", height=390), use_container_width=True)
+                st.plotly_chart(_style_fig(fig_en, "ENTSO-E 60-Day Pan-European 8-Zone 4h BESS (EUR/kW-yr)", height=390), width="stretch")
 
     # Live Copernicus CDS ERA5 NetCDF4 Wind-Turbine Physics Explorer
     st.divider()
@@ -561,8 +571,9 @@ with tabs[9]:
         chosen = ec1.selectbox("Live CDS NetCDF4 Region", list(present_bundles.keys()))
         v_cutin = ec2.slider("Turbine Cut-In Speed (m/s)", 2.0, 4.5, 3.0, step=0.5)
         v_rated = ec3.slider("Turbine Rated Speed (m/s)", 10.0, 15.0, 12.0, step=0.5)
-        df_era, summ_era = read_era5_netcdf_to_hub_df(present_bundles[chosen])
-        ws = df_era["wind_100m_ms"].to_numpy(dtype=float)
+        df_era, summ_era = _cached_era5(str(present_bundles[chosen]))
+        df_era = df_era.copy()
+        ws = df_era["wind_speed_100m_ms"].to_numpy(dtype=float)
         cf_custom = np.where(ws < v_cutin, 0.0, np.where(ws >= v_rated, 1.0, ((ws**3 - v_cutin**3) / max(v_rated**3 - v_cutin**3, 1e-6))))
         df_era["custom_cf_pct"] = cf_custom * 100.0
         dk_pct = float(np.mean(cf_custom < 0.15) * 100.0)
@@ -573,13 +584,13 @@ with tabs[9]:
         fig_er = go.Figure()
         fig_er.add_trace(go.Scatter(x=df_era["timestamp_utc"], y=df_era["custom_cf_pct"], name="Wind Power CF (%)", line={"color": "#34D399", "width": 2}))
         fig_er.add_hline(y=15.0, line_dash="dash", line_color="#F87171", annotation_text="Dunkelflaute Threshold (15%)")
-        st.plotly_chart(_style_fig(fig_er, f"Live Copernicus CDS ERA5 Hourly Wind Capacity Factor — {chosen}", height=340), use_container_width=True)
+        st.plotly_chart(_style_fig(fig_er, f"Live Copernicus CDS ERA5 Hourly Wind Capacity Factor — {chosen}", height=340), width="stretch")
     else:
         st.info("Download CDS ERA5 bundles to `data/era5/` (`era5_north_sea_dec2026_cds.zip`) to activate the live NetCDF4 explorer.")
 
     if (g51.get("openelectricity_flagship_batteries_academic") or {}).get("flagship_batteries"):
         st.markdown("#### AEMO NEM Flagship Utility-Scale Batteries (Hornsdale / Torrens / VBB / Waratah — Academic)")
-        st.dataframe(pd.DataFrame(g51["openelectricity_flagship_batteries_academic"]["flagship_batteries"]).T, use_container_width=True)
+        st.dataframe(pd.DataFrame(g51["openelectricity_flagship_batteries_academic"]["flagship_batteries"]).T, width="stretch")
     if eu_desk.get("ccgt_500mw_de_clean_spark"):
         cc_de = eu_desk["ccgt_500mw_de_clean_spark"]
         dk_de = eu_desk.get("dunkelflaute_regime") or {}
@@ -611,14 +622,23 @@ with tabs[10]:
 
         r1c1, r1c2 = st.columns(2)
         with r1c1:
+            fus_a = g52.get("fusion_a_kuramoto_power") or {}
+            ke = fus_a.get("entsoe_8zone_kuramoto") or {}
+            km = fus_a.get("miso_8hub_kuramoto") or {}
             curve = kp.get("daily_R_curve") or []
             if curve:
-                cdf = pd.DataFrame(curve)
                 fig_k = go.Figure()
-                fig_k.add_trace(go.Scatter(x=cdf["date"], y=cdf["R"], mode="lines+markers", name="PJM 12-Hub Daily R(t)", line={"color": "#60A5FA", "width": 2.5}))
+                cdf = pd.DataFrame(curve)
+                fig_k.add_trace(go.Scatter(x=cdf["date"], y=cdf["R"], mode="lines+markers", name=f"PJM 12-Hub (R={kp.get('observed_mean_R',0):.2f})", line={"color": "#60A5FA", "width": 2.5}))
+                if ke.get("daily_R_curve"):
+                    edf = pd.DataFrame(ke["daily_R_curve"])
+                    fig_k.add_trace(go.Scatter(x=edf["date"], y=edf["R"], mode="lines+markers", name=f"ENTSO-E 8-Zone EU (R={ke.get('observed_mean_R',0):.2f})", line={"color": "#34D399", "width": 2.2}))
+                if km.get("daily_R_curve"):
+                    mdf_k = pd.DataFrame(km["daily_R_curve"])
+                    fig_k.add_trace(go.Scatter(x=mdf_k["date"], y=mdf_k["R"], mode="lines+markers", name=f"MISO 8-Hub (R={km.get('observed_mean_R',0):.2f})", line={"color": "#D4A853", "width": 2.1}))
                 if kp.get("fft_null_mean_R") is not None:
                     fig_k.add_hline(y=float(kp["fft_null_mean_R"]), line_dash="dash", line_color="#F87171", annotation_text=f"FFT Null ({kp['fft_null_mean_R']:.2f})")
-                st.plotly_chart(_style_fig(fig_k, "A. kuramoto-v2 x PJM 12-Hub Phase Synchronization R(t)", height=360), use_container_width=True)
+                st.plotly_chart(_style_fig(fig_k, "A. kuramoto-v2 x Global Power Grids (PJM, ENTSO-E EU, MISO)", height=360), width="stretch")
         with r1c2:
             mat = (g52.get("fusion_b_epa_ev_era5_grids") or {}).get("grid_breakeven_matrix") or []
             if mat:
@@ -628,7 +648,7 @@ with tabs[10]:
                 fig_ev.add_trace(go.Bar(name="BEV Actual Winter ERA5", y=mdf["grid"], x=mdf["bev_wtw_gco2_mi_winter"], orientation="h", marker_color="#60A5FA"))
                 fig_ev.add_vline(x=float(mdf["hev_wtw_gco2_mi"].iloc[0]), line_dash="dash", line_color="#F87171", annotation_text="50.9 MPG HEV (210 g/mi)")
                 fig_ev.update_layout(barmode="group")
-                st.plotly_chart(_style_fig(fig_ev, "B. epa-fuel-v2 x Live CDS ERA5 Winter BEV vs HEV Carbon (gCO2/mi)", height=360), use_container_width=True)
+                st.plotly_chart(_style_fig(fig_ev, "B. epa-fuel-v2 x Live CDS ERA5 Winter BEV vs HEV Carbon (gCO2/mi)", height=360), width="stretch")
 
         r2c1, r2c2 = st.columns(2)
         with r2c1:
@@ -639,7 +659,7 @@ with tabs[10]:
                 fig_fc.add_trace(go.Bar(name="High CPI (>=3.5% YoY)", y=fdf["Portfolio"], x=fdf["high_cpi_ann_pct"], orientation="h", marker_color="#F59E0B"))
                 fig_fc.add_trace(go.Bar(name="Anchored CPI (<3.5%)", y=fdf["Portfolio"], x=fdf["anchored_cpi_ann_pct"], orientation="h", marker_color="#60A5FA"))
                 fig_fc.update_layout(barmode="group")
-                st.plotly_chart(_style_fig(fig_fc, "C. factor-lifecycle-lab x Commodity TSMOM by CPI Regime (%/yr Real)", height=360), use_container_width=True)
+                st.plotly_chart(_style_fig(fig_fc, "C. factor-lifecycle-lab x Commodity TSMOM by CPI Regime (%/yr Real)", height=360), width="stretch")
         with r2c2:
             ed_p = (g52.get("fusion_d_edgar_moat_vs_energy") or {}).get("peers") or {}
             if ed_p:
@@ -654,6 +674,6 @@ with tabs[10]:
                     text="ocf_to_assets_pct",
                 )
                 fig_ed2.update_traces(texttemplate="%{text:.1f}%", textposition="outside")
-                st.plotly_chart(_style_fig(fig_ed2, "D. cqp-moat x Energy Majors: Live SEC EDGAR 10-K OCF/Assets (%)", height=360), use_container_width=True)
+                st.plotly_chart(_style_fig(fig_ed2, "D. cqp-moat x Energy Majors: Live SEC EDGAR 10-K OCF/Assets (%)", height=360), width="stretch")
 
         _show_figs(paths, ["fig_31_cross_project_fusion_kuramoto_ev_macro.png"], cols=1)

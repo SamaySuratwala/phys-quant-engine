@@ -31,6 +31,7 @@ import json
 import math
 import os
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -42,8 +43,8 @@ from scipy.signal import hilbert
 
 from physquant.data.era5_weather import read_era5_netcdf_to_hub_df
 from physquant.data.europe_energy import fetch_entsoe_day_ahead_prices
-from physquant.data.gen5_1_deep_squeeze import _pjm_get
-from physquant.data.gen5_global_apis import _ols_hac
+from physquant.data.gen5_1_deep_squeeze import MISO_8_HUBS, _pjm_get
+from physquant.data.gen5_global_apis import ENTSOE_EXTENDED_ZONES, _ols_hac
 
 
 # ---------------------------------------------------------------------------
@@ -332,14 +333,52 @@ def fetch_rte_expansion_and_pjm_7d_load(*, timeout: int = 16) -> dict[str, Any]:
             )
             if tr.status_code == 200:
                 rh = {"Authorization": f"Bearer {tr.json()['access_token']}", "Accept": "application/json"}
-                # 1. EcoWatt v5
+                # 1. EcoWatt v5 (15-min upstream RTE rate limit -> 20-min disk cache so 429 never drops signal)
+                cache_ec = Path(r"C:\quant\phys-quant-engine\data\raw\public\live_feeds\rte_ecowatt_cache.json")
                 re_ec = requests.get("https://digital.iservices.rte-france.com/open_api/ecowatt/v5/signals", headers=rh, timeout=timeout)
                 if re_ec.status_code == 200:
                     sigs = re_ec.json().get("signals") or []
-                    rte_ext["ecowatt_v5"] = {
+                    ec_obj = {
                         "days_covered": len(sigs),
                         "today_level": sigs[0].get("dvalue") if sigs else None,
                         "today_message": sigs[0].get("message") if sigs else "",
+                        "cached": False,
+                    }
+                    rte_ext["ecowatt_v5"] = ec_obj
+                    try:
+                        cache_ec.parent.mkdir(parents=True, exist_ok=True)
+                        cache_ec.write_text(json.dumps(ec_obj), encoding="utf-8")
+                    except OSError:
+                        pass
+                    rte_ext["ok"] = True
+                elif cache_ec.exists():
+                    try:
+                        ec_cached = json.loads(cache_ec.read_text(encoding="utf-8"))
+                        ec_cached["cached"] = True
+                        rte_ext["ecowatt_v5"] = ec_cached
+                        rte_ext["ok"] = True
+                    except (OSError, ValueError):
+                        pass
+                else:
+                    rte_ext["ecowatt_v5"] = {"status": f"HTTP_{re_ec.status_code}_RATE_LIMITED_15MIN"}
+
+                # 1b. Tempo-Like Peak Stress Calendar v1 (BLUE / WHITE / RED)
+                re_tm = requests.get("https://digital.iservices.rte-france.com/open_api/tempo_like_supply_contract/v1/tempo_like_calendars", headers=rh, timeout=timeout)
+                if re_tm.status_code == 200:
+                    tvals = (re_tm.json().get("tempo_like_calendars") or {}).get("values") or []
+                    rte_ext["tempo_calendar_v1"] = {
+                        "n_days": len(tvals),
+                        "latest_color": tvals[-1].get("value") if tvals else None,
+                    }
+                    rte_ext["ok"] = True
+
+                # 1c. Generation Forecast v3 (D-1 / D-2 / D-3 forward mix)
+                re_gf = requests.get("https://digital.iservices.rte-france.com/open_api/generation_forecast/v3/forecasts", headers=rh, timeout=timeout)
+                if re_gf.status_code == 200:
+                    fcs = re_gf.json().get("forecasts") or []
+                    rte_ext["generation_forecast_v3"] = {
+                        "n_series": len(fcs),
+                        "production_types": sorted({str(x.get("production_type") or "") for x in fcs if x.get("production_type")}),
                     }
                     rte_ext["ok"] = True
                 # 2. Consolidated Power Consumption v1
@@ -475,8 +514,8 @@ def validate_live_cds_netcdf4_against_markets(era5_dir: Path, ercot_px_df: pd.Da
 # ---------------------------------------------------------------------------
 # PHASE 2A: KURAMOTO-V2 x PHYS-QUANT-ENGINE GLOBAL POWER SYNCHRONIZATION
 # ---------------------------------------------------------------------------
-def run_fusion_kuramoto_global_power(*, days_pjm: int = 21) -> dict[str, Any]:
-    """Apply kuramoto-v2 phase synchronization R(t) & exact L2 changepoints to live PJM 12-Hub & MISO 8-Hub."""
+def run_fusion_kuramoto_global_power(*, days_pjm: int = 21, days_eu: int = 14, days_miso: int = 10) -> dict[str, Any]:
+    """Apply kuramoto-v2 phase synchronization R(t) & exact L2 changepoints to PJM 12-Hub, ENTSO-E 8-Zone & MISO 8-Hub."""
     out: dict[str, Any] = {"ok": False}
     now_u = datetime.now(UTC)
     d_end = (now_u - timedelta(days=1)).strftime("%Y-%m-%d")
@@ -497,7 +536,6 @@ def run_fusion_kuramoto_global_power(*, days_pjm: int = 21) -> dict[str, Any]:
             k_res = compute_kuramoto_panel_synchronization(piv)
             if k_res.get("ok"):
                 R_s = pd.Series(k_res.pop("R_series"), index=k_res.pop("index"))
-                # Does PJM hub synchronization R(t) break down during Dominion Data-Center congestion blowouts?
                 basis_corr = None
                 cong_r_mean = None
                 norm_r_mean = None
@@ -515,10 +553,103 @@ def run_fusion_kuramoto_global_power(*, days_pjm: int = 21) -> dict[str, Any]:
                     "mean_R_during_congestion_gt_15usd": cong_r_mean,
                     "mean_R_normal_hours": norm_r_mean,
                 }
-                # Store compact daily R(t) curve for plotting
                 daily_r = R_s.resample("D").mean().dropna()
                 k_res["daily_R_curve"] = [{"date": str(d.date()), "R": round(float(v), 4)} for d, v in daily_r.items()]
                 out["pjm_12hub_kuramoto"] = k_res
+                out["ok"] = True
+
+    # 2) ENTSO-E 8-Zone Pan-European Power Synchronization & Alpine (IT_NORTH - FR) Decoupling
+    ek = os.getenv("ENTSOE_API_KEY", "").strip()
+    if ek:
+        eu_start = (now_u - timedelta(days=days_eu)).strftime("%Y%m%d")
+        eu_end = (now_u - timedelta(days=1)).strftime("%Y%m%d")
+
+        def _fetch_eu_zone(item: tuple[str, str]) -> tuple[str, pd.Series | None]:
+            zname, eic = item
+            try:
+                zdf = fetch_entsoe_day_ahead_prices(zone=eic, start_yyyymmdd=eu_start, end_yyyymmdd=eu_end, api_key=ek, timeout=20)
+                if not zdf.empty:
+                    zdf["ts"] = pd.to_datetime(zdf["timestamp_utc"], utc=True).dt.floor("h")
+                    return zname, zdf.groupby("ts")["price_eur_mwh"].mean()
+            except (requests.RequestException, ValueError):
+                pass
+            return zname, None
+
+        eu_series: dict[str, pd.Series] = {}
+        with ThreadPoolExecutor(max_workers=4) as ex_eu:
+            for zname, ser in ex_eu.map(_fetch_eu_zone, ENTSOE_EXTENDED_ZONES.items()):
+                if ser is not None:
+                    eu_series[zname] = ser
+        if len(eu_series) >= 4:
+            eu_piv = pd.DataFrame(eu_series).sort_index()
+            ke = compute_kuramoto_panel_synchronization(eu_piv)
+            if ke.get("ok"):
+                Re = pd.Series(ke.pop("R_series"), index=ke.pop("index"))
+                if {"IT_NORTH", "FR"}.issubset(eu_piv.columns):
+                    alp = (eu_piv["IT_NORTH"] - eu_piv["FR"]).reindex(Re.index).dropna()
+                    Re_al = Re.reindex(alp.index)
+                    hi_a = Re_al[alp.abs() > 40.0]
+                    lo_a = Re_al[alp.abs() <= 40.0]
+                    ke["alpine_congestion_decoupling"] = {
+                        "corr_R_vs_abs_it_fr_spread": round(float(Re_al.corr(alp.abs())), 3) if len(alp) >= 48 else None,
+                        "mean_R_spread_gt_40eur": round(float(hi_a.mean()), 4) if len(hi_a) else None,
+                        "mean_R_normal_hours": round(float(lo_a.mean()), 4) if len(lo_a) else None,
+                    }
+                daily_eu = Re.resample("D").mean().dropna()
+                ke["daily_R_curve"] = [{"date": str(d.date()), "R": round(float(v), 4)} for d, v in daily_eu.items()]
+                out["entsoe_8zone_kuramoto"] = ke
+                out["ok"] = True
+
+    # 3) MISO 8-Hub North-to-Gulf Power Synchronization (parallelized bounded fetch)
+    mp = os.getenv("MISO_PRICING_SUBSCRIPTION_KEY", "").strip()
+    if mp:
+        mh = {"Ocp-Apim-Subscription-Key": mp}
+        tasks_miso = [
+            ((now_u - timedelta(days=d_off)).strftime("%Y-%m-%d"), hb)
+            for d_off in range(1, days_miso + 1)
+            for hb in MISO_8_HUBS
+        ]
+
+        def _fetch_miso_one(pair: tuple[str, str]) -> tuple[str, list[tuple[str, float]]]:
+            ds, hb = pair
+            pts: list[tuple[str, float]] = []
+            try:
+                rm = requests.get(
+                    f"https://apim.misoenergy.org/pricing/v1/day-ahead/{ds}/lmp-expost",
+                    headers=mh,
+                    params={"node": hb, "pageNumber": 1},
+                    timeout=10,
+                )
+                if rm.status_code == 200:
+                    for rec in rm.json().get("data") or []:
+                        ts = (rec.get("timeInterval") or {}).get("start")
+                        if ts and rec.get("lmp") is not None:
+                            pts.append((str(ts), float(rec["lmp"])))
+            except (requests.RequestException, ValueError):
+                pass
+            return hb, pts
+
+        hub_da: dict[str, dict[str, float]] = {hb: {} for hb in MISO_8_HUBS}
+        with ThreadPoolExecutor(max_workers=8) as ex_m:
+            for hb, pts in ex_m.map(_fetch_miso_one, tasks_miso):
+                for ts, val in pts:
+                    hub_da[hb][ts] = val
+        miso_piv = pd.DataFrame(hub_da)
+        if not miso_piv.empty:
+            miso_piv.index = pd.to_datetime(miso_piv.index, utc=True)
+            miso_piv = miso_piv.sort_index()
+            km = compute_kuramoto_panel_synchronization(miso_piv)
+            if km.get("ok"):
+                Rm = pd.Series(km.pop("R_series"), index=km.pop("index"))
+                if {"INDIANA.HUB", "MINN.HUB"}.issubset(miso_piv.columns):
+                    ns_sp = (miso_piv["INDIANA.HUB"] - miso_piv["MINN.HUB"]).reindex(Rm.index).dropna()
+                    Rm_al = Rm.reindex(ns_sp.index)
+                    km["north_south_decoupling"] = {
+                        "corr_R_vs_abs_ind_minn_spread": round(float(Rm_al.corr(ns_sp.abs())), 3) if len(ns_sp) >= 48 else None,
+                    }
+                daily_m = Rm.resample("D").mean().dropna()
+                km["daily_R_curve"] = [{"date": str(d.date()), "R": round(float(v), 4)} for d, v in daily_m.items()]
+                out["miso_8hub_kuramoto"] = km
                 out["ok"] = True
 
     return out
@@ -573,8 +704,6 @@ def run_fusion_epa_ev_era5_grid_matrix(
     # Read live wholesale power marks from Gen 5.1 report
     g51 = json.loads(gen5_1_path.read_text(encoding="utf-8")) if gen5_1_path.exists() else {}
 
-    pjm_da = float((((g51.get("pjm_direct_45d") or {}).get("hubs_bess_and_dart") or {}).get("DOMINION HUB") or {}).get("da_mean_usd_mwh") or 64.8)
-    erc_da = float((g51.get("ercot_direct_30d") or {}).get("da_mean_usd_mwh") or 24.65)
     de_da = float((((g51.get("entsoe_60d_multi_regime") or {}).get("zones_60d") or {}).get("DE_LU") or {}).get("mean_eur_mwh") or 162.7)
     fr_da = float((((g51.get("entsoe_60d_multi_regime") or {}).get("zones_60d") or {}).get("FR") or {}).get("mean_eur_mwh") or 155.0)
     wt_moer_dec = float(((g51.get("watttime_multi_season_academic") or {}).get("winter_regime") or {}).get("moer_mean_lbs_mwh") or 770.2)
@@ -583,15 +712,58 @@ def run_fusion_epa_ev_era5_grid_matrix(
     ice_wtw_gco2_mi = (gas_gco2_gal * wtw_gas_mult) / ice_mpg
     hev_wtw_gco2_mi = (gas_gco2_gal * wtw_gas_mult) / hev_mpg
 
-    # Regional grid profiles combining live wholesale + typical retail distribution adder ($0.09/kWh US, $0.18/kWh EU/UK)
+    # Live US retail residential electricity prices (EIA v2) & weekly regular gasoline (FRED GASREGW)
+    live_retail: dict[str, Any] = {"source": "fallback"}
+    eia_k = os.getenv("EIA_API_KEY", "").strip()
+    retail_elec = {"TX": 0.1617, "VA": 0.1789, "CA": 0.3278, "US": 0.1864}
+    us_gas_gal = 3.324
+    if eia_k:
+        try:
+            rr = requests.get(
+                "https://api.eia.gov/v2/electricity/retail-sales/data/",
+                params={
+                    "api_key": eia_k,
+                    "frequency": "monthly",
+                    "data[0]": "price",
+                    "facets[sectorid][]": "RES",
+                    "facets[stateid][]": ["TX", "VA", "CA", "US"],
+                    "sort[0][column]": "period",
+                    "sort[0][direction]": "desc",
+                    "length": 12,
+                },
+                timeout=12,
+            )
+            if rr.status_code == 200:
+                seen_st: set[str] = set()
+                for row in (rr.json().get("response") or {}).get("data") or []:
+                    st_id = str(row.get("stateid") or "")
+                    if st_id in retail_elec and st_id not in seen_st and row.get("price") is not None:
+                        retail_elec[st_id] = round(float(row["price"]) / 100.0, 4)
+                        seen_st.add(st_id)
+                if seen_st:
+                    live_retail["eia_retail_usd_kwh"] = dict(retail_elec)
+                    live_retail["source"] = "EIA v2 electricity/retail-sales + FRED GASREGW"
+        except (requests.RequestException, ValueError):
+            pass
+    try:
+        rg = requests.get("https://fred.stlouisfed.org/graph/fredgraph.csv?id=GASREGW", timeout=10)
+        if rg.status_code == 200:
+            lines_g = [ln for ln in rg.text.strip().splitlines()[1:] if "," in ln and not ln.endswith(".")]
+            if lines_g:
+                us_gas_gal = round(float(lines_g[-1].split(",")[1]), 3)
+                live_retail["fred_gasregw_usd_gal"] = us_gas_gal
+    except (requests.RequestException, ValueError):
+        pass
+
+    # Regional grid profiles combining live EIA state retail tariffs + live FRED GASREGW (US) & EU/UK wholesale+tariff
     grids = [
         {"grid": "France_RTE_Nuclear", "gco2_kwh": 35.0, "temp_f": temp_f_by_hub["North_Sea_EU"], "retail_usd_kwh": round(fr_da * 1.08 / 1000.0 + 0.14, 3), "gas_usd_gal": 7.10, "source": "RTE 76.8% Nuclear + CDS ERA5"},
         {"grid": "UK_NESO_Live", "gco2_kwh": 63.0, "temp_f": temp_f_by_hub["North_Sea_EU"], "retail_usd_kwh": 0.31, "gas_usd_gal": 6.80, "source": "UK NESO CC BY + CDS ERA5"},
-        {"grid": "US_ERCOT_West", "gco2_kwh": 232.7, "temp_f": temp_f_by_hub["ERCOT_Texas"], "retail_usd_kwh": round(erc_da / 1000.0 + 0.10, 3), "gas_usd_gal": 2.95, "source": "ERCOT Direct + EIA-930 + CDS ERA5"},
-        {"grid": "US_PJM_Dominion", "gco2_kwh": 289.1, "temp_f": 38.0, "retail_usd_kwh": round(pjm_da / 1000.0 + 0.10, 3), "gas_usd_gal": 3.25, "source": "PJM Direct + EIA-930"},
+        {"grid": "US_ERCOT_West", "gco2_kwh": 232.7, "temp_f": temp_f_by_hub["ERCOT_Texas"], "retail_usd_kwh": retail_elec["TX"], "gas_usd_gal": round(us_gas_gal - 0.38, 3), "source": "ERCOT Direct + EIA TX Retail + FRED GASREGW + CDS ERA5"},
+        {"grid": "US_PJM_Dominion", "gco2_kwh": 289.1, "temp_f": 38.0, "retail_usd_kwh": retail_elec["VA"], "gas_usd_gal": round(us_gas_gal - 0.12, 3), "source": "PJM Direct + EIA VA Retail + FRED GASREGW"},
         {"grid": "Germany_DE_LU_Winter", "gco2_kwh": 345.0, "temp_f": temp_f_by_hub["North_Sea_EU"], "retail_usd_kwh": round(de_da * 1.08 / 1000.0 + 0.16, 3), "gas_usd_gal": 6.95, "source": "ENTSO-E 60d + CDS ERA5"},
-        {"grid": "US_CAISO_Marginal_MOER", "gco2_kwh": caiso_marginal_gco2, "temp_f": 55.0, "retail_usd_kwh": 0.28, "gas_usd_gal": 4.65, "source": "WattTime CAISO_NORTH MOER (Academic)"},
-        {"grid": "US_PJM_20F_ColdSnap", "gco2_kwh": 320.0, "temp_f": 20.0, "retail_usd_kwh": round(pjm_da / 1000.0 + 0.10, 3), "gas_usd_gal": 3.25, "source": "EPA 20F Cold Dyno + PJM Winter"},
+        {"grid": "US_CAISO_Marginal_MOER", "gco2_kwh": caiso_marginal_gco2, "temp_f": 55.0, "retail_usd_kwh": retail_elec["CA"], "gas_usd_gal": round(us_gas_gal + 1.25, 3), "source": "WattTime CAISO MOER + EIA CA Retail + FRED GASREGW"},
+        {"grid": "US_PJM_20F_ColdSnap", "gco2_kwh": 320.0, "temp_f": 20.0, "retail_usd_kwh": retail_elec["VA"], "gas_usd_gal": round(us_gas_gal - 0.12, 3), "source": "EPA 20F Cold Dyno + EIA VA Retail + PJM Winter"},
     ]
 
     rows = []
@@ -626,6 +798,7 @@ def run_fusion_epa_ev_era5_grid_matrix(
     return {
         "ok": True,
         "era5_live_winter_temps_f": temp_f_by_hub,
+        "live_us_retail_tariffs": live_retail,
         "epa_dyno_anchors": {"bev_kwh_100mi": bev_kwh_100mi, "ice_mpg": ice_mpg, "hev_mpg": hev_mpg, "cold_20f_mult": round(cold_20f_mult, 3)},
         "grid_breakeven_matrix": rows,
     }
@@ -690,37 +863,67 @@ def run_fusion_factor_commodity_macro_regime(
         wbp = wb.set_index("month").drop(columns=["month_date"]).apply(pd.to_numeric, errors="coerce").sort_index()
         # Use World Bank physical monthly panel where futures aren't yet listed, then futures where available
         mret_fut = mpiv.where(mpiv > 0).pct_change().clip(-0.5, 0.8)
-        mom_fut = np.sign(mpiv.where(mpiv > 0).pct_change(12).shift(1)).fillna(0.0)
-        tsmom_fut = (mom_fut * mret_fut).mean(axis=1)
+        vol_fut = mret_fut.rolling(12, min_periods=6).std().shift(1).clip(lower=0.02)
+        invv_fut = (1.0 / vol_fut).div((1.0 / vol_fut).sum(axis=1), axis=0)
+        sig_fut = (
+            0.5 * np.sign(mpiv.where(mpiv > 0).pct_change(12).shift(1)).fillna(0.0)
+            + 0.5 * np.sign(mpiv.where(mpiv > 0).pct_change(3).shift(1)).fillna(0.0)
+        )
+        tsmom_fut = (sig_fut * invv_fut * mret_fut).sum(axis=1, min_count=1)
 
         mret_wb = wbp.where(wbp > 0).pct_change().clip(-0.5, 0.8)
-        mom_wb = np.sign(wbp.where(wbp > 0).pct_change(12).shift(1)).fillna(0.0)
-        tsmom_wb = (mom_wb * mret_wb).mean(axis=1)
+        vol_wb = mret_wb.rolling(12, min_periods=6).std().shift(1).clip(lower=0.02)
+        invv_wb = (1.0 / vol_wb).div((1.0 / vol_wb).sum(axis=1), axis=0)
+        sig_wb = (
+            0.5 * np.sign(wbp.where(wbp > 0).pct_change(12).shift(1)).fillna(0.0)
+            + 0.5 * np.sign(wbp.where(wbp > 0).pct_change(3).shift(1)).fillna(0.0)
+        )
+        tsmom_wb = (sig_wb * invv_wb * mret_wb).sum(axis=1, min_count=1)
 
         comm_tsmom_nom = tsmom_fut.combine_first(tsmom_wb)
         comm_ew_nom = mret_fut.mean(axis=1).combine_first(mret_wb.mean(axis=1))
+
+        # Exact IRS Section 1256 (60% LTCG @ 15% + 40% STCG @ 32% = 21.8% annual mark-to-market with loss carryforward)
+        sec1256_rate = 0.60 * 0.15 + 0.40 * 0.32
+        comm_at_nom = comm_tsmom_nom.copy()
+        loss_cf = 0.0
+        for _yr, grp in comm_tsmom_nom.dropna().groupby(lambda p: p.year):
+            yr_ret = float(np.prod(1.0 + grp.to_numpy(dtype=float)) - 1.0)
+            net_taxable = yr_ret - loss_cf
+            if net_taxable > 0.0:
+                tax_drag = net_taxable * sec1256_rate
+                loss_cf = 0.0
+                last_m = grp.index[-1]
+                comm_at_nom.loc[last_m] = (1.0 + float(comm_at_nom.loc[last_m])) * (1.0 - tax_drag / max(1.0 + yr_ret, 0.2)) - 1.0
+            else:
+                loss_cf = max(0.0, -net_taxable)
+
         comm_ew_real = (1.0 + comm_ew_nom) / (1.0 + cpi_m) - 1.0
         comm_tsmom_real = (1.0 + comm_tsmom_nom) / (1.0 + cpi_m) - 1.0
+        comm_sec1256_real = (1.0 + comm_at_nom) / (1.0 + cpi_m) - 1.0
 
         panel = ret_eq.join(
-            pd.DataFrame({"cpi_yoy": cpi_yoy.shift(1), "comm_ew_real": comm_ew_real, "comm_tsmom_real": comm_tsmom_real}),
+            pd.DataFrame(
+                {
+                    "cpi_yoy": cpi_yoy.shift(1),
+                    "comm_ew_real": comm_ew_real,
+                    "comm_tsmom_real": comm_tsmom_real,
+                    "comm_sec1256_real": comm_sec1256_real,
+                }
+            ),
             how="inner",
-        ).dropna(subset=["voo_real", "avgv_real", "comm_tsmom_real", "cpi_yoy"])
+        ).dropna(subset=["voo_real", "avgv_real", "comm_sec1256_real", "cpi_yoy"])
 
         if len(panel) < 60:
             return {"ok": False, "reason": "Insufficient aligned monthly observations"}
 
-        # Unified Cross-Project Portfolios:
-        # 1) 100% VOO (Real After-Tax)
-        # 2) 100% AVGV (Global Factor Value)
-        # 3) 80% AVGV + 20% Physical Commodity TSMOM (Static Multi-Asset)
-        # 4) Regime-Gated: 65% AVGV + 35% Commodity TSMOM when lagged CPI >= 3.5%, else 85% AVGV + 15% Commodity
-        panel["blend_80_20"] = 0.80 * panel["avgv_real"] + 0.20 * panel["comm_tsmom_real"]
+        # Unified Apples-to-Apples After-Tax Real Cross-Project Portfolios (IRS HIFO Equity + Sec 1256 60/40 Futures):
+        panel["blend_80_20"] = 0.80 * panel["avgv_real"] + 0.20 * panel["comm_sec1256_real"]
         hi = panel["cpi_yoy"] >= 3.5
         panel["regime_gated"] = np.where(
             hi,
-            0.65 * panel["avgv_real"] + 0.35 * panel["comm_tsmom_real"],
-            0.85 * panel["avgv_real"] + 0.15 * panel["comm_tsmom_real"],
+            0.65 * panel["avgv_real"] + 0.35 * panel["comm_sec1256_real"],
+            0.85 * panel["avgv_real"] + 0.15 * panel["comm_sec1256_real"],
         )
 
         def _metrics(s: pd.Series) -> dict[str, float]:
@@ -742,19 +945,20 @@ def run_fusion_factor_commodity_macro_regime(
             }
 
         scorecard = {
-            "100pct_VOO_Real": _metrics(panel["voo_real"]),
-            "100pct_AVGV_Factor": _metrics(panel["avgv_real"]),
-            "Commodity_TSMOM_Real": _metrics(panel["comm_tsmom_real"]),
-            "Blend_80AVGV_20CommTSMOM": _metrics(panel["blend_80_20"]),
-            "CPI_Regime_Gated_MultiAsset": _metrics(panel["regime_gated"]),
+            "100pct_VOO_AfterTax": _metrics(panel["voo_real"]),
+            "100pct_AVGV_AfterTax": _metrics(panel["avgv_real"]),
+            "Comm_InvVol_Sec1256_AfterTax": _metrics(panel["comm_sec1256_real"]),
+            "Blend_80AVGV_20Comm_AfterTax": _metrics(panel["blend_80_20"]),
+            "CPI_Gated_MultiAsset_AfterTax": _metrics(panel["regime_gated"]),
         }
         return {
             "ok": True,
             "n_months": int(len(panel)),
             "span": [str(panel.index.min()), str(panel.index.max())],
             "high_inflation_months": int(hi.sum()),
-            "corr_avgv_vs_comm_tsmom_full": round(float(panel["avgv_real"].corr(panel["comm_tsmom_real"])), 3),
-            "corr_avgv_vs_comm_tsmom_high_cpi": round(float(panel.loc[hi, "avgv_real"].corr(panel.loc[hi, "comm_tsmom_real"])), 3) if hi.sum() >= 6 else None,
+            "tax_model": "IRS HIFO+WashSale Equity + Section 1256 (60/40 MTM, 21.8% blended + loss carryforward)",
+            "corr_avgv_vs_comm_sec1256_full": round(float(panel["avgv_real"].corr(panel["comm_sec1256_real"])), 3),
+            "corr_avgv_vs_comm_sec1256_high_cpi": round(float(panel.loc[hi, "avgv_real"].corr(panel.loc[hi, "comm_sec1256_real"])), 3) if hi.sum() >= 6 else None,
             "scorecard": scorecard,
         }
     except Exception as exc:

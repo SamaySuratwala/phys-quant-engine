@@ -1,41 +1,62 @@
 {
   "edition": "Gen 5.2 Final API Squeeze & 4-Repo Cross-Project Fusion",
-  "generated_at_utc": "2026-12-28T21:22:30Z",
+  "generated_at_utc": "2026-12-29T02:45:59Z",
   "phase1_ercot_full_netload": {
     "ok": true,
     "window": [
-      "2026-12-14",
-      "2026-12-27"
+      "2026-12-15",
+      "2026-12-28"
     ],
     "solar_stppf_direct": {
-      "n_hours": 114,
+      "n_hours": 115,
       "peak_solar_gw": 30.45,
-      "mean_solar_gw": 8.11,
-      "rmse_stppf_error_gw": 2.965,
+      "mean_solar_gw": 8.56,
+      "rmse_stppf_error_gw": 2.884,
       "geo_solar_records": 3000
     },
     "load_8zone_forecast_direct": {
       "n_hours": 96,
-      "mean_sys_load_fcst_gw": 53.52,
-      "peak_sys_load_fcst_gw": 63.54,
-      "peak_coast_houston_gw": 15.9,
-      "peak_far_west_permian_gw": 8.55
+      "mean_sys_load_fcst_gw": 54.12,
+      "peak_sys_load_fcst_gw": 62.92,
+      "peak_coast_houston_gw": 15.01,
+      "peak_far_west_permian_gw": 8.61
     },
     "full_netload_merit_order_hac": {
-      "n_hours": 79,
-      "r2": 0.9511,
-      "beta_load_gw": 0.548,
-      "t_load_gw": 8.6,
-      "beta_wind_gw": -0.935,
-      "t_wind_gw": -14.07,
-      "beta_solar_gw": -0.896,
-      "t_solar_gw": -19.93
+      "n_hours": 75,
+      "r2": 0.9365,
+      "beta_load_gw": 0.56,
+      "t_load_gw": 9.39,
+      "beta_wind_gw": -0.963,
+      "t_wind_gw": -15.43,
+      "beta_solar_gw": -0.879,
+      "t_solar_gw": -15.17
     },
     "attribution": "ERCOT Direct Public API (np4-737-cd, np4-745-cd, np3-565-cd, np4-732-cd, np4-190-cd)"
   },
   "phase1_rte_expansion_and_pjm_load": {
     "rte_france_15ep_expansion": {
       "ok": true,
+      "ecowatt_v5": {
+        "days_covered": 4,
+        "today_level": 1,
+        "today_message": "Pas d\u2019alerte.",
+        "cached": false
+      },
+      "tempo_calendar_v1": {
+        "n_days": 1,
+        "latest_color": "BLUE"
+      },
+      "generation_forecast_v3": {
+        "n_series": 19,
+        "production_types": [
+          "AGGREGATED_CPC",
+          "MDSESTS",
+          "MDSETRF",
+          "SOLAR",
+          "WIND_OFFSHORE",
+          "WIND_ONSHORE"
+        ]
+      },
       "consolidated_consumption_v1": {
         "n_obs": 1488,
         "mean_mw": 45996.6,
@@ -81,78 +102,78 @@
           "n_hours": 168,
           "mean_gw": 1.09,
           "peak_gw": 1.35,
-          "trough_gw": 0.81
+          "trough_gw": 0.8
         },
         "AEP": {
           "n_hours": 168,
-          "mean_gw": 18.79,
-          "peak_gw": 21.85,
+          "mean_gw": 18.84,
+          "peak_gw": 21.98,
           "trough_gw": 16.86
         },
         "AP": {
           "n_hours": 168,
-          "mean_gw": 6.41,
-          "peak_gw": 7.53,
+          "mean_gw": 6.42,
+          "peak_gw": 7.58,
           "trough_gw": 5.75
         },
         "ATSI": {
           "n_hours": 168,
-          "mean_gw": 7.83,
-          "peak_gw": 8.85,
+          "mean_gw": 7.85,
+          "peak_gw": 8.88,
           "trough_gw": 6.68
         },
         "BG&E/MIDATL": {
           "n_hours": 168,
           "mean_gw": 3.68,
           "peak_gw": 4.85,
-          "trough_gw": 3.06
+          "trough_gw": 3.02
         },
         "COMED": {
           "n_hours": 168,
-          "mean_gw": 10.57,
+          "mean_gw": 10.56,
           "peak_gw": 12.27,
-          "trough_gw": 9.08
+          "trough_gw": 9.12
         },
         "DAYTON": {
           "n_hours": 168,
-          "mean_gw": 2.02,
-          "peak_gw": 2.46,
+          "mean_gw": 2.03,
+          "peak_gw": 2.5,
           "trough_gw": 1.64
         },
         "DEOK": {
           "n_hours": 168,
           "mean_gw": 2.95,
-          "peak_gw": 3.57,
+          "peak_gw": 3.6,
           "trough_gw": 2.45
         },
         "DOMINION": {
           "n_hours": 168,
-          "mean_gw": 17.86,
-          "peak_gw": 21.33,
+          "mean_gw": 17.92,
+          "peak_gw": 21.46,
           "trough_gw": 16.02
         },
         "DP&L/MIDATL": {
           "n_hours": 168,
-          "mean_gw": 2.18,
+          "mean_gw": 2.19,
           "peak_gw": 2.73,
           "trough_gw": 1.75
         },
         "DUQUESNE": {
           "n_hours": 168,
-          "mean_gw": 1.39,
-          "peak_gw": 1.53,
+          "mean_gw": 1.38,
+          "peak_gw": 1.54,
           "trough_gw": 1.14
         },
         "EKPC": {
           "n_hours": 168,
-          "mean_gw": 1.91,
-          "peak_gw": 2.6,
+          "mean_gw": 1.92,
+          "peak_gw": 2.67,
           "trough_gw": 1.6
         },
         "JCP&L/MIDATL": {
           "n_hours": 168,
           "mean_gw": 2.48,
-          "peak_gw": 3.07,
+          "peak_gw": 3.08,
           "trough_gw": 1.96
         },
         "METED/MIDATL": {
@@ -163,27 +184,27 @@
         },
         "MID_ATLANTIC_REGION": {
           "n_hours": 168,
-          "mean_gw": 31.0,
-          "peak_gw": 36.26,
+          "mean_gw": 31.11,
+          "peak_gw": 36.45,
           "trough_gw": 25.56
         },
         "PECO/MIDATL": {
           "n_hours": 168,
-          "mean_gw": 4.49,
-          "peak_gw": 5.17,
+          "mean_gw": 4.51,
+          "peak_gw": 5.18,
           "trough_gw": 3.64
         },
         "PENELEC/MIDATL": {
           "n_hours": 168,
           "mean_gw": 2.01,
-          "peak_gw": 2.33,
+          "peak_gw": 2.34,
           "trough_gw": 1.63
         },
         "PEPCO/MIDATL": {
           "n_hours": 168,
-          "mean_gw": 3.41,
-          "peak_gw": 4.15,
-          "trough_gw": 2.91
+          "mean_gw": 3.42,
+          "peak_gw": 4.19,
+          "trough_gw": 2.89
         },
         "PPL/MIDATL": {
           "n_hours": 168,
@@ -194,25 +215,25 @@
         "PSE&G/MIDATL": {
           "n_hours": 168,
           "mean_gw": 4.71,
-          "peak_gw": 5.59,
+          "peak_gw": 5.6,
           "trough_gw": 3.92
         },
         "RECO/MIDATL": {
           "n_hours": 168,
           "mean_gw": 0.16,
           "peak_gw": 0.19,
-          "trough_gw": 0.14
+          "trough_gw": 0.13
         },
         "RTO_COMBINED": {
           "n_hours": 168,
-          "mean_gw": 100.74,
-          "peak_gw": 117.36,
+          "mean_gw": 100.98,
+          "peak_gw": 118.08,
           "trough_gw": 87.5
         },
         "SOUTHERN_REGION": {
           "n_hours": 168,
-          "mean_gw": 17.86,
-          "peak_gw": 21.33,
+          "mean_gw": 17.92,
+          "peak_gw": 21.46,
           "trough_gw": 16.02
         },
         "UGI/MIDATL": {
@@ -223,8 +244,8 @@
         },
         "WESTERN_REGION": {
           "n_hours": 168,
-          "mean_gw": 51.87,
-          "peak_gw": 59.97,
+          "mean_gw": 51.95,
+          "peak_gw": 60.3,
           "trough_gw": 45.9
         }
       },
@@ -264,11 +285,11 @@
         "attribution": "Copernicus Climate Change Service (C3S) / ECMWF ERA5"
       },
       "ercot_west_cds_validation": {
-        "n_hours": 192,
-        "corr_cds_wind_cf_vs_hou_west_basis": 0.337,
-        "corr_cds_wind_cf_vs_west_lmp": -0.24,
-        "hac_r2": 0.115,
-        "t_cds_wind_cf": 1.92
+        "n_hours": 168,
+        "corr_cds_wind_cf_vs_hou_west_basis": 0.406,
+        "corr_cds_wind_cf_vs_west_lmp": -0.308,
+        "hac_r2": 0.1669,
+        "t_cds_wind_cf": 2.67
       }
     }
   },
@@ -292,116 +313,291 @@
         "WEST INT HUB",
         "WESTERN HUB"
       ],
-      "observed_mean_R": 0.8946,
-      "observed_min_R": 0.1577,
-      "observed_p10_R": 0.6998,
-      "observed_p90_R": 0.997,
-      "offdiag_plv": 0.8087,
-      "fft_null_mean_R": 0.2561,
-      "fft_null_std_R": 0.0154,
-      "z_vs_null": 41.36,
+      "observed_mean_R": 0.8896,
+      "observed_min_R": 0.1174,
+      "observed_p10_R": 0.6829,
+      "observed_p90_R": 0.9972,
+      "offdiag_plv": 0.8006,
+      "fft_null_mean_R": 0.256,
+      "fft_null_std_R": 0.015,
+      "z_vs_null": 42.19,
       "p_value": 0.0244,
       "changepoints_R": {
         "n": 503,
         "n_breaks": 0,
         "changepoints": [],
         "segment_means": [
-          0.895
+          0.89
         ]
       },
       "dominion_congestion_decoupling": {
-        "corr_R_vs_abs_dominion_basis": -0.105,
-        "mean_R_during_congestion_gt_15usd": 0.8059,
-        "mean_R_normal_hours": 0.8987
+        "corr_R_vs_abs_dominion_basis": -0.086,
+        "mean_R_during_congestion_gt_15usd": 0.8061,
+        "mean_R_normal_hours": 0.8934
       },
       "daily_R_curve": [
         {
-          "date": "2026-12-07",
-          "R": 0.9524
-        },
-        {
           "date": "2026-12-08",
-          "R": 0.9445
+          "R": 0.9651
         },
         {
           "date": "2026-12-09",
-          "R": 0.914
+          "R": 0.9119
         },
         {
           "date": "2026-12-10",
-          "R": 0.8817
+          "R": 0.8761
         },
         {
           "date": "2026-12-11",
-          "R": 0.8932
+          "R": 0.8936
         },
         {
           "date": "2026-12-12",
-          "R": 0.8982
+          "R": 0.8981
         },
         {
           "date": "2026-12-13",
-          "R": 0.8574
+          "R": 0.8537
         },
         {
           "date": "2026-12-14",
-          "R": 0.8551
+          "R": 0.8557
         },
         {
           "date": "2026-12-15",
-          "R": 0.9011
+          "R": 0.9028
         },
         {
           "date": "2026-12-16",
-          "R": 0.8631
+          "R": 0.862
         },
         {
           "date": "2026-12-17",
-          "R": 0.8415
+          "R": 0.8408
         },
         {
           "date": "2026-12-18",
-          "R": 0.8715
+          "R": 0.8676
         },
         {
           "date": "2026-12-19",
-          "R": 0.931
+          "R": 0.9302
         },
         {
           "date": "2026-12-20",
-          "R": 0.8315
+          "R": 0.8313
         },
         {
           "date": "2026-12-21",
-          "R": 0.9511
+          "R": 0.9493
         },
         {
           "date": "2026-12-22",
-          "R": 0.8731
+          "R": 0.8681
         },
         {
           "date": "2026-12-23",
-          "R": 0.8875
+          "R": 0.8775
         },
         {
           "date": "2026-12-24",
-          "R": 0.9041
+          "R": 0.8949
         },
         {
           "date": "2026-12-25",
-          "R": 0.9011
+          "R": 0.8959
         },
         {
           "date": "2026-12-26",
-          "R": 0.9009
+          "R": 0.8936
         },
         {
           "date": "2026-12-27",
-          "R": 0.9301
+          "R": 0.9141
         },
         {
           "date": "2026-12-28",
-          "R": 0.9758
+          "R": 0.895
+        },
+        {
+          "date": "2026-12-29",
+          "R": 0.9982
+        }
+      ]
+    },
+    "entsoe_8zone_kuramoto": {
+      "ok": true,
+      "n_nodes": 8,
+      "n_steps": 335,
+      "nodes": [
+        "DE_LU",
+        "FR",
+        "NL",
+        "BE",
+        "ES",
+        "IT_NORTH",
+        "NO2",
+        "FI"
+      ],
+      "observed_mean_R": 0.7361,
+      "observed_min_R": 0.0741,
+      "observed_p10_R": 0.5047,
+      "observed_p90_R": 0.934,
+      "offdiag_plv": 0.5268,
+      "fft_null_mean_R": 0.3233,
+      "fft_null_std_R": 0.0273,
+      "z_vs_null": 15.11,
+      "p_value": 0.0244,
+      "changepoints_R": {
+        "n": 335,
+        "n_breaks": 1,
+        "changepoints": [
+          245
+        ],
+        "segment_means": [
+          0.767,
+          0.651
+        ]
+      },
+      "alpine_congestion_decoupling": {
+        "corr_R_vs_abs_it_fr_spread": -0.227,
+        "mean_R_spread_gt_40eur": 0.7181,
+        "mean_R_normal_hours": 0.7795
+      },
+      "daily_R_curve": [
+        {
+          "date": "2026-12-15",
+          "R": 0.7776
+        },
+        {
+          "date": "2026-12-16",
+          "R": 0.7204
+        },
+        {
+          "date": "2026-12-17",
+          "R": 0.843
+        },
+        {
+          "date": "2026-12-18",
+          "R": 0.8656
+        },
+        {
+          "date": "2026-12-19",
+          "R": 0.6883
+        },
+        {
+          "date": "2026-12-20",
+          "R": 0.6513
+        },
+        {
+          "date": "2026-12-21",
+          "R": 0.7626
+        },
+        {
+          "date": "2026-12-22",
+          "R": 0.8186
+        },
+        {
+          "date": "2026-12-23",
+          "R": 0.7561
+        },
+        {
+          "date": "2026-12-24",
+          "R": 0.7719
+        },
+        {
+          "date": "2026-12-25",
+          "R": 0.6153
+        },
+        {
+          "date": "2026-12-26",
+          "R": 0.7047
+        },
+        {
+          "date": "2026-12-27",
+          "R": 0.5852
+        },
+        {
+          "date": "2026-12-28",
+          "R": 0.7447
+        }
+      ]
+    },
+    "miso_8hub_kuramoto": {
+      "ok": true,
+      "n_nodes": 8,
+      "n_steps": 239,
+      "nodes": [
+        "MINN.HUB",
+        "ILLINOIS.HUB",
+        "MICHIGAN.HUB",
+        "INDIANA.HUB",
+        "ARKANSAS.HUB",
+        "LOUISIANA.HUB",
+        "TEXAS.HUB",
+        "MS.HUB"
+      ],
+      "observed_mean_R": 0.833,
+      "observed_min_R": 0.0353,
+      "observed_p10_R": 0.5855,
+      "observed_p90_R": 0.988,
+      "offdiag_plv": 0.6949,
+      "fft_null_mean_R": 0.3181,
+      "fft_null_std_R": 0.0342,
+      "z_vs_null": 15.04,
+      "p_value": 0.0244,
+      "changepoints_R": {
+        "n": 239,
+        "n_breaks": 0,
+        "changepoints": [],
+        "segment_means": [
+          0.833
+        ]
+      },
+      "north_south_decoupling": {
+        "corr_R_vs_abs_ind_minn_spread": -0.04
+      },
+      "daily_R_curve": [
+        {
+          "date": "2026-12-19",
+          "R": 0.8045
+        },
+        {
+          "date": "2026-12-20",
+          "R": 0.8109
+        },
+        {
+          "date": "2026-12-21",
+          "R": 0.8751
+        },
+        {
+          "date": "2026-12-22",
+          "R": 0.7869
+        },
+        {
+          "date": "2026-12-23",
+          "R": 0.8093
+        },
+        {
+          "date": "2026-12-24",
+          "R": 0.8757
+        },
+        {
+          "date": "2026-12-25",
+          "R": 0.8618
+        },
+        {
+          "date": "2026-12-26",
+          "R": 0.8317
+        },
+        {
+          "date": "2026-12-27",
+          "R": 0.8238
+        },
+        {
+          "date": "2026-12-28",
+          "R": 0.8489
         }
       ]
     }
@@ -412,6 +608,16 @@
       "North_Sea_EU": 44.0,
       "ERCOT_Texas": 47.2,
       "Cold_Snap_20F": 20.0
+    },
+    "live_us_retail_tariffs": {
+      "source": "EIA v2 electricity/retail-sales + FRED GASREGW",
+      "eia_retail_usd_kwh": {
+        "TX": 0.1617,
+        "VA": 0.1789,
+        "CA": 0.3278,
+        "US": 0.1864
+      },
+      "fred_gasregw_usd_gal": 3.324
     },
     "epa_dyno_anchors": {
       "bev_kwh_100mi": 26.64,
@@ -462,11 +668,11 @@
         "hev_wtw_gco2_mi": 209.5,
         "ice_wtw_gco2_mi": 353.1,
         "bev_beats_hev_co2_in_winter": true,
-        "bev_cost_cents_mi_winter": 4.89,
-        "hev_cost_cents_mi": 5.8,
-        "ice_cost_cents_mi": 9.77,
-        "bev_beats_hev_cost_in_winter": true,
-        "source": "ERCOT Direct + EIA-930 + CDS ERA5"
+        "bev_cost_cents_mi_winter": 6.32,
+        "hev_cost_cents_mi": 5.78,
+        "ice_cost_cents_mi": 9.75,
+        "bev_beats_hev_cost_in_winter": false,
+        "source": "ERCOT Direct + EIA TX Retail + FRED GASREGW + CDS ERA5"
       },
       {
         "grid": "US_PJM_Dominion",
@@ -478,11 +684,11 @@
         "hev_wtw_gco2_mi": 209.5,
         "ice_wtw_gco2_mi": 353.1,
         "bev_beats_hev_co2_in_winter": true,
-        "bev_cost_cents_mi_winter": 7.01,
-        "hev_cost_cents_mi": 6.39,
-        "ice_cost_cents_mi": 10.76,
+        "bev_cost_cents_mi_winter": 7.6,
+        "hev_cost_cents_mi": 6.29,
+        "ice_cost_cents_mi": 10.61,
         "bev_beats_hev_cost_in_winter": false,
-        "source": "PJM Direct + EIA-930"
+        "source": "PJM Direct + EIA VA Retail + FRED GASREGW"
       },
       {
         "grid": "Germany_DE_LU_Winter",
@@ -510,11 +716,11 @@
         "hev_wtw_gco2_mi": 209.5,
         "ice_wtw_gco2_mi": 353.1,
         "bev_beats_hev_co2_in_winter": true,
-        "bev_cost_cents_mi_winter": 10.14,
-        "hev_cost_cents_mi": 9.14,
-        "ice_cost_cents_mi": 15.4,
+        "bev_cost_cents_mi_winter": 11.88,
+        "hev_cost_cents_mi": 8.99,
+        "ice_cost_cents_mi": 15.15,
         "bev_beats_hev_cost_in_winter": false,
-        "source": "WattTime CAISO_NORTH MOER (Academic)"
+        "source": "WattTime CAISO MOER + EIA CA Retail + FRED GASREGW"
       },
       {
         "grid": "US_PJM_20F_ColdSnap",
@@ -526,11 +732,11 @@
         "hev_wtw_gco2_mi": 209.5,
         "ice_wtw_gco2_mi": 353.1,
         "bev_beats_hev_co2_in_winter": true,
-        "bev_cost_cents_mi_winter": 8.11,
-        "hev_cost_cents_mi": 6.39,
-        "ice_cost_cents_mi": 10.76,
+        "bev_cost_cents_mi_winter": 8.79,
+        "hev_cost_cents_mi": 6.29,
+        "ice_cost_cents_mi": 10.61,
         "bev_beats_hev_cost_in_winter": false,
-        "source": "EPA 20F Cold Dyno + PJM Winter"
+        "source": "EPA 20F Cold Dyno + EIA VA Retail + PJM Winter"
       }
     ]
   },
@@ -542,10 +748,11 @@
       "2026-10"
     ],
     "high_inflation_months": 69,
-    "corr_avgv_vs_comm_tsmom_full": -0.045,
-    "corr_avgv_vs_comm_tsmom_high_cpi": 0.127,
+    "tax_model": "IRS HIFO+WashSale Equity + Section 1256 (60/40 MTM, 21.8% blended + loss carryforward)",
+    "corr_avgv_vs_comm_sec1256_full": -0.106,
+    "corr_avgv_vs_comm_sec1256_high_cpi": -0.235,
     "scorecard": {
-      "100pct_VOO_Real": {
+      "100pct_VOO_AfterTax": {
         "real_cagr_pct": 6.3,
         "ann_vol_pct": 15.55,
         "real_sharpe": 0.472,
@@ -553,7 +760,7 @@
         "high_cpi_ann_pct": -13.2,
         "anchored_cpi_ann_pct": 12.38
       },
-      "100pct_AVGV_Factor": {
+      "100pct_AVGV_AfterTax": {
         "real_cagr_pct": 8.49,
         "ann_vol_pct": 15.18,
         "real_sharpe": 0.616,
@@ -561,29 +768,29 @@
         "high_cpi_ann_pct": -10.66,
         "anchored_cpi_ann_pct": 14.26
       },
-      "Commodity_TSMOM_Real": {
-        "real_cagr_pct": -2.45,
-        "ann_vol_pct": 15.34,
-        "real_sharpe": -0.084,
-        "max_dd_pct": -71.82,
-        "high_cpi_ann_pct": -6.99,
-        "anchored_cpi_ann_pct": 0.11
+      "Comm_InvVol_Sec1256_AfterTax": {
+        "real_cagr_pct": -0.62,
+        "ann_vol_pct": 10.87,
+        "real_sharpe": -0.003,
+        "max_dd_pct": -48.8,
+        "high_cpi_ann_pct": -3.17,
+        "anchored_cpi_ann_pct": 0.73
       },
-      "Blend_80AVGV_20CommTSMOM": {
-        "real_cagr_pct": 6.63,
-        "ann_vol_pct": 12.39,
-        "real_sharpe": 0.583,
-        "max_dd_pct": -42.95,
-        "high_cpi_ann_pct": -9.92,
-        "anchored_cpi_ann_pct": 11.43
+      "Blend_80AVGV_20Comm_AfterTax": {
+        "real_cagr_pct": 6.94,
+        "ann_vol_pct": 12.1,
+        "real_sharpe": 0.617,
+        "max_dd_pct": -41.78,
+        "high_cpi_ann_pct": -9.16,
+        "anchored_cpi_ann_pct": 11.55
       },
-      "CPI_Regime_Gated_MultiAsset": {
-        "real_cagr_pct": 7.31,
-        "ann_vol_pct": 12.73,
-        "real_sharpe": 0.62,
-        "max_dd_pct": -41.0,
-        "high_cpi_ann_pct": -9.37,
-        "anchored_cpi_ann_pct": 12.13
+      "CPI_Gated_MultiAsset_AfterTax": {
+        "real_cagr_pct": 7.75,
+        "ann_vol_pct": 12.21,
+        "real_sharpe": 0.674,
+        "max_dd_pct": -36.3,
+        "high_cpi_ann_pct": -8.03,
+        "anchored_cpi_ann_pct": 12.23
       }
     }
   },
