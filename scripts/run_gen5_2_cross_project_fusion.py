@@ -22,9 +22,14 @@ from dotenv import load_dotenv
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
-load_dotenv(REPO_ROOT / ".env", override=False)
-if (REPO_ROOT.parent / ".env.local").exists():
-    load_dotenv(REPO_ROOT.parent / ".env.local", override=False)
+for _env_p in (
+    REPO_ROOT / ".env",
+    REPO_ROOT.parent / ".env.local",
+    Path.home() / ".motomachi-runtime" / "secrets" / "phys_quant_engine.env",
+    Path.home() / ".motomachi-runtime" / "secrets" / ".env.local",
+):
+    if _env_p.exists():
+        load_dotenv(_env_p, override=False)
 
 from physquant.data.gen5_2_cross_project_fusion import (  # noqa: E402
     fetch_cross_sector_edgar_moat_vs_energy,

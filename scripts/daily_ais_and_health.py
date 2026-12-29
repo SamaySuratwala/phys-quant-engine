@@ -4,13 +4,15 @@ Designed for Windows Task Scheduler (`PhysQuant_Daily_AIS_And_Health`, daily 08:
   1. Appends today's live Open Waters 6-chokepoint AIS snapshot into gitignored
      `data/ais/openwaters_chokepoint_history.parquet` so maritime congestion time-series
      compounds automatically every single day.
-  2. Executes `C:\\quant\\run_bubble_health.py --telegram-on-fail` to alert Telegram strictly
+  2. Executes `run_bubble_health.py --telegram-on-fail` (resolved via `BUBBLE_HEALTH_SCRIPT`
+     or `00_Command_Center\run_bubble_health.py`) to alert Telegram strictly
      if any repository isolation rule, dirty tree, or scheduled task breaks.
   3. Writes append-only run log inside gitignored `data/ais/daily_ais_health.log`.
 """
 
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 from datetime import UTC, datetime
@@ -21,9 +23,14 @@ from dotenv import load_dotenv
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
-load_dotenv(REPO_ROOT / ".env", override=False)
-if (REPO_ROOT.parent / ".env.local").exists():
-    load_dotenv(REPO_ROOT.parent / ".env.local", override=False)
+for _env_p in (
+    REPO_ROOT / ".env",
+    REPO_ROOT.parent / ".env.local",
+    Path.home() / ".motomachi-runtime" / "secrets" / "phys_quant_engine.env",
+    Path.home() / ".motomachi-runtime" / "secrets" / ".env.local",
+):
+    if _env_p.exists():
+        load_dotenv(_env_p, override=False)
 
 from physquant.data.gen5_1_deep_squeeze import persist_openwaters_global_ais_history  # noqa: E402
 
@@ -34,10 +41,15 @@ def main() -> int:
     log_path = REPO_ROOT / "data" / "ais" / "daily_ais_health.log"
     ais_res = persist_openwaters_global_ais_history(ais_path)
 
-    health_script = REPO_ROOT.parent / "run_bubble_health.py"
+    health_candidates = [
+        Path(os.environ["BUBBLE_HEALTH_SCRIPT"]) if os.environ.get("BUBBLE_HEALTH_SCRIPT") else Path(),
+        REPO_ROOT.parents[2] / "00_Command_Center" / "run_bubble_health.py",
+        REPO_ROOT.parent / "run_bubble_health.py",
+    ]
+    health_script = next((p for p in health_candidates if str(p) and p.is_file()), None)
     hc_rc = 0
-    if health_script.exists():
-        proc = subprocess.run([sys.executable, str(health_script), "--telegram-on-fail"], capture_output=True, text=True, timeout=60)
+    if health_script is not None:
+        proc = subprocess.run([sys.executable, str(health_script), "--telegram-on-fail"], capture_output=True, text=True, timeout=180)
         hc_rc = int(proc.returncode)
 
     line = (

@@ -83,8 +83,8 @@ Then run:
 Once Longleaf access is active (`ssh <onyen>@longleaf.unc.edu`):
 
 ```bash
-# 1. From your Windows laptop, sync the repo (and optionally your private data/raw/institutional/lseg/ curves) to /work:
-scp -r C:\quant\phys-quant-engine <onyen>@longleaf.unc.edu:/work/users/<o>/<n>/<onyen>/phys-quant-engine
+# 1. From your local workstation, sync the repo (and optionally your private data/raw/institutional/lseg/ curves) to /work:
+scp -r ./phys-quant-engine <onyen>@longleaf.unc.edu:/work/users/<o>/<n>/<onyen>/phys-quant-engine
 
 # 2. SSH into Longleaf and submit the turnkey 16-CPU / 128 GB Slurm job:
 ssh <onyen>@longleaf.unc.edu

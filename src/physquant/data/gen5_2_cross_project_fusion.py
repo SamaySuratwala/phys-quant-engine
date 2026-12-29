@@ -46,6 +46,20 @@ from physquant.data.europe_energy import fetch_entsoe_day_ahead_prices
 from physquant.data.gen5_1_deep_squeeze import MISO_8_HUBS, _pjm_get
 from physquant.data.gen5_global_apis import ENTSOE_EXTENDED_ZONES, _ols_hac
 
+_REPO_ROOT = Path(__file__).resolve().parents[3]
+
+
+def _find_sibling_file(slug: str, group_dir: str, rel_path: str) -> Path:
+    """Resolve a sibling portfolio artifact across both flat and grouped workspace layouts."""
+    for base in (
+        _REPO_ROOT.parent / slug,
+        _REPO_ROOT.parent.parent / group_dir / slug,
+    ):
+        cand = base / rel_path
+        if cand.exists():
+            return cand
+    return _REPO_ROOT.parent / slug / rel_path
+
 
 # ---------------------------------------------------------------------------
 # Exact Penalized L2 Structural Changepoint Detector (from kuramoto-v2)
@@ -334,7 +348,7 @@ def fetch_rte_expansion_and_pjm_7d_load(*, timeout: int = 16) -> dict[str, Any]:
             if tr.status_code == 200:
                 rh = {"Authorization": f"Bearer {tr.json()['access_token']}", "Accept": "application/json"}
                 # 1. EcoWatt v5 (15-min upstream RTE rate limit -> 20-min disk cache so 429 never drops signal)
-                cache_ec = Path(r"C:\quant\phys-quant-engine\data\raw\public\live_feeds\rte_ecowatt_cache.json")
+                cache_ec = _REPO_ROOT / "data" / "raw" / "public" / "live_feeds" / "rte_ecowatt_cache.json"
                 re_ec = requests.get("https://digital.iservices.rte-france.com/open_api/ecowatt/v5/signals", headers=rh, timeout=timeout)
                 if re_ec.status_code == 200:
                     sigs = re_ec.json().get("signals") or []
@@ -661,11 +675,14 @@ def run_fusion_kuramoto_global_power(*, days_pjm: int = 21, days_eu: int = 14, d
 def run_fusion_epa_ev_era5_grid_matrix(
     *,
     era5_dir: Path,
-    epa_summary_path: Path = Path(r"C:\quant\epa-fuel-v2\output\results_summary_v3.json"),
-    gen5_0_path: Path = Path(r"C:\quant\phys-quant-engine\outputs\reports\gen5_0_full_api_squeeze.json"),
-    gen5_1_path: Path = Path(r"C:\quant\phys-quant-engine\outputs\reports\gen5_1_deep_squeeze.json"),
+    epa_summary_path: Path | None = None,
+    gen5_0_path: Path | None = None,
+    gen5_1_path: Path | None = None,
 ) -> dict[str, Any]:
     """Fuse epa-fuel-v2 MY20-27 dyno physics + 20F cold penalty with live CDS ERA5 temps & live global grids."""
+    epa_summary_path = epa_summary_path or _find_sibling_file("epa-fuel-v2", "EPA_Fuel_Economy", "output/results_summary_v3.json")
+    gen5_0_path = gen5_0_path or (_REPO_ROOT / "outputs" / "reports" / "gen5_0_full_api_squeeze.json")
+    gen5_1_path = gen5_1_path or (_REPO_ROOT / "outputs" / "reports" / "gen5_1_deep_squeeze.json")
     # Exact verified constants from epa-fuel-v2/output/results_summary_v3.json
     bev_kwh_100mi = 26.64
     ice_mpg = 30.2
@@ -809,10 +826,12 @@ def run_fusion_epa_ev_era5_grid_matrix(
 # ---------------------------------------------------------------------------
 def run_fusion_factor_commodity_macro_regime(
     *,
-    factor_csv: Path = Path(r"C:\quant\factor-lifecycle-lab\output\oos_real_equity_curves.csv"),
-    duckdb_path: Path = Path(r"C:\quant\phys-quant-engine\data\lake\physquant.duckdb"),
+    factor_csv: Path | None = None,
+    duckdb_path: Path | None = None,
 ) -> dict[str, Any]:
     """Fuse factor-lifecycle-lab after-tax real factor equity curves with phys-quant-engine CPI & commodities."""
+    factor_csv = factor_csv or _find_sibling_file("factor-lifecycle-lab", "Factor_Lifecycle_Lab", "output/oos_real_equity_curves.csv")
+    duckdb_path = duckdb_path or (_REPO_ROOT / "data" / "lake" / "physquant.duckdb")
     if not factor_csv.exists() or not duckdb_path.exists():
         return {"ok": False, "reason": "Sibling factor-lifecycle-lab CSV or physquant DuckDB missing"}
     try:
