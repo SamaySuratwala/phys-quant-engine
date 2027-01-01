@@ -452,13 +452,18 @@ def fetch_sec_edgar_energy_fundamentals(
             usgaap = (r.json().get("facts") or {}).get("us-gaap") or {}
 
             def _latest_fy(keys: tuple[str, ...], facts: dict[str, Any] = usgaap) -> dict[str, Any] | None:
+                # Scan ALL candidate XBRL tags so post-2018 ASC 606 tag migrations never return stale years.
+                best: dict[str, Any] | None = None
+                best_key: tuple[str, str] = ("", "")
                 for k in keys:
                     units = ((facts.get(k) or {}).get("units") or {}).get("USD") or []
-                    fy = [x for x in units if x.get("form") == "10-K" and x.get("val") is not None and str(x.get("fp")) == "FY"]
-                    if fy:
-                        fy.sort(key=lambda x: str(x.get("end") or ""))
-                        return fy[-1]
-                return None
+                    for x in units:
+                        if x.get("form") in ("10-K", "10-K/A") and x.get("val") is not None and str(x.get("fp")) == "FY":
+                            cand_key = (str(x.get("end") or ""), str(x.get("filed") or ""))
+                            if best is None or cand_key > best_key:
+                                best = x
+                                best_key = cand_key
+                return best
 
             capex = _latest_fy(("PaymentsToAcquirePropertyPlantAndEquipment", "PaymentsToAcquireProductiveAssets"))
             ocf = _latest_fy(("NetCashProvidedByUsedInOperatingActivities",))

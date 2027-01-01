@@ -31,6 +31,7 @@ def _add_cover_and_summary(
     g43: dict | None = None,
     g50: dict | None = None,
     g51: dict | None = None,
+    g52: dict | None = None,
 ) -> None:
     fig = plt.figure(figsize=(8.5, 11.0))
     fig.patch.set_facecolor("white")
@@ -56,10 +57,11 @@ def _add_cover_and_summary(
         style="italic",
         color="#334155",
     )
+    rep_date = (g52 or {}).get("generated_at_utc", "2026-12-29")[:10]
     ax.text(
         0.0,
         0.858,
-        "Samay Suratwala  |  UNC Chapel Hill (B.S. Statistics & Analytics, B.S. Applied Math)  |  December 28, 2026",
+        f"Samay Suratwala  |  UNC Chapel Hill (B.S. Statistics & Analytics, B.S. Applied Math)  |  Report Sync: {rep_date}",
         fontsize=8.4,
         color="#5C6B7A",
     )
@@ -199,6 +201,29 @@ def _add_cover_and_summary(
             ),
         ]
 
+    if g52:
+        kp52 = (g52.get("fusion_a_kuramoto_power") or {}).get("pjm_12hub_kuramoto") or {}
+        ke52 = (g52.get("fusion_a_kuramoto_power") or {}).get("entsoe_8zone_kuramoto") or {}
+        km52 = (g52.get("fusion_a_kuramoto_power") or {}).get("miso_8hub_kuramoto") or {}
+        erc52 = (g52.get("phase1_ercot_full_netload") or {}).get("full_netload_merit_order_hac") or {}
+        sc52 = (g52.get("fusion_c_factor_commodity_macro") or {}).get("scorecard") or {}
+        sg52 = sc52.get("CPI_Gated_MultiAsset_AfterTax") or {}
+        sa52 = sc52.get("100pct_AVGV_AfterTax") or {}
+        lines += [
+            (
+                f"- Gen 5.2 Fusion: ERCOT HAC R2={erc52.get('r2', 0):.4f} (n={erc52.get('n_hours', 0)}h); 3-Grid Kuramoto PJM R={kp52.get('observed_mean_R', 0):.3f} / EU {ke52.get('observed_mean_R', 0):.3f} / MISO {km52.get('observed_mean_R', 0):.3f};",
+                False,
+                "#1E293B",
+                7.6,
+            ),
+            (
+                f"  IRS Sec 1256 CPI-Gated Multi-Asset Real Sharpe {sg52.get('real_sharpe', 0):.3f}, Max DD {sg52.get('max_dd_pct', 0):.1f}% (vs 100% AVGV {sa52.get('real_sharpe', 0):.3f}, {sa52.get('max_dd_pct', 0):.1f}%).",
+                False,
+                "#0E7C7B",
+                7.6,
+            ),
+        ]
+
     if g2:
         kr = g2["kuramoto_cross_commodity"]
         pf = g2["portfolio_frontier_and_basis"]["scorecard"]
@@ -215,7 +240,7 @@ def _add_cover_and_summary(
     for text, bold, color, size in lines:
         if text:
             ax.text(0.0, y, text, fontsize=size, fontweight="bold" if bold else "normal", color=color, va="top")
-        y -= 0.0205 if text else 0.008
+        y -= 0.0192 if text else 0.007
 
     ax.text(
         0.0,
@@ -267,7 +292,7 @@ def main() -> None:
     out_pdf = p.reports / "PhysQuant_Executive_Whitepaper.pdf"
 
     with PdfPages(out_pdf) as pdf:
-        _add_cover_and_summary(pdf, s12, s34, g2, g3, g4, g42, g43, g50, g51)
+        _add_cover_and_summary(pdf, s12, s34, g2, g3, g4, g42, g43, g50, g51, g52)
         _add_figure_pair_page(
             pdf,
             "Stage 1B & 2: Physical Fundamentals and Mondrian Conformal Nowcasting",
@@ -378,12 +403,28 @@ def main() -> None:
             sc_g = sc_map.get("CPI_Gated_MultiAsset_AfterTax") or sc_map.get("CPI_Regime_Gated_MultiAsset") or {}
             sc_a = sc_map.get("100pct_AVGV_AfterTax") or sc_map.get("100pct_AVGV_Factor") or {}
             rte_n = ((g52.get("phase1_rte_expansion_and_pjm_load") or {}).get("rte_france_15ep_expansion") or {}).get("nuclear_unit_registry") or {}
+            ev_mat = (g52.get("fusion_b_epa_ev_era5_grids") or {}).get("grid_breakeven_matrix") or []
+            ev_map = {m["grid"]: m for m in ev_mat}
+            ev_co2_wins = sum(1 for m in ev_mat if m.get("bev_beats_hev_co2_in_winter"))
+            ev_cost_wins = sum(1 for m in ev_mat if m.get("bev_beats_hev_cost_in_winter"))
+            hev_ref = float(ev_mat[0]["hev_wtw_gco2_mi"]) if ev_mat else 209.5
+            fr_g = ev_map.get("France_RTE_Nuclear", {}).get("bev_wtw_gco2_mi_winter", 0)
+            uk_g = ev_map.get("UK_NESO_Live", {}).get("bev_wtw_gco2_mi_winter", 0)
+            er_g = ev_map.get("US_ERCOT_West", {}).get("bev_wtw_gco2_mi_winter", 0)
+            pj_g = ev_map.get("US_PJM_20F_ColdSnap", {}).get("bev_wtw_gco2_mi_winter", 0)
+            ed_peers = (g52.get("fusion_d_edgar_moat_vs_energy") or {}).get("peers") or {}
+            ed_txt = " | ".join(
+                f"{tk} {float(ed_peers[tk].get('ocf_to_assets_pct', 0)):.1f}%"
+                + (f" (Capex {float(ed_peers[tk]['capex_to_ocf_pct']):.1f}%)" if tk == "MSFT" and ed_peers[tk].get("capex_to_ocf_pct") is not None else "")
+                for tk in ("NVDA", "AAPL", "MSFT", "COP", "EQT", "XOM", "CVX", "VLO")
+                if tk in ed_peers
+            )
             bullets = [
                 f"1. ERCOT Direct Full Net-Load HAC (n={erc_h.get('n_hours',0)}h): R2={erc_h.get('r2',0):.4f} (Load t={erc_h.get('t_load_gw',0):+.1f}, Wind t={erc_h.get('t_wind_gw',0):+.1f}, Solar t={erc_h.get('t_solar_gw',0):+.1f}); RTE 57 nuclear reactors ({rte_n.get('total_nuclear_installed_mw',0):,.0f} MW).",
                 f"2. kuramoto-v2 x 3 Global Power Grids: PJM 12-Hub R={kp.get('observed_mean_R',0):.3f} (z={kp.get('z_vs_null',0):+.1f}, Dom>$15 R={(kp.get('dominion_congestion_decoupling') or {}).get('mean_R_during_congestion_gt_15usd',0):.3f}), ENTSO-E 8-Zone EU R={ke.get('observed_mean_R',0):.3f} (z={ke.get('z_vs_null',0):+.1f}), MISO 8-Hub R={km.get('observed_mean_R',0):.3f}.",
-                "3. epa-fuel-v2 x Live CDS ERA5 & EIA Retail Tariffs: Winter BEV beats 50.9 MPG HEV CO2 across all 7 grids (France 14.1, UK 25.4, ERCOT 91.0, PJM 20F 157.2 vs 209.5 g/mi) benchmarked on live EIA TX/VA/CA retail rates + FRED GASREGW.",
+                f"3. epa-fuel-v2 x Live CDS ERA5 & EIA Retail Tariffs: Winter BEV beats 50.9 MPG HEV CO2 in {ev_co2_wins}/{len(ev_mat)} grids (FR {fr_g:.1f}, UK {uk_g:.1f}, ERCOT {er_g:.1f}, PJM 20F {pj_g:.1f} vs {hev_ref:.1f} g/mi), yet beats HEV winter cost in {ev_cost_wins}/{len(ev_mat)}.",
                 f"4. factor-lifecycle-lab x Stage-4 InvVol Commodities ({fc.get('n_months',0)} mos, IRS HIFO + Section 1256 60/40 after-tax): CPI-Gated Multi-Asset achieves Real Sharpe {sc_g.get('real_sharpe',0):.3f} and slashes Max DD from {sc_a.get('max_dd_pct',0):.1f}% to {sc_g.get('max_dd_pct',0):.1f}%.",
-                "5. cqp-moat x Energy Majors Live SEC EDGAR XBRL: NVDA 49.7% / AAPL 35.9% / MSFT 24.1% (Capex 63.4% AI surge) vs COP 16.2% / EQT 12.3% / XOM 11.6% / CVX 10.5% / VLO 10.1% OCF/Assets.",
+                f"5. cqp-moat x Energy Majors Live SEC EDGAR XBRL OCF/Assets: {ed_txt}.",
             ]
             y_b = 0.96
             for b in bullets:

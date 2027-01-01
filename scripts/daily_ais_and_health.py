@@ -49,7 +49,7 @@ def main() -> int:
     health_script = next((p for p in health_candidates if str(p) and p.is_file()), None)
     hc_rc = 0
     if health_script is not None:
-        proc = subprocess.run([sys.executable, str(health_script), "--telegram-on-fail"], capture_output=True, text=True, timeout=180)
+        proc = subprocess.run([sys.executable, "-B", str(health_script), "--telegram-on-fail"], capture_output=True, text=True, timeout=180)
         hc_rc = int(proc.returncode)
 
     line = (
@@ -61,7 +61,7 @@ def main() -> int:
     with log_path.open("a", encoding="utf-8") as fh:
         fh.write(line)
     print(line.strip())
-    return 0
+    return 0 if ais_res.get("ok") else 1
 
 
 if __name__ == "__main__":

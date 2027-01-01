@@ -9,22 +9,13 @@ This playbook documents the exact single-command execution workflow once UNC Cha
 
 ---
 
-## 1. Free Public European Energy & US EIA API Keys (Optional 3-Minute Setup)
+## 1. API Key Placement & Strict Commercial vs. Academic Firewall
 
-Add these keys to local `.env` (never committed):
+Place optional API keys in a local gitignored `.env` (or an out-of-tree secrets file loaded via environment variables — never commit keys!). See `.env.example` for all 35 source slots split cleanly into:
+- **Zone A (Commercial-Safe / Attribution):** `EIA_API_KEY`, `FRED_API_KEY`, `GIE_API_KEY`, `ENTSOE_API_KEY`, `RTE_CLIENT_ID_ALL`/`SECRET_ALL`, `FINGRID_API_KEY`, `ESIOS_API_TOKEN`, `ERCOT_*`, `MISO_*`, `ISONE_*`, `GRIDSTATUS_API_KEY`, `NOAA_CDO_TOKEN`, `USDA_NASS_API_KEY`, `API_DATA_GOV_KEY`, `NASA_FIRMS_MAP_KEY`, `COMTRADE_API_KEY`, `BARENTSWATCH_*`, `ALPHA_VANTAGE_API_KEY`, `TERNA_*` (hold), `TELEGRAM_*`, `RESEND_API_KEY`.
+- **Zone B (Strictly Academic / Internal-Use ONLY inside `phys-quant-engine`):** `PJM_SUBSCRIPTION_KEY`, `CDS_API_KEY` (`~/.cdsapirc` / `~/.ecmwfdatastoresrc`), `OPENELECTRICITY_API_KEY`, `WATTTIME_*`, `ELECTRICITY_MAPS_API_KEY`, `OPENWATERS_API_KEY`.
 
-```env
-# US EIA Open Data API v2 (free, instant email key): https://www.eia.gov/opendata/register.php
-EIA_API_KEY=...
-
-# GIE AGSI+ European Gas Storage API (free account): https://agsi.gie.eu/account
-GIE_API_KEY=...
-
-# ENTSO-E European Power Transparency API (free account): https://transparency.entsoe.eu/
-ENTSOE_API_KEY=...
-```
-
-Test live European connectors immediately once keys are set:
+Test live European connectors immediately once keys are configured:
 
 ```python
 from physquant.data.europe_energy import fetch_gie_agsi_storage, fetch_entsoe_day_ahead_prices
@@ -37,31 +28,31 @@ de_power = fetch_entsoe_day_ahead_prices(zone="DE_LU", start_yyyymmdd="20260101"
 
 ## 2. UNC LSEG Workspace: Pull Full `M1-M36` Futures Curves (`CL, BZ, RB, HO, NG, TTF, JKM, HG, GC, ZC, ZS, ZW`)
 
-Once UNC grants your LSEG Workspace desktop or API session:
+Once UNC grants your LSEG Workspace desktop or API session (replace `$PY` with your virtualenv `python.exe`, e.g. `$env:USERPROFILE\.motomachi-runtime\venvs\phys-quant-engine\Scripts\python.exe`):
 
 ```powershell
-# 1. Install official LSEG Data Library inside the repo venv
-.\.venv\Scripts\pip.exe install lseg-data
+# 1. Install official LSEG Data Library inside the active virtualenv
+& $PY -m pip install lseg-data
 
 # 2. Pull all 12 core physical commodity forward curves (M1..M36) into .gitignore'd data/raw/institutional/lseg/
-.\.venv\Scripts\python.exe scripts\pull_institutional_curves.py --mode lseg --start 2005-01-01
+& $PY -B scripts\pull_institutional_curves.py --mode lseg --start 2005-01-01
 
 # 3. Verify institutional adapter discovery & run multi-start Schwartz-Smith (2000) Kalman-MLE
-.\.venv\Scripts\python.exe -m physquant.cli institutional-status
-.\.venv\Scripts\python.exe scripts\pull_institutional_curves.py --mode fit-curves --tier local
+& $PY -B -m physquant.cli institutional-status
+& $PY -B scripts\pull_institutional_curves.py --mode fit-curves --tier local
 ```
 
 If using Excel/Workspace CSV export manually instead of Python API:
 
 ```powershell
-.\.venv\Scripts\python.exe scripts\pull_institutional_curves.py --mode convert-csv --input path\to\wti_m1_m36.csv --commodity CL
+& $PY -B scripts\pull_institutional_curves.py --mode convert-csv --input path\to\wti_m1_m36.csv --commodity CL
 ```
 
 ---
 
 ## 3. UNC Datastream Web Service (`DatastreamPy`)
 
-Add credentials to local `.env` (gitignored):
+Export credentials in your environment or gitignored local `.env`:
 
 ```env
 DATASTREAM_USERNAME=your_unc_ds_user
@@ -71,9 +62,9 @@ DATASTREAM_PASSWORD=your_unc_ds_password
 Then run:
 
 ```powershell
-.\.venv\Scripts\pip.exe install DatastreamPy
-.\.venv\Scripts\python.exe scripts\pull_institutional_curves.py --mode datastream --start 2005-01-01
-.\.venv\Scripts\python.exe scripts\pull_institutional_curves.py --mode fit-curves --tier local
+& $PY -m pip install DatastreamPy
+& $PY -B scripts\pull_institutional_curves.py --mode datastream --start 2005-01-01
+& $PY -B scripts\pull_institutional_curves.py --mode fit-curves --tier local
 ```
 
 ---
@@ -91,7 +82,10 @@ ssh <onyen>@longleaf.unc.edu
 cd /work/users/<o>/<n>/<onyen>/phys-quant-engine
 sbatch scripts/run_longleaf.sbatch
 
-# 3. Monitor job progress:
+# 3. Optional: submit parallel 5-hub ECMWF ERA5 NetCDF array job:
+sbatch scripts/run_longleaf_era5_array.sbatch
+
+# 4. Monitor job progress:
 squeue -u $USER
 tail -f slurm-*.out
 ```
@@ -99,6 +93,6 @@ tail -f slurm-*.out
 What `scripts/run_longleaf.sbatch` executes automatically in one unattended job:
 - `250,000`-path x `365`-step two-pass unbiased LSMC gas storage + refinery crack swing
 - `16`-block CSCV / PBO (`C(16,8) = 12,870` splits) + `10,000`-rep stationary bootstrap White's Reality Check
-- Full Gen 2 (Kuramoto, Power-Gas, Dynamic Delta Hedging), Gen 3 (CCGT Clean Spark), and Gen 4 (Global LNG Arb, 5-Crude Refinery LP, BESS Arbitrage)
+- Full Gen 2–5.2 suite (`run_gen2_suite.py`, `run_gen3_power_plant.py`, `run_gen4_global_physical.py`, `run_gen4_2_live_models.py`, `run_gen4_3_full_api_suite.py`, `run_gen4_4_global_chokepoints.py`, `run_gen5_0_full_api_squeeze.py`, `run_gen5_1_deep_squeeze.py`, `run_gen5_2_cross_project_fusion.py`)
 - Automatic **64-restart Schwartz-Smith (2000) Kalman-MLE** across every commodity in `data/raw/institutional/lseg/` (writes ONLY aggregate parameters/RMSE to `outputs/reports/institutional_curves_calibration.json`, zero raw vendor rows!)
-- Rebuilds the full Executive Whitepaper PDF (`outputs/reports/PhysQuant_Executive_Whitepaper.pdf`) and verifies `pytest`.
+- Rebuilds the 15-page Executive Whitepaper PDF (`outputs/reports/PhysQuant_Executive_Whitepaper.pdf`) and verifies `pytest`.

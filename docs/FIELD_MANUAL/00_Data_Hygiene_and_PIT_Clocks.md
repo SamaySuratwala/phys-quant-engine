@@ -54,7 +54,7 @@ All exports go ONLY into `.gitignore`'d subdirectories under `data/raw/instituti
 | **5** | **WRDS -> Compustat** | WRDS portal | Quarterly E&P / refiner / miner inventories (`invtq`), `capxy`, debt, with strict **PIT `rdq` release date** | `data/raw/institutional/compustat/` |
 | **Ask Librarian** | **Platts / Argus / PointLogic / BNEF / LSEG Workspace / Kpler** | `guides.lib.unc.edu` / Business Reference Librarian | Check if UNC holds campus seats for physical price assessments, LNG cargo AIS, or gas pipeline flows | Custom CSV export |
 
-> **Free 30-second Public Action (Do Right Now):** Register a free API key at `https://www.eia.gov/opendata/register.php`, put `EIA_API_KEY=...` in `.env`, and re-run `physquant ingest-public` to unlock weekly **WPSR** US commercial crude stocks, Cushing OK stocks, SPR, RBOB gasoline, ULSD distillate, refinery utilization %, crude production, and net imports!
+> **Current Live Status (Gen 5.2):** The 35-API primary data stack (`EIA`, `CFTC`, `NOAA`, `FRED`, `GIE`, `ENTSO-E`, `RTE`, `ERCOT`, `MISO`, `ISO-NE`, `PJM`, `Fingrid`, `ESIOS`, `CDS ERA5`, `USDA`, `UN Comtrade`, `AIS`, etc.) is active locally with out-of-tree secrets. Remaining external institutional unlocks are **UNC Longleaf HPC (`#526858`)**, **LSEG Workspace / Datastream (`M1–M36` curves)**, and **Terna Italy (`waiting`)** — see `docs/UNC_HPC_AND_CURVES_PLAYBOOK.md`.
 
 ---
 

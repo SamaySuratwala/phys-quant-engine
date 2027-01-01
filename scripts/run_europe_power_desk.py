@@ -45,6 +45,8 @@ from physquant.data.europe_energy import (  # noqa: E402
     parse_entsoe_outages_xml,
     parse_entsoe_wind_solar_forecast_xml,
 )
+from physquant.data.live_physical_feeds import load_dotenv_if_present  # noqa: E402
+from physquant.options.bess_arb import BESSSpec, optimize_bess_dispatch  # noqa: E402
 
 
 def _fetch_live_ttf_and_eua_proxies(default_ttf: float = 36.0, default_eua: float = 68.0) -> tuple[float, float]:
@@ -65,8 +67,6 @@ def _fetch_live_ttf_and_eua_proxies(default_ttf: float = 36.0, default_eua: floa
     except (requests.RequestException, ValueError):
         pass
     return ttf, default_eua
-from physquant.data.live_physical_feeds import load_dotenv_if_present  # noqa: E402
-from physquant.options.bess_arb import BESSSpec, optimize_bess_dispatch  # noqa: E402
 
 
 def _build_demo_entsoe_xmls(n_days: int = 14) -> dict[str, str]:

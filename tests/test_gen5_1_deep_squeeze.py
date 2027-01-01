@@ -127,13 +127,20 @@ def test_openwaters_parquet_persistence(tmp_path: Path, monkeypatch) -> None:
     mock_resp.status_code = 200
     mock_resp.iter_lines.side_effect = lambda **kw: iter(fake_sse)
     pq = tmp_path / "ais_hist.parquet"
-    with patch("physquant.data.gen5_1_deep_squeeze.requests.get", return_value=mock_resp):
+    with (
+        patch("physquant.data.gen5_1_deep_squeeze.requests.get", return_value=mock_resp),
+        patch("physquant.data.gen5_1_deep_squeeze.datetime") as mock_dt,
+    ):
+        mock_dt.now.return_value.strftime.return_value = "2026-12-30T13:00:00Z"
         r1 = persist_openwaters_global_ais_history(pq)
-        r2 = persist_openwaters_global_ais_history(pq)
-    assert r1["ok"] is True and r2["ok"] is True
+        r2 = persist_openwaters_global_ais_history(pq)  # Same timestamp -> deduplicates idempotently
+        mock_dt.now.return_value.strftime.return_value = "2026-12-31T13:00:00Z"
+        r3 = persist_openwaters_global_ais_history(pq)  # New timestamp -> appends cleanly
+    assert r1["ok"] is True and r2["ok"] is True and r3["ok"] is True
     assert pq.exists()
     df = pd.read_parquet(pq)
-    assert len(df) == r2["history_rows_total"] == 2 * r1["chokepoints_logged"]
+    assert r2["history_rows_total"] == r1["chokepoints_logged"]
+    assert len(df) == r3["history_rows_total"] == 2 * r1["chokepoints_logged"]
     assert len(MISO_8_HUBS) == 8 and len(FLAGSHIP_NEM_BATTERIES) == 4 and 5700 in FAS_COUNTRY_LABELS
     assert np.isfinite(df["unique_vessels"].sum())
 

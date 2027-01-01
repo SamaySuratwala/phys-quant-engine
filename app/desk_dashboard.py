@@ -221,7 +221,7 @@ with tabs[0]:
 
     padd = eia44.get("padd_stocks_mbbl") or {}
     if padd:
-        padd_df = pd.DataFrame([{"PADD District": k.replace("_", " "), "Stocks (MMbbl)": float(v) / 1000.0} for k, v in padd.items() if isinstance(v, (int, float))])
+        padd_df = pd.DataFrame([{"PADD District": k.replace("_", " ").replace(" Mbbl", ""), "Stocks (MMbbl)": float(v)} for k, v in padd.items() if isinstance(v, (int, float))])
         if not padd_df.empty:
             fig_padd = px.bar(padd_df, x="PADD District", y="Stocks (MMbbl)", color="Stocks (MMbbl)", color_continuous_scale="YlOrBr")
             st.plotly_chart(_style_fig(fig_padd, "US EIA Regional PADD Crude & Product Stocks (MMbbl)", height=340), width="stretch")
@@ -428,10 +428,13 @@ with tabs[4]:
     if enw:
         st.markdown("#### ERCOT Net-Load Forecast Error & West Texas (`HB_HOUSTON - HB_WEST`) Congestion")
         ec1, ec2, ec3 = st.columns(3)
-        reg_c = enw.get("west_congestion_hac_regression") or {}
-        ec1.metric("West Basis HAC R2", f"{reg_c.get('r2', 0):.3f}")
-        ec2.metric("Mean HOU-WEST Basis", f"${enw.get('mean_hou_minus_west_usd_mwh', 0):+.2f}/MWh")
-        ec3.metric("Negative West Hours", f"{enw.get('negative_west_hours_pct', 0):.1f}%")
+        reg_c = enw.get("hac_net_load_regression") or {}
+        hw_b = enw.get("houston_minus_west_congestion_basis") or {}
+        n_hw = max(int(hw_b.get("n_hours") or 0), 1)
+        neg_west_n = int(hw_b.get("west_neg_price_hours") or 0)
+        ec1.metric("Net-Load HAC R2", f"{reg_c.get('r2', 0):.4f}")
+        ec2.metric("Mean HOU-WEST Basis", f"${hw_b.get('mean_basis_usd_mwh', 0):+.2f}/MWh", f"p95 ${hw_b.get('p95_basis_usd_mwh', 0):+.2f}/MWh")
+        ec3.metric("Negative West Hours", f"{100.0 * neg_west_n / n_hw:.1f}%", f"{neg_west_n} / {int(hw_b.get('n_hours') or 0)} hrs")
     _show_figs(paths, ["fig_18_bess_battery_arb.png", "fig_21_multi_iso_coopt_and_eu_countries.png", "fig_24_causal_bess_netload_eia_padd_edgar.png"], cols=2)
 
 # ---------------------------------------------------------------------------
@@ -541,21 +544,21 @@ with tabs[9]:
     dom_basis = (pjm51.get("congestion_spreads") or {}).get("DOMINION_minus_WESTERN_DataCenter_Basis") or {}
     c1.metric("PJM Dominion-West Basis", f"${dom_basis.get('mean_usd_mwh', 0):+.2f}/MWh" if dom_basis else "n/a", f"p95 ${dom_basis.get('p95_usd_mwh', 0):+.1f}/MWh" if dom_basis else "")
     c2.metric("ERA5 Wind CF vs DE DA", f"r = {era51.get('corr_era5_wind_cf_vs_de_price', 0):+.2f}" if era51 else "n/a", f"+EUR {era51.get('era5_dunkelflaute_premium_eur_mwh', 0):.1f} Dunkelflaute" if era51.get("era5_dunkelflaute_premium_eur_mwh") is not None else "")
-    c3.metric("France Nuclear (RTE)", f"{(rte50.get('nuclear_availability') or {}).get('availability_pct', 0):.1f}%", f"{(rte50.get('remit_unavailabilities_v7') or {}).get('active_outages', 0)} REMIT UMMs")
+    c3.metric("France Nuclear (RTE)", f"{float(rte50.get('nuclear_fleet_availability_pct') or 0.0):.1f}%", f"{int((rte50.get('remit_unavailabilities_v7') or {}).get('active_events') or 0)} REMIT UMMs")
     c4.metric("UK Gas SAP (National Gas)", f"{uk51.get('sap_latest_p_kwh', 0):.2f} p/kWh" if uk51.get("sap_latest_p_kwh") is not None else "n/a", f"SMP spread {uk51.get('smp_imbalance_spread_mean_p_kwh', 0):.2f} p/kWh" if uk51.get("smp_imbalance_spread_mean_p_kwh") is not None else "")
 
     col_p1, col_p2 = st.columns(2)
     with col_p1:
         if pjm51.get("hubs_bess_and_dart"):
             pj_df = pd.DataFrame(pjm51["hubs_bess_and_dart"]).T.reset_index().rename(columns={"index": "Hub"})
-            if "rt_bess_4h_usd_kw_yr" in pj_df.columns:
-                fig_pj = px.bar(pj_df.sort_values("rt_bess_4h_usd_kw_yr"), x="rt_bess_4h_usd_kw_yr", y="Hub", orientation="h", color="rt_bess_4h_usd_kw_yr", color_continuous_scale="YlOrBr")
+            if "rt_bess_4h_usd_per_kw_yr" in pj_df.columns:
+                fig_pj = px.bar(pj_df.sort_values("rt_bess_4h_usd_per_kw_yr"), x="rt_bess_4h_usd_per_kw_yr", y="Hub", orientation="h", color="rt_bess_4h_usd_per_kw_yr", color_continuous_scale="YlOrBr")
                 st.plotly_chart(_style_fig(fig_pj, "PJM 45-Day 12-Hub RT 4h BESS ($/kW-yr)", height=390), width="stretch")
     with col_p2:
         if ent51.get("zones_60d"):
             en_df = pd.DataFrame(ent51["zones_60d"]).T.reset_index().rename(columns={"index": "Zone"})
-            if "bess_4h_eur_kw_yr" in en_df.columns:
-                fig_en = px.bar(en_df.sort_values("bess_4h_eur_kw_yr"), x="bess_4h_eur_kw_yr", y="Zone", orientation="h", color="bess_4h_eur_kw_yr", color_continuous_scale="Tealgrn")
+            if "bess_4h_eur_per_kw_yr" in en_df.columns:
+                fig_en = px.bar(en_df.sort_values("bess_4h_eur_per_kw_yr"), x="bess_4h_eur_per_kw_yr", y="Zone", orientation="h", color="bess_4h_eur_per_kw_yr", color_continuous_scale="Tealgrn")
                 st.plotly_chart(_style_fig(fig_en, "ENTSO-E 60-Day Pan-European 8-Zone 4h BESS (EUR/kW-yr)", height=390), width="stretch")
 
     # Live Copernicus CDS ERA5 NetCDF4 Wind-Turbine Physics Explorer
@@ -591,13 +594,13 @@ with tabs[9]:
     if (g51.get("openelectricity_flagship_batteries_academic") or {}).get("flagship_batteries"):
         st.markdown("#### AEMO NEM Flagship Utility-Scale Batteries (Hornsdale / Torrens / VBB / Waratah — Academic)")
         st.dataframe(pd.DataFrame(g51["openelectricity_flagship_batteries_academic"]["flagship_batteries"]).T, width="stretch")
-    if eu_desk.get("ccgt_500mw_de_clean_spark"):
-        cc_de = eu_desk["ccgt_500mw_de_clean_spark"]
-        dk_de = eu_desk.get("dunkelflaute_regime") or {}
+    if eu_desk.get("de_500mw_ccgt_clean_spark"):
+        cc_de = eu_desk["de_500mw_ccgt_clean_spark"]
+        dk_de = eu_desk.get("germany_dunkelflaute_regime") or {}
         d1, d2, d3 = st.columns(3)
         d1.metric("DE 500 MW CCGT Clean Spark", f"EUR {cc_de.get('mean_clean_spark_eur_mwh', 0):+.2f}/MWh")
-        d2.metric("DE CCGT In-the-Money Hours", f"{cc_de.get('itm_share_pct', 0):.1f}%")
-        d3.metric("DE Dunkelflaute Price Premium", f"+EUR {dk_de.get('price_premium_eur_mwh', 0):.1f}/MWh")
+        d2.metric("DE CCGT In-the-Money Hours", f"{cc_de.get('in_the_money_cf_pct', 0):.1f}%")
+        d3.metric("DE Dunkelflaute Price Premium", f"+EUR {dk_de.get('dunkelflaute_premium_eur_mwh', 0):.1f}/MWh")
 
     _show_figs(paths, ["fig_25_global_bess_league_table_eu_us_au.png", "fig_26_watttime_pareto_and_nem_battery_benchmark.png", "fig_27_rte_remit_firms_openwaters_chokepoints.png", "fig_28_pjm_direct_miso_8hub_isone_winter.png", "fig_29_era5_wind_validation_and_entsoe_60d.png", "fig_30_watttime_seasonal_pareto_and_hornsdale_vbb.png"], cols=2)
 
@@ -646,7 +649,8 @@ with tabs[10]:
                 fig_ev = go.Figure()
                 fig_ev.add_trace(go.Bar(name="BEV Mild (68F)", y=mdf["grid"], x=mdf["bev_wtw_gco2_mi_mild"], orientation="h", marker_color="#34D399"))
                 fig_ev.add_trace(go.Bar(name="BEV Actual Winter ERA5", y=mdf["grid"], x=mdf["bev_wtw_gco2_mi_winter"], orientation="h", marker_color="#60A5FA"))
-                fig_ev.add_vline(x=float(mdf["hev_wtw_gco2_mi"].iloc[0]), line_dash="dash", line_color="#F87171", annotation_text="50.9 MPG HEV (210 g/mi)")
+                hev_ref = float(mdf["hev_wtw_gco2_mi"].iloc[0])
+                fig_ev.add_vline(x=hev_ref, line_dash="dash", line_color="#F87171", annotation_text=f"50.9 MPG HEV ({hev_ref:.1f} g/mi)")
                 fig_ev.update_layout(barmode="group")
                 st.plotly_chart(_style_fig(fig_ev, "B. epa-fuel-v2 x Live CDS ERA5 Winter BEV vs HEV Carbon (gCO2/mi)", height=360), width="stretch")
 

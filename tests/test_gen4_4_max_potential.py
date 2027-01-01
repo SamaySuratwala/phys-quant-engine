@@ -121,5 +121,5 @@ def test_entsoe_a65_a80_a85_and_lseg_basis_lsmc_and_dashboard() -> None:
     bt = backtest_institutional_curves_df(pd.DataFrame(rows))
     assert bt["commodities"]["NG"]["lsmc_real_forward_curve_storage"]["salt_cavern_total_oos_usd"] > 0.0
 
-    # Verify 9-tab Streamlit dashboard compiles cleanly
+    # Verify 11-tab Streamlit dashboard compiles cleanly
     py_compile.compile(str(REPO_ROOT / "app" / "desk_dashboard.py"), doraise=True)

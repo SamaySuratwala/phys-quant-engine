@@ -1003,15 +1003,18 @@ def fetch_cross_sector_edgar_moat_vs_energy(*, timeout: int = 16) -> dict[str, A
     rows: dict[str, Any] = {}
 
     def _latest_10k(us_gaap: dict, tags: tuple[str, ...]) -> tuple[float | None, str]:
+        best_val: float | None = None
+        best_key: tuple[str, str] = ("", "")
         for t in tags:
             units = (us_gaap.get(t) or {}).get("units") or {}
             vals = units.get("USD") or []
-            ann = [v for v in vals if str(v.get("form") or "") == "10-K" and v.get("val") is not None]
-            if ann:
-                ann.sort(key=lambda x: str(x.get("end") or ""))
-                top = ann[-1]
-                return float(top["val"]), str(top.get("end") or "")
-        return None, ""
+            for v in vals:
+                if str(v.get("form") or "") in ("10-K", "10-K/A") and v.get("val") is not None:
+                    cand_key = (str(v.get("end") or ""), str(v.get("filed") or ""))
+                    if best_val is None or cand_key > best_key:
+                        best_val = float(v["val"])
+                        best_key = cand_key
+        return best_val, best_key[0]
 
     for tkr, cik, grp in peers:
         try:

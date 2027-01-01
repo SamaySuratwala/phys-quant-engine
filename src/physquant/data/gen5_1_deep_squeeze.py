@@ -1340,29 +1340,29 @@ def persist_openwaters_global_ais_history(parquet_path: Path) -> dict[str, Any]:
     rows: list[dict[str, Any]] = []
     for name, (bbox, desc) in OPENWATERS_CHOKEPOINTS.items():
         raw_lines: list[str] = []
-        for attempt in range(2):
+        for attempt in range(3):
             try:
-                r = requests.get("https://ais.openwaters.io/v1/stream", headers=h, params={"bbox": bbox, "snapshot": "1"}, stream=True, timeout=12)
+                r = requests.get("https://ais.openwaters.io/v1/stream", headers=h, params={"bbox": bbox, "snapshot": "1"}, stream=True, timeout=14)
                 if r.status_code != 200:
                     r.close()
-                    if attempt == 0:
-                        time.sleep(1.0)
+                    if attempt < 2:
+                        time.sleep(1.0 * (attempt + 1))
                         continue
                     break
                 t0 = time.monotonic()
                 for ln in r.iter_lines(decode_unicode=True):
                     if ln and ln.startswith("data:"):
                         raw_lines.append(ln)
-                    if len(raw_lines) >= 220 or (time.monotonic() - t0) > 6.5:
+                    if len(raw_lines) >= 220 or (time.monotonic() - t0) > 9.0:
                         break
                 r.close()
                 if raw_lines:
                     break
-                if attempt == 0:
-                    time.sleep(1.0)
+                if attempt < 2:
+                    time.sleep(1.0 * (attempt + 1))
             except (requests.RequestException, ValueError):
-                if attempt == 0:
-                    time.sleep(1.0)
+                if attempt < 2:
+                    time.sleep(1.0 * (attempt + 1))
                     continue
         if not raw_lines:
             continue
@@ -1398,7 +1398,10 @@ def persist_openwaters_global_ais_history(parquet_path: Path) -> dict[str, Any]:
             df_all = df_new
     else:
         df_all = df_new
-    df_all.to_parquet(parquet_path, index=False)
+    df_all = df_all.drop_duplicates(subset=["captured_at_utc", "chokepoint"], keep="last").reset_index(drop=True)
+    tmp_path = parquet_path.with_suffix(parquet_path.suffix + ".tmp")
+    df_all.to_parquet(tmp_path, index=False)
+    os.replace(tmp_path, parquet_path)
     return {
         "ok": True,
         "captured_at_utc": ts_now,

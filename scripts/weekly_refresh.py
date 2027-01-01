@@ -3,7 +3,7 @@
 Zero-LLM deterministic research refresh pipeline:
   1. Refresh public DuckDB lake (`ingest-public` -> `build-lake --tier public`)
   2. Run Gen 5.0 Global Primary APIs + Gen 5.1 Deep Multi-Season + Gen 5.2 Cross-Project Fusion
-  3. Rebuild the 14-page Gen 5.1/5.2 Executive Whitepaper PDF
+  3. Rebuild the 15-page Gen 5.2 Executive Whitepaper PDF
   4. Evaluate physical market anomaly thresholds (PJM Dominion congestion, DE Dunkelflaute,
      ERCOT West negative hours, UK Gas SAP spike, Rhine/Mississippi chokepoints) and emit an
      anomaly-only Telegram flash alert (silent on calm regimes or when `--dry-run` is passed).
@@ -87,16 +87,16 @@ def main() -> int:
     if not args.skip_lake:
         steps.extend(
             [
-                [py, "-m", "physquant.cli", "ingest-public"],
-                [py, "-m", "physquant.cli", "build-lake", "--tier", "public"],
+                [py, "-B", "-m", "physquant.cli", "ingest-public"],
+                [py, "-B", "-m", "physquant.cli", "build-lake", "--tier", "public"],
             ]
         )
     steps.extend(
         [
-            [py, "scripts/run_gen5_0_full_api_squeeze.py"],
-            [py, "scripts/run_gen5_1_deep_squeeze.py"],
-            [py, "scripts/run_gen5_2_cross_project_fusion.py"],
-            [py, "scripts/build_whitepaper_pdf.py"],
+            [py, "-B", "scripts/run_gen5_0_full_api_squeeze.py"],
+            [py, "-B", "scripts/run_gen5_1_deep_squeeze.py"],
+            [py, "-B", "scripts/run_gen5_2_cross_project_fusion.py"],
+            [py, "-B", "scripts/build_whitepaper_pdf.py"],
         ]
     )
     for cmd in steps:
