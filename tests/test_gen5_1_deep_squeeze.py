@@ -125,7 +125,7 @@ def test_openwaters_parquet_persistence(tmp_path: Path, monkeypatch) -> None:
     ]
     mock_resp = MagicMock()
     mock_resp.status_code = 200
-    mock_resp.iter_lines.return_value = iter(fake_sse)
+    mock_resp.iter_lines.side_effect = lambda **kw: iter(fake_sse)
     pq = tmp_path / "ais_hist.parquet"
     with patch("physquant.data.gen5_1_deep_squeeze.requests.get", return_value=mock_resp):
         r1 = persist_openwaters_global_ais_history(pq)

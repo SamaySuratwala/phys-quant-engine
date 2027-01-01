@@ -1339,18 +1339,34 @@ def persist_openwaters_global_ais_history(parquet_path: Path) -> dict[str, Any]:
     ts_now = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     rows: list[dict[str, Any]] = []
     for name, (bbox, desc) in OPENWATERS_CHOKEPOINTS.items():
-        try:
-            r = requests.get("https://ais.openwaters.io/v1/stream", headers=h, params={"bbox": bbox, "snapshot": "1"}, stream=True, timeout=8)
-            if r.status_code != 200:
-                continue
-            raw_lines: list[str] = []
-            t0 = time.monotonic()
-            for ln in r.iter_lines(decode_unicode=True):
-                if ln and ln.startswith("data:"):
-                    raw_lines.append(ln)
-                if len(raw_lines) >= 220 or (time.monotonic() - t0) > 4.5:
+        raw_lines: list[str] = []
+        for attempt in range(2):
+            try:
+                r = requests.get("https://ais.openwaters.io/v1/stream", headers=h, params={"bbox": bbox, "snapshot": "1"}, stream=True, timeout=12)
+                if r.status_code != 200:
+                    r.close()
+                    if attempt == 0:
+                        time.sleep(1.0)
+                        continue
                     break
-            r.close()
+                t0 = time.monotonic()
+                for ln in r.iter_lines(decode_unicode=True):
+                    if ln and ln.startswith("data:"):
+                        raw_lines.append(ln)
+                    if len(raw_lines) >= 220 or (time.monotonic() - t0) > 6.5:
+                        break
+                r.close()
+                if raw_lines:
+                    break
+                if attempt == 0:
+                    time.sleep(1.0)
+            except (requests.RequestException, ValueError):
+                if attempt == 0:
+                    time.sleep(1.0)
+                    continue
+        if not raw_lines:
+            continue
+        try:
             st = decode_openwaters_sse_events(raw_lines)
             rows.append(
                 {
@@ -1366,7 +1382,7 @@ def persist_openwaters_global_ais_history(parquet_path: Path) -> dict[str, Any]:
                     "median_sog_kt": st["median_sog_kt"],
                 }
             )
-        except (requests.RequestException, ValueError):
+        except ValueError:
             continue
 
     if not rows:
